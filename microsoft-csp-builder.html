@@ -1,0 +1,1856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Microsoft CSP Builder (Windows 11 OMA-URI) — Rahul G Mehta</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace; }
+  </style>
+
+  <style id="rgm-standard-theme">
+    :root {
+      --linen: #FAF8F3;
+      --linen-deep: #F1EBE0;
+      --navy: #0F1E36;
+      --navy-mid: #1B3358;
+      --amber: #D9822B;
+      --amber-deep: #B86818;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Helvetica Neue', Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif !important;
+      background-color: var(--linen) !important;
+      background-image: none !important;
+      color: var(--navy) !important;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono, code, pre, textarea.font-mono, input.font-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace !important;
+    }
+    .hub-card, .clay-surface {
+      background: linear-gradient(155deg, #FFFFFF 0%, #F6F1E7 100%) !important;
+      border: 1px solid rgba(15, 30, 54, 0.14) !important;
+      border-radius: 1rem !important;
+      box-shadow: 0 8px 24px -10px rgba(15, 30, 54, 0.12) !important;
+      color: var(--navy) !important;
+    }
+    .clay-card {
+      background: #FFFFFF !important;
+      border: 1px solid rgba(15, 30, 54, 0.14) !important;
+      border-radius: 0.875rem !important;
+      box-shadow: 0 4px 12px -6px rgba(15, 30, 54, 0.08) !important;
+      color: var(--navy) !important;
+    }
+    .clay-card-selected, .liquid-card-selected {
+      background: #FEF9EB !important;
+      border: 1.5px solid #D9822B !important;
+      border-radius: 0.875rem !important;
+      box-shadow: 0 6px 16px -6px rgba(217, 130, 43, 0.22) !important;
+      color: var(--navy) !important;
+    }
+    .liquid-card-selected-indigo {
+      background: #EDF2FA !important;
+      border: 1.5px solid #0F1E36 !important;
+      border-radius: 0.875rem !important;
+      color: var(--navy) !important;
+    }
+    .clay-well, .liquid-well {
+      background: #F1EBE0 !important;
+      border: 1px solid rgba(15, 30, 54, 0.14) !important;
+      border-radius: 0.75rem !important;
+      box-shadow: inset 0 1px 2px rgba(15, 30, 54, 0.05) !important;
+      color: var(--navy) !important;
+    }
+    .clay-code-well, .liquid-dark-glass {
+      background: #0F1E36 !important;
+      border: 1px solid rgba(217, 130, 43, 0.4) !important;
+      border-radius: 1rem !important;
+      box-shadow: 0 10px 26px -10px rgba(15, 30, 54, 0.25) !important;
+      color: #FAF8F3 !important;
+    }
+    .btn-navy, .clay-pill-emerald, .liquid-btn-primary {
+      background: linear-gradient(180deg, #1B3358 0%, #0F1E36 100%) !important;
+      color: #FAF8F3 !important;
+      border: 1px solid rgba(217, 130, 43, 0.5) !important;
+      border-radius: 0.75rem !important;
+      box-shadow: 0 4px 12px -4px rgba(15, 30, 54, 0.3) !important;
+      transition: all 0.16s ease !important;
+    }
+    .btn-navy:hover, .clay-pill-emerald:hover, .liquid-btn-primary:hover {
+      background: linear-gradient(180deg, #244270 0%, #15294A 100%) !important;
+      border-color: #D9822B !important;
+    }
+    .btn-amber {
+      background: linear-gradient(180deg, #E28E36 0%, #C9731E 100%) !important;
+      color: #FFFFFF !important;
+      border: 1px solid rgba(15, 30, 54, 0.18) !important;
+      border-radius: 0.75rem !important;
+    }
+    .clay-btn {
+      background: #FFFFFF !important;
+      color: var(--navy) !important;
+      border: 1px solid rgba(15, 30, 54, 0.18) !important;
+      border-radius: 0.75rem !important;
+      box-shadow: 0 2px 6px -2px rgba(15, 30, 54, 0.08) !important;
+    }
+    .clay-btn:hover {
+      border-color: #D9822B !important;
+      background: #FAF8F3 !important;
+    }
+    .liquid-bar {
+      background: rgba(250, 248, 243, 0.94) !important;
+      border-bottom: 1px solid rgba(15, 30, 54, 0.15) !important;
+      box-shadow: none !important;
+    }
+    .liquid-footer-bar {
+      background: #F1EBE0 !important;
+      border-top: 1px solid rgba(15, 30, 54, 0.15) !important;
+      box-shadow: none !important;
+    }
+    .liquid-card {
+      background: #FFFFFF !important;
+      border: 1px solid rgba(15, 30, 54, 0.14) !important;
+      border-radius: 1rem !important;
+      box-shadow: 0 4px 14px -6px rgba(15, 30, 54, 0.08) !important;
+    }
+    .liquid-card:hover {
+      border-color: #D9822B !important;
+    }
+    .liquid-input {
+      background: #FFFFFF !important;
+      border: 1px solid rgba(15, 30, 54, 0.22) !important;
+      color: #0F1E36 !important;
+    }
+    .liquid-input:focus {
+      border-color: #D9822B !important;
+      box-shadow: 0 0 0 3px rgba(217, 130, 43, 0.18) !important;
+    }
+    .liquid-modal {
+      background: #FAF8F3 !important;
+      border: 1.5px solid rgba(15, 30, 54, 0.22) !important;
+    }
+    .nav-pill-active {
+      background-color: var(--navy) !important;
+      color: #FAF8F3 !important;
+      border-color: var(--amber) !important;
+    }
+    .nav-pill-inactive {
+      background-color: rgba(255, 255, 255, 0.82) !important;
+      color: var(--navy) !important;
+      border-color: rgba(15, 30, 54, 0.14) !important;
+    }
+    .nav-pill-inactive:hover {
+      background-color: #FFFFFF !important;
+      border-color: var(--amber) !important;
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(15, 30, 54, 0.25); border-radius: 999px; }
+  </style>
+
+</head>
+<body class="bg-[#FAF8F3] text-[#0F1E36]   min-h-screen flex flex-col antialiased transition-colors duration-200">
+
+  <!-- Standardized Top Navigation Header (60% Linen / 30% Navy / 10% Amber) -->
+  <header class="sticky top-0 z-40 bg-[#FAF8F3]/95 backdrop-blur-md border-b border-[#0F1E36]/15 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col gap-2.5">
+      <div class="flex items-center justify-between gap-3">
+        <a href="index.html" class="flex items-center gap-3 text-left group">
+          <div class="w-10 h-10 rounded-xl bg-[#0F1E36] text-[#FAF8F3] border border-[#D9822B] flex items-center justify-center font-bold text-sm tracking-tight shadow-sm">
+            RGM
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm sm:text-base font-bold text-[#0F1E36] tracking-tight">Rahul G Mehta</span>
+            </div>
+            <p class="text-[11px] text-[#0F1E36]/70">Enterprise Endpoint Engineering · Apple &amp; Windows Security · IT Automation</p>
+          </div>
+        </a>
+        <div class="flex items-center gap-2">
+          <a href="https://wa.me/919895314587?text=Hi%20Rahul%2C%20I%20would%20like%20to%20connect%20regarding%20an%20endpoint%20management%20%2F%20security%20requirement.%20Here%20are%20our%20details%3A%0A%0A%E2%80%A2%20%2ACompany%20Name%3A%2A%20%0A%E2%80%A2%20%2ALocation%3A%2A%20%0A%E2%80%A2%20%2AName%3A%2A%20%0A%E2%80%A2%20%2AEmail%20ID%3A%2A%20%0A%E2%80%A2%20%2AMobile%20No%3A%2A%20%0A%E2%80%A2%20%2ANo.%20of%20Devices%20to%20be%20Managed%3A%2A%20%0A%E2%80%A2%20%2AType%20of%20Service%3A%2A%20Device%20Management%20%2F%20Security%20Software%20License%2C%20Implementation%20Support%2C%20MSP%20Service%2C%20or%20All%20of%20the%20Above%0A%E2%80%A2%20%2AExpected%20Timeline%20for%20Closure%3A%2A%20" target="_blank" rel="noopener noreferrer"
+             class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white flex items-center gap-1.5 shadow-xs transition">
+            <span>WhatsApp</span>
+          </a>
+          <a href="index.html#contact" class="btn-navy px-3.5 py-1.5 rounded-xl text-xs font-bold inline-block">
+            Enquiry &amp; Contact
+          </a>
+        </div>
+      </div>
+      <nav aria-label="Main Navigation" class="flex items-center gap-1.5 overflow-x-auto pb-1">
+        <a href="index.html" class="nav-tab nav-pill-inactive px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap cursor-pointer inline-block">HOME / ABOUT ME</a>
+        <a href="apple-policy-builder.html" class="nav-tab nav-pill-inactive px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap cursor-pointer inline-block">Apple Policy Builder</a>
+        <a href="profile-unsigner.html" class="nav-tab nav-pill-inactive px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap cursor-pointer inline-block">Profile Unsigner</a>
+        <a href="microsoft-csp-builder.html" class="nav-tab nav-pill-active px-3 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap cursor-pointer inline-block">Microsoft CSP Builder</a>
+        <a href="cis-ubuntu.html" class="nav-tab nav-pill-inactive px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap cursor-pointer inline-block">CIS Ubuntu</a>
+        <a href="index.html#projects" class="nav-tab nav-pill-inactive px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap cursor-pointer inline-block">Projects &amp; Case Studies</a>
+        <a href="index.html#knowledge" class="nav-tab nav-pill-inactive px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap cursor-pointer inline-block">Knowledge Hub</a>
+        <a href="index.html#contact" class="nav-tab nav-pill-inactive px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap cursor-pointer inline-block">ENQUIRY &amp; CONTACT</a>
+      </nav>
+    </div>
+  </header>
+
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900  text-white   text-xs font-semibold shadow-lg transition-all"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-white  border-b border-[#0F1E36]/15  z-10 transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-[#0F1E36] text-[#F2A65A] border border-[#D9822B]/50 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-bold text-[#0F1E36]  truncate">RGM CSP Payloads</h1>
+          <p class="text-[11px] text-[#0F1E36]/65  hidden sm:block">Build to exclusively for windows 11 Custom Configurations</p>
+        </div>
+      </div>
+
+      <!-- Platform Badge & Theme Switcher -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-1 bg-[#F1EBE0]  p-1 rounded-xl text-xs border border-[#0F1E36]/15 ">
+          <button id="mainTabCatalog" onclick="switchMainTab('catalog')" class="px-3 py-1 rounded-lg font-semibold bg-white  text-[#0F1E36]  shadow-sm transition">
+            CSP Catalog (161)
+          </button>
+          <button id="mainTabAssistant" onclick="switchMainTab('assistant')" class="px-3 py-1 rounded-lg font-medium text-[#0F1E36]/75  hover:text-[#0F1E36] :text-white transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-[#B86818] " fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/>
+            </svg>
+            Guided CSP Assistant
+          </button>
+        </div>
+        <span class="hidden md:inline-block px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#D9822B]/15  text-[#B86818]  border border-[#D9822B]/40 ">
+          Windows 11 CSP
+        </span>
+        <button id="themeToggleBtn" type="button" onclick="toggleDarkMode()" class="p-2 rounded-xl text-xs font-semibold bg-[#F1EBE0] hover:bg-[#E7DEC8]  :bg-slate-700 text-[#0F1E36]/90  border border-[#0F1E36]/15  transition flex items-center gap-1.5" title="Toggle Dark / Light Mode">
+          <svg id="sunIcon" class="w-4 h-4 hidden text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+          <svg id="moonIcon" class="w-4 h-4 text-[#0F1E36]/90" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+          <span id="themeToggleLabel" class="hidden sm:inline">Dark</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- GUIDED CSP ASSISTANT TAB SECTION -->
+    <section id="assistantSection" class="hidden bg-white  rounded-2xl border border-[#0F1E36]/15  shadow-sm p-5 sm:p-6 space-y-5 transition-colors">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#0F1E36]/10  pb-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-base font-bold text-[#0F1E36] ">Guided CSP Search &amp; Recommendation Assistant</h2>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#0F1E36]/10  text-[#0F1E36]  border border-[#0F1E36]/20 ">Interactive Wizard</span>
+          </div>
+          <p class="text-xs text-[#0F1E36]/65  mt-0.5">Describe what you want to restrict or configure in plain English, answer a few quick questions, and generate the exact Windows 11 CSPs.</p>
+        </div>
+        <button type="button" onclick="resetAssistant()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#F1EBE0] hover:bg-[#E7DEC8]  :bg-slate-700 text-[#0F1E36]/90  transition">
+          Reset Search
+        </button>
+      </div>
+
+      <!-- Step 1: Natural Language Goal Input & Quick Scenario Chips -->
+      <div class="space-y-2.5">
+        <label for="assistantQueryInput" class="block text-xs font-semibold text-[#0F1E36]/90 ">What policy or restriction are you trying to configure?</label>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="assistantQueryInput" type="text" onkeydown="if(event.key==='Enter') runAssistantSearch()" placeholder="e.g., bluetooth file transfer restrictions via CSP, block USB storage, disable Windows Recall & AI MCP..." class="flex-1 px-3.5 py-2.5 rounded-xl text-xs bg-[#FAF8F3]  border border-[#0F1E36]/25  text-[#0F1E36]  placeholder-slate-400 focus:bg-white :bg-slate-800 focus:border-[#D9822B] focus:outline-none" />
+          <button type="button" onclick="runAssistantSearch()" class="px-4 py-2.5 rounded-xl text-xs font-semibold btn-navy text-[#FAF8F3] transition shrink-0">
+            Analyze &amp; Ask Questions
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 pt-1">
+          <span class="text-[11px] font-medium text-[#0F1E36]/65  mr-1">Try an example:</span>
+          <button type="button" onclick="triggerExamplePrompt('bluetooth file transfer restrictions via CSP')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#F1EBE0]  hover:bg-[#D9822B]/15 :bg-blue-950/60 hover:text-[#B86818] :text-blue-300 text-[#0F1E36]/90  border border-[#0F1E36]/15  transition">
+            Bluetooth file transfer restrictions
+          </button>
+          <button type="button" onclick="triggerExamplePrompt('block USB storage drives and autoplay')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#F1EBE0]  hover:bg-[#D9822B]/15 :bg-blue-950/60 hover:text-[#B86818] :text-blue-300 text-[#0F1E36]/90  border border-[#0F1E36]/15  transition">
+            USB storage &amp; AutoPlay lockdown
+          </button>
+          <button type="button" onclick="triggerExamplePrompt('restrict Windows AI Copilot Recall and MCP agent connectors')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#F1EBE0]  hover:bg-[#D9822B]/15 :bg-blue-950/60 hover:text-[#B86818] :text-blue-300 text-[#0F1E36]/90  border border-[#0F1E36]/15  transition">
+            Windows AI, Recall &amp; MCP restrictions
+          </button>
+          <button type="button" onclick="triggerExamplePrompt('AppLocker executable and script restrictions')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#F1EBE0]  hover:bg-[#D9822B]/15 :bg-blue-950/60 hover:text-[#B86818] :text-blue-300 text-[#0F1E36]/90  border border-[#0F1E36]/15  transition">
+            AppLocker EXE &amp; Script rules
+          </button>
+          <button type="button" onclick="triggerExamplePrompt('BitLocker drive encryption with XTS-AES 256')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#F1EBE0]  hover:bg-[#D9822B]/15 :bg-blue-950/60 hover:text-[#B86818] :text-blue-300 text-[#0F1E36]/90  border border-[#0F1E36]/15  transition">
+            BitLocker encryption enforcement
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Interactive Clarifying Questions -->
+      <div id="assistantQuestionsContainer" class="hidden space-y-4 pt-2 border-t border-[#0F1E36]/10 ">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Step 3: Recommended CSP Results -->
+      <div id="assistantResultsContainer" class="hidden space-y-3 pt-2 border-t border-[#0F1E36]/10 ">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- TOP SECTION: Ready-to-Deploy CSP Payloads Catalog Browser -->
+    <section id="catalogSection" class="bg-white  rounded-2xl border border-[#0F1E36]/15  shadow-sm p-5 sm:p-6 space-y-4 transition-colors">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#0F1E36]/10  pb-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-base font-bold text-[#0F1E36] ">Ready-to-Deploy Windows 10/11 CSP Payloads</h2>
+            <span id="catalogCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#D9822B]/15  text-[#B86818]  border border-[#D9822B]/40 ">161 Payloads Available</span>
+          </div>
+          <p class="text-xs text-[#0F1E36]/65  mt-0.5">Search across Windows 10 &amp; Windows 11 Core MDM, WindowsAI / MCP, &amp; AppLocker CSP areas and click <strong>+ Add</strong> to include settings in your custom profile.</p>
+        </div>
+        <button type="button" onclick="addAllFilteredToProfile()" class="px-3 py-1.5 rounded-xl text-xs font-semibold btn-navy  :bg-[#D9822B]/150 text-white transition">
+          + Add All Filtered
+        </button>
+      </div>
+
+      <!-- Filter Controls -->
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+        <div class="sm:col-span-3">
+          <input id="catalogSearchInput" type="text" oninput="renderCatalog()" placeholder="Search area, name, OMA-URI, keyword..." class="w-full px-3 py-2 rounded-xl text-xs bg-[#FAF8F3]  border border-[#0F1E36]/25  text-[#0F1E36]  placeholder-slate-400 focus:bg-white :bg-slate-800 focus:border-[#D9822B] focus:outline-none" />
+        </div>
+        <div class="sm:col-span-3">
+          <select id="catalogAreaFilter" onchange="renderCatalog()" class="w-full px-3 py-2 rounded-xl text-xs bg-[#FAF8F3]  border border-[#0F1E36]/25  text-[#0F1E36]  focus:bg-white :bg-slate-800 focus:border-[#D9822B] focus:outline-none">
+            <option value="ALL">All Core MDM Areas</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <select id="catalogOsFilter" onchange="renderCatalog()" class="w-full px-3 py-2 rounded-xl text-xs bg-[#FAF8F3]  border border-[#0F1E36]/25  text-[#0F1E36]  focus:bg-white :bg-slate-800 focus:border-[#D9822B] focus:outline-none">
+            <option value="ALL">All OS Versions</option>
+            <option value="WIN10_PLUS">Windows 10 or later</option>
+            <option value="WIN11_ONLY">Windows 11 / Insider</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <select id="catalogTypeFilter" onchange="renderCatalog()" class="w-full px-3 py-2 rounded-xl text-xs bg-[#FAF8F3]  border border-[#0F1E36]/25  text-[#0F1E36]  focus:bg-white :bg-slate-800 focus:border-[#D9822B] focus:outline-none">
+            <option value="ALL">All Data Types</option>
+            <option value="Integer">Integer</option>
+            <option value="String">String</option>
+            <option value="String (XML file)">String (XML file)</option>
+            <option value="Base64">Base64</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <button type="button" onclick="resetCatalogFilters()" class="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-[#F1EBE0] hover:bg-[#E7DEC8]  :bg-slate-700 text-[#0F1E36]/90  border border-[#0F1E36]/15  transition">
+            Reset Filters
+          </button>
+        </div>
+      </div>
+
+      <!-- Catalog Table -->
+      <div class="border border-[#0F1E36]/15  rounded-xl overflow-hidden">
+        <div class="overflow-x-auto max-h-[380px] overflow-y-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-[#F1EBE0]  text-[#0F1E36]/90  font-semibold border-b border-[#0F1E36]/15  sticky top-0 z-10">
+              <tr>
+                <th class="py-2.5 px-3">Core MDM Area</th>
+                <th class="py-2.5 px-3">Name* &amp; Description</th>
+                <th class="py-2.5 px-3">Applicable OS</th>
+                <th class="py-2.5 px-3">OMA-URI*</th>
+                <th class="py-2.5 px-3">Data Type*</th>
+                <th class="py-2.5 px-3">Default Value*</th>
+                <th class="py-2.5 px-3">Allowed Values &amp; Notes</th>
+                <th class="py-2.5 px-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="catalogTableBody" class="divide-y divide-slate-100  bg-white ">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM SECTION: Selected Profile Settings & Export -->
+    <section class="bg-white  rounded-2xl border border-[#0F1E36]/15  shadow-sm p-5 sm:p-6 space-y-4 transition-colors">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#0F1E36]/10  pb-3">
+        <div class="flex items-center gap-2">
+          <h2 class="text-base font-bold text-[#0F1E36] ">Selected Profile Settings</h2>
+          <span id="itemCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#0F1E36] text-[#F2A65A] border border-[#D9822B]/50">0</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="startNewProfile()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100  :bg-rose-900/50 text-rose-700  border border-rose-200  transition flex items-center gap-1.5" title="Clear all settings and reset Policy Name without reloading the page">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            New Profile
+          </button>
+
+          <!-- Output View Tabs -->
+          <div class="flex items-center gap-1 bg-[#F1EBE0]  p-1 rounded-xl text-xs border border-[#0F1E36]/15/70 ">
+            <button id="viewTabCards" onclick="setOutputView('cards')" class="px-2.5 py-1 rounded-lg font-semibold bg-white  text-[#0F1E36]  shadow-sm">
+              4-Field Table
+            </button>
+            <button id="viewTabSyncml" onclick="setOutputView('syncml')" class="px-2.5 py-1 rounded-lg font-medium text-[#0F1E36]/75  hover:text-[#0F1E36] :text-white">
+              SyncML XML
+            </button>
+            <button id="viewTabJson" onclick="setOutputView('json')" class="px-2.5 py-1 rounded-lg font-medium text-[#0F1E36]/75  hover:text-[#0F1E36] :text-white">
+              JSON Payload
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile Name Input -->
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2 bg-[#FAF8F3]  p-3 rounded-xl border border-[#0F1E36]/15 ">
+        <label for="profileNameInput" class="text-xs font-semibold text-[#0F1E36]/90  whitespace-nowrap">Policy Name:</label>
+        <input id="profileNameInput" type="text" value="Win11-CSP-Policy" oninput="onProfileNameChange()" placeholder="e.g., Win11-CSP-Policy" class="w-full px-3 py-1.5 rounded-lg text-xs mono bg-white  border border-[#0F1E36]/25  text-[#0F1E36]  focus:border-[#D9822B] focus:outline-none" />
+      </div>
+
+      <!-- View 1: Simple 4-Field Inline Editable Table / Cards -->
+      <div id="outputCardsView" class="space-y-3 max-h-[540px] overflow-y-auto pr-1">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- View 2 & 3: Code Output (SyncML XML or JSON) -->
+      <div id="outputCodeView" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <span id="codeViewLabel" class="text-xs font-semibold text-[#0F1E36]/75 ">OMA-DM SyncML Payload</span>
+          <button onclick="copyCodeOutput()" class="px-3 py-1 rounded-lg text-xs font-semibold btn-navy text-[#FAF8F3]">
+            Copy Code
+          </button>
+        </div>
+        <pre id="codeOutputPre" class="p-4 rounded-xl bg-slate-900    text-slate-100 text-xs mono overflow-x-auto max-h-[460px] leading-relaxed whitespace-pre-wrap"></pre>
+      </div>
+
+      <!-- Bottom Export Bar -->
+      <div class="pt-3 border-t border-[#0F1E36]/10  flex flex-wrap items-center justify-between gap-2">
+        <button type="button" onclick="startNewProfile()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100  :bg-rose-900/50 text-rose-700  border border-rose-200  transition">
+          New Profile / Clear All
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="copyActiveOutput()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#D9822B]/15 hover:bg-blue-100  :bg-blue-900/60 text-[#B86818]  border border-[#D9822B]/40  transition">
+            Copy Output
+          </button>
+          <button onclick="downloadCsv()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F1EBE0] hover:bg-[#E7DEC8]  :bg-slate-700 text-[#0F1E36]  border border-[#0F1E36]/15  transition">
+            Export CSV
+          </button>
+          <button id="primaryExportBtn" onclick="downloadPrimaryArtifact()" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold btn-amber text-white transition">
+            Download SyncML XML
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. EMBEDDED 140 WINDOWS 11 CORE MDM POLICY CSP PAYLOADS
+    // =========================================================================
+    const CSP_LIBRARY = [
+      { area: "AboveLock", name: "AllowActionCenterNotifications", omaUri: "./Device/Vendor/MSFT/Policy/Config/AboveLock/AllowActionCenterNotifications", dataType: "Integer", value: "0", description: "0 = Block notifications above lock; 1 = Allow" },
+      { area: "AboveLock", name: "AllowCortanaAboveLock", omaUri: "./Device/Vendor/MSFT/Policy/Config/AboveLock/AllowCortanaAboveLock", dataType: "Integer", value: "0", description: "0 = Disable Cortana above lock; 1 = Enable" },
+      { area: "Accounts", name: "AllowMicrosoftAccountConnection", omaUri: "./Device/Vendor/MSFT/Policy/Config/Accounts/AllowMicrosoftAccountConnection", dataType: "Integer", value: "0", description: "0 = Block MSA connections; 1 = Allow" },
+      { area: "Accounts", name: "AllowAddingNonMicrosoftAccountsManually", omaUri: "./Device/Vendor/MSFT/Policy/Config/Accounts/AllowAddingNonMicrosoftAccountsManually", dataType: "Integer", value: "0", description: "0 = Block manual non-MS accounts; 1 = Allow" },
+      { area: "Accounts", name: "DomainNames", omaUri: "./Device/Vendor/MSFT/Policy/Config/Accounts/DomainNames", dataType: "String", value: "contoso.com", description: "Comma-separated list of allowed email domains" },
+      { area: "ActiveXControls", name: "ApprovedSites", omaUri: "./User/Vendor/MSFT/Policy/Config/ActiveXControls/ApprovedSites", dataType: "String", value: "https://intranet.contoso.com", description: "Approved URLs for ActiveX controls" },
+      { area: "AppDeviceInventory", name: "AllowAppDeviceInventory", omaUri: "./Device/Vendor/MSFT/Policy/Config/AppDeviceInventory/AllowAppDeviceInventory", dataType: "Integer", value: "1", description: "0 = Disable inventory; 1 = Enable inventory" },
+      { area: "ApplicationControl", name: "Policies_CodeIntegrity_Policy", omaUri: "./Vendor/MSFT/ApplicationControl/Policies/{PolicyGUID}/Policy", dataType: "Base64", value: "", description: "Base64-encoded binary WDAC (Windows Defender Application Control) .cip policy" },
+      { area: "ApplicationDefaults", name: "DefaultAssociationsConfiguration", omaUri: "./Device/Vendor/MSFT/Policy/Config/ApplicationDefaults/DefaultAssociationsConfiguration", dataType: "String (XML file)", value: "<DefaultAssociations><Association ApplicationName=\"Microsoft Edge\" Identifier=\".pdf\" ProgId=\"MSEdgePDF\"/></DefaultAssociations>", description: "XML mapping file extensions to default apps" },
+      { area: "AppLocker", name: "EXE_Policy", omaUri: "./Vendor/MSFT/AppLocker/ApplicationLaunchRestrictions/Grouping/EXE/Policy", dataType: "String (XML file)", value: "<RuleCollection Type=\"Exe\" EnforcementMode=\"Enabled\"><FilePathRule Id=\"fd686d83-a829-4351-8ff4-27c7de5755d2\" Name=\"All files\" Description=\"Allows members of the local Administrators group to run all applications.\" UserOrGroupSid=\"S-1-5-32-544\" Action=\"Allow\"><Conditions><FilePathCondition Path=\"*\"/></Conditions></FilePathRule></RuleCollection>", description: "AppLocker Executable (.exe / .com) XML RuleCollection (EnforcementMode: Enabled, AuditOnly, or NotConfigured)" },
+      { area: "AppLocker", name: "MSI_Policy", omaUri: "./Vendor/MSFT/AppLocker/ApplicationLaunchRestrictions/Grouping/MSI/Policy", dataType: "String (XML file)", value: "<RuleCollection Type=\"Msi\" EnforcementMode=\"Enabled\"><FilePathRule Id=\"64ad46ff-0d71-4fa0-a30b-3f3d30c5433d\" Name=\"All Windows Installer files\" Description=\"Allows members of the local Administrators group to run all Windows Installer files.\" UserOrGroupSid=\"S-1-5-32-544\" Action=\"Allow\"><Conditions><FilePathCondition Path=\"*.*\"/></Conditions></FilePathRule></RuleCollection>", description: "AppLocker Windows Installer (.msi / .msp / .mst) XML RuleCollection" },
+      { area: "AppLocker", name: "Script_Policy", omaUri: "./Vendor/MSFT/AppLocker/ApplicationLaunchRestrictions/Grouping/Script/Policy", dataType: "String (XML file)", value: "<RuleCollection Type=\"Script\" EnforcementMode=\"Enabled\"><FilePathRule Id=\"ed97d0cb-15ff-430f-b82c-8d7832adc1ac\" Name=\"All scripts\" Description=\"Allows members of the local Administrators group to run all scripts.\" UserOrGroupSid=\"S-1-5-32-544\" Action=\"Allow\"><Conditions><FilePathCondition Path=\"*\"/></Conditions></FilePathRule></RuleCollection>", description: "AppLocker Script (.ps1, .bat, .cmd, .vbs, .js) XML RuleCollection" },
+      { area: "AppLocker", name: "DLL_Policy", omaUri: "./Vendor/MSFT/AppLocker/ApplicationLaunchRestrictions/Grouping/DLL/Policy", dataType: "String (XML file)", value: "<RuleCollection Type=\"Dll\" EnforcementMode=\"AuditOnly\"><FilePathRule Id=\"bac4b0bf-6f1b-40e8-8627-8545fa89c856\" Name=\"Microsoft Windows DLLs\" Description=\"Allows members of the Everyone group to load DLLs located in the Windows folder.\" UserOrGroupSid=\"S-1-1-0\" Action=\"Allow\"><Conditions><FilePathCondition Path=\"%WINDIR%\\*\"/></Conditions></FilePathRule></RuleCollection>", description: "AppLocker DLL (.dll / .ocx) XML RuleCollection (test in AuditOnly before Enabling)" },
+      { area: "AppLocker", name: "StoreApps_Policy", omaUri: "./Vendor/MSFT/AppLocker/ApplicationLaunchRestrictions/Grouping/StoreApps/Policy", dataType: "String (XML file)", value: "<RuleCollection Type=\"Appx\" EnforcementMode=\"Enabled\"><FilePublisherRule Id=\"a9e18c21-ff8f-43cf-b9fc-db40eed693ba\" Name=\"(Default Rule) All signed packaged apps\" Description=\"Allows members of the Everyone group to run packaged apps that are signed.\" UserOrGroupSid=\"S-1-1-0\" Action=\"Allow\"><Conditions><FilePublisherCondition PublisherName=\"*\" ProductName=\"*\" BinaryName=\"*\"><BinaryVersionRange LowSection=\"0.0.0.0\" HighSection=\"*\"/></FilePublisherCondition></Conditions></FilePublisherRule></RuleCollection>", description: "AppLocker Packaged / Microsoft Store Apps (.appx / .msix) XML RuleCollection" },
+      { area: "AppLocker", name: "CodeIntegrity_Policy", omaUri: "./Vendor/MSFT/AppLocker/ApplicationLaunchRestrictions/Grouping/CodeIntegrity/Policy", dataType: "String (XML file)", value: "<RuleCollection Type=\"ManagedInstaller\" EnforcementMode=\"Enabled\"/>", description: "Configures AppLocker Managed Installer rules (e.g., Intune / ConfigMgr trusted installer)" },
+      { area: "ApplicationManagement", name: "AllowAllTrustedApps", omaUri: "./Device/Vendor/MSFT/Policy/Config/ApplicationManagement/AllowAllTrustedApps", dataType: "Integer", value: "1", description: "0 = Block sideloading; 1 = Allow trusted apps; 65535 = Not configured" },
+      { area: "ApplicationManagement", name: "AllowAppStoreAutoUpdate", omaUri: "./Device/Vendor/MSFT/Policy/Config/ApplicationManagement/AllowAppStoreAutoUpdate", dataType: "Integer", value: "1", description: "0 = Disable Store auto-updates; 1 = Enable" },
+      { area: "ApplicationManagement", name: "AllowDeveloperUnlock", omaUri: "./Device/Vendor/MSFT/Policy/Config/ApplicationManagement/AllowDeveloperUnlock", dataType: "Integer", value: "0", description: "0 = Block Developer Mode; 1 = Allow" },
+      { area: "ApplicationManagement", name: "RestrictAppDataToSystemVolume", omaUri: "./Device/Vendor/MSFT/Policy/Config/ApplicationManagement/RestrictAppDataToSystemVolume", dataType: "Integer", value: "1", description: "0 = Allow any volume; 1 = Restrict app data to OS drive" },
+      { area: "ApplicationManagement", name: "RestrictAppToSystemVolume", omaUri: "./Device/Vendor/MSFT/Policy/Config/ApplicationManagement/RestrictAppToSystemVolume", dataType: "Integer", value: "1", description: "0 = Allow any volume; 1 = Restrict app install to OS drive" },
+      { area: "ApplicationManagement", name: "MSIAllowUserControl", omaUri: "./Device/Vendor/MSFT/Policy/Config/ApplicationManagement/MSIAllowUserControl", dataType: "Integer", value: "0", description: "0 = Block user control over MSI installs; 1 = Allow" },
+      { area: "ApplicationManagement", name: "MSIAlwaysInstallWithElevatedPrivileges", omaUri: "./Device/Vendor/MSFT/Policy/Config/ApplicationManagement/MSIAlwaysInstallWithElevatedPrivileges", dataType: "Integer", value: "0", description: "0 = Disabled (Recommended); 1 = Enabled" },
+      { area: "AppRuntime", name: "AllowMicrosoftAccountsToBeOptional", omaUri: "./Device/Vendor/MSFT/Policy/Config/AppRuntime/AllowMicrosoftAccountsToBeOptional", dataType: "Integer", value: "1", description: "0 = Disabled; 1 = Allow UWP apps to make MSA optional" },
+      { area: "AppVirtualization", name: "AllowAppVClient", omaUri: "./Device/Vendor/MSFT/Policy/Config/AppVirtualization/AllowAppVClient", dataType: "Integer", value: "1", description: "0 = Disable App-V client; 1 = Enable App-V client" },
+      { area: "AttachmentManager", name: "SaveZoneInformation", omaUri: "./User/Vendor/MSFT/Policy/Config/AttachmentManager/SaveZoneInformation", dataType: "Integer", value: "1", description: "1 = Preserve Mark of the Web (MotW); 2 = Do not preserve" },
+      { area: "AttachmentManager", name: "ScanWithAntiVirus", omaUri: "./User/Vendor/MSFT/Policy/Config/AttachmentManager/ScanWithAntiVirus", dataType: "Integer", value: "3", description: "1 = Disabled; 2 = Enabled; 3 = Always scan" },
+      { area: "Audit", name: "AccountManagement_AuditUserAccountManagement", omaUri: "./Device/Vendor/MSFT/Policy/Config/Audit/AccountManagement_AuditUserAccountManagement", dataType: "Integer", value: "3", description: "0 = None; 1 = Success; 2 = Failure; 3 = Success and Failure" },
+      { area: "Audit", name: "LogonLogoff_AuditLogon", omaUri: "./Device/Vendor/MSFT/Policy/Config/Audit/LogonLogoff_AuditLogon", dataType: "Integer", value: "3", description: "0 = None; 1 = Success; 2 = Failure; 3 = Success and Failure" },
+      { area: "Audit", name: "System_AuditSecuritySystemExtension", omaUri: "./Device/Vendor/MSFT/Policy/Config/Audit/System_AuditSecuritySystemExtension", dataType: "Integer", value: "3", description: "0 = None; 1 = Success; 2 = Failure; 3 = Success and Failure" },
+      { area: "Authentication", name: "AllowAadPasswordReset", omaUri: "./Device/Vendor/MSFT/Policy/Config/Authentication/AllowAadPasswordReset", dataType: "Integer", value: "1", description: "0 = Disable SSPR on lock screen; 1 = Enable" },
+      { area: "Authentication", name: "EnableFastFirstSignIn", omaUri: "./Device/Vendor/MSFT/Policy/Config/Authentication/EnableFastFirstSignIn", dataType: "Integer", value: "1", description: "0 = Disable; 1 = Enable Fast First Sign-In" },
+      { area: "Authentication", name: "PreferredAadTenantDomainName", omaUri: "./Device/Vendor/MSFT/Policy/Config/Authentication/PreferredAadTenantDomainName", dataType: "String", value: "contoso.onmicrosoft.com", description: "Appends default tenant domain if user omits @domain" },
+      { area: "Autoplay", name: "DisallowAutoplayForNonVolumeDevices", omaUri: "./Device/Vendor/MSFT/Policy/Config/Autoplay/DisallowAutoplayForNonVolumeDevices", dataType: "Integer", value: "1", description: "0 = Allow MTP/PTP autoplay; 1 = Disallow" },
+      { area: "Autoplay", name: "TurnOffAutoPlay", omaUri: "./Device/Vendor/MSFT/Policy/Config/Autoplay/TurnOffAutoPlay", dataType: "Integer", value: "255", description: "0 = Disabled; 128 = All drives; 255 = CD-ROM and removable drives" },
+      { area: "Bitlocker", name: "RequireDeviceEncryption", omaUri: "./Device/Vendor/MSFT/Policy/Config/Bitlocker/RequireDeviceEncryption", dataType: "Integer", value: "1", description: "0 = Disabled; 1 = Require silent/enforced BitLocker encryption" },
+      { area: "Bitlocker", name: "EncryptionMethodByDriveType", omaUri: "./Device/Vendor/MSFT/Policy/Config/Bitlocker/EncryptionMethodByDriveType", dataType: "String", value: "<enabled/><data id=\"EncryptionMethodWithXtsOsDropDown_Name\" value=\"7\"/>", description: "ADMX string: 6 = XTS-AES 128-bit; 7 = XTS-AES 256-bit" },
+      { area: "Bitlocker", name: "SystemDrivesRequireStartupAuthentication", omaUri: "./Device/Vendor/MSFT/Policy/Config/Bitlocker/SystemDrivesRequireStartupAuthentication", dataType: "String", value: "<enabled/><data id=\"ConfigurePINUsageDropDown_Name\" value=\"1\"/>", description: "Configures TPM + Startup PIN requirements" },
+      { area: "Bitlocker", name: "AllowWarningForOtherDiskEncryption", omaUri: "./Device/Vendor/MSFT/Policy/Config/Bitlocker/AllowWarningForOtherDiskEncryption", dataType: "Integer", value: "0", description: "0 = Suppress third-party encryption warnings; 1 = Allow" },
+      { area: "BITS", name: "MaxBandwidth", omaUri: "./Device/Vendor/MSFT/Policy/Config/BITS/MaxBandwidth", dataType: "Integer", value: "5000", description: "Maximum background transfer rate in Kbps (0 to 4294967295)" },
+      { area: "Bluetooth", name: "AllowAdvertising", omaUri: "./Device/Vendor/MSFT/Policy/Config/Bluetooth/AllowAdvertising", dataType: "Integer", value: "0", description: "0 = Disallow Bluetooth advertising; 1 = Allow" },
+      { area: "Bluetooth", name: "AllowDiscoverableMode", omaUri: "./Device/Vendor/MSFT/Policy/Config/Bluetooth/AllowDiscoverableMode", dataType: "Integer", value: "0", description: "0 = Disallow discoverable mode; 1 = Allow" },
+      { area: "Bluetooth", name: "AllowPromptedProximalConnections", omaUri: "./Device/Vendor/MSFT/Policy/Config/Bluetooth/AllowPromptedProximalConnections", dataType: "Integer", value: "0", description: "0 = Disallow Swift Pair; 1 = Allow" },
+      { area: "Browser", name: "AllowAddressBarDropdown", omaUri: "./Device/Vendor/MSFT/Policy/Config/Browser/AllowAddressBarDropdown", dataType: "Integer", value: "1", description: "0 = Disallow; 1 = Allow" },
+      { area: "Browser", name: "AllowAutofill", omaUri: "./Device/Vendor/MSFT/Policy/Config/Browser/AllowAutofill", dataType: "Integer", value: "0", description: "0 = Disable autofill; 1 = Allow" },
+      { area: "Browser", name: "AllowInPrivate", omaUri: "./Device/Vendor/MSFT/Policy/Config/Browser/AllowInPrivate", dataType: "Integer", value: "0", description: "0 = Block InPrivate browsing; 1 = Allow" },
+      { area: "Camera", name: "AllowCamera", omaUri: "./Device/Vendor/MSFT/Policy/Config/Camera/AllowCamera", dataType: "Integer", value: "1", description: "0 = Deny camera access across OS; 1 = Allow" },
+      { area: "Cellular", name: "AllowRoaming", omaUri: "./Device/Vendor/MSFT/Policy/Config/Cellular/AllowRoaming", dataType: "Integer", value: "0", description: "0 = Disallow cellular data roaming; 1 = Allow" },
+      { area: "CloudDesktop", name: "AllowClipboardRedirection", omaUri: "./Device/Vendor/MSFT/Policy/Config/CloudDesktop/AllowClipboardRedirection", dataType: "Integer", value: "0", description: "0 = Disable clipboard redirection in Cloud PC; 1 = Enable" },
+      { area: "Connectivity", name: "AllowBluetooth", omaUri: "./Device/Vendor/MSFT/Policy/Config/Connectivity/AllowBluetooth", dataType: "Integer", value: "2", description: "0 = Disallow; 1 = Allow with restrictions; 2 = Allow" },
+      { area: "Connectivity", name: "AllowUSBConnection", omaUri: "./Device/Vendor/MSFT/Policy/Config/Connectivity/AllowUSBConnection", dataType: "Integer", value: "1", description: "0 = Block USB data connections; 1 = Allow" },
+      { area: "ControlPolicyConflict", name: "MDMWinsOverGP", omaUri: "./Device/Vendor/MSFT/Policy/Config/ControlPolicyConflict/MDMWinsOverGP", dataType: "Integer", value: "1", description: "0 = Group Policy wins; 1 = MDM policy wins on conflict" },
+      { area: "CredentialProviders", name: "BlockDomainPicturePassword", omaUri: "./Device/Vendor/MSFT/Policy/Config/CredentialProviders/BlockDomainPicturePassword", dataType: "Integer", value: "1", description: "0 = Allow picture password; 1 = Block" },
+      { area: "CredentialsDelegation", name: "AllowProtectedCreds", omaUri: "./Device/Vendor/MSFT/Policy/Config/CredentialsDelegation/AllowProtectedCreds", dataType: "Integer", value: "1", description: "0 = Disable; 1 = Enable Remote Credential Guard" },
+      { area: "CredentialsUI", name: "DisablePasswordReveal", omaUri: "./Device/Vendor/MSFT/Policy/Config/CredentialsUI/DisablePasswordReveal", dataType: "Integer", value: "1", description: "0 = Allow password reveal icon; 1 = Hide reveal icon" },
+      { area: "Cryptography", name: "AllowFipsAlgorithmPolicy", omaUri: "./Device/Vendor/MSFT/Policy/Config/Cryptography/AllowFipsAlgorithmPolicy", dataType: "Integer", value: "1", description: "0 = Disable FIPS mode; 1 = Enforce FIPS algorithms" },
+      { area: "DataProtection", name: "AllowDirectMemoryAccess", omaUri: "./Device/Vendor/MSFT/Policy/Config/DataProtection/AllowDirectMemoryAccess", dataType: "Integer", value: "0", description: "0 = Block DMA when locked; 1 = Allow" },
+      { area: "DataUsage", name: "SetCost3G", omaUri: "./Device/Vendor/MSFT/Policy/Config/DataUsage/SetCost3G", dataType: "Integer", value: "1", description: "0 = Unrestricted; 1 = Fixed cost; 2 = Variable cost" },
+      { area: "Defender", name: "AllowRealtimeMonitoring", omaUri: "./Device/Vendor/MSFT/Policy/Config/Defender/AllowRealtimeMonitoring", dataType: "Integer", value: "1", description: "0 = Disable real-time AV; 1 = Enable real-time AV" },
+      { area: "Defender", name: "AllowCloudProtection", omaUri: "./Device/Vendor/MSFT/Policy/Config/Defender/AllowCloudProtection", dataType: "Integer", value: "1", description: "0 = Disable cloud-delivered protection; 1 = Enable" },
+      { area: "Defender", name: "SubmitSamplesConsent", omaUri: "./Device/Vendor/MSFT/Policy/Config/Defender/SubmitSamplesConsent", dataType: "Integer", value: "1", description: "0 = Always prompt; 1 = Send safe samples; 2 = Never; 3 = Send all" },
+      { area: "Defender", name: "PUAProtection", omaUri: "./Device/Vendor/MSFT/Policy/Config/Defender/PUAProtection", dataType: "Integer", value: "1", description: "0 = Off; 1 = Block PUA; 2 = Audit mode" },
+      { area: "Defender", name: "EnableNetworkProtection", omaUri: "./Device/Vendor/MSFT/Policy/Config/Defender/EnableNetworkProtection", dataType: "Integer", value: "1", description: "0 = Off; 1 = Enabled (Block); 2 = Audit mode" },
+      { area: "DeliveryOptimization", name: "DODownloadMode", omaUri: "./Device/Vendor/MSFT/Policy/Config/DeliveryOptimization/DODownloadMode", dataType: "Integer", value: "1", description: "0 = HTTP only; 1 = LAN; 2 = Group; 3 = Internet; 99 = Simple; 100 = Bypass" },
+      { area: "DeliveryOptimization", name: "DOMaxCacheSize", omaUri: "./Device/Vendor/MSFT/Policy/Config/DeliveryOptimization/DOMaxCacheSize", dataType: "Integer", value: "10", description: "Maximum cache size in GB (1 to 4294967295)" },
+      { area: "Desktop", name: "Wallpaper", omaUri: "./User/Vendor/MSFT/Policy/Config/Desktop/Wallpaper", dataType: "String", value: "https://cdn.contoso.com/wallpaper.jpg", description: "URL or local UNC path to desktop wallpaper image" },
+      { area: "DesktopAppInstaller", name: "EnableAppInstaller", omaUri: "./Device/Vendor/MSFT/Policy/Config/DesktopAppInstaller/EnableAppInstaller", dataType: "Integer", value: "1", description: "0 = Disable winget; 1 = Enable winget" },
+      { area: "DeviceGuard", name: "EnableVirtualizationBasedSecurity", omaUri: "./Device/Vendor/MSFT/Policy/Config/DeviceGuard/EnableVirtualizationBasedSecurity", dataType: "Integer", value: "1", description: "0 = Disable VBS; 1 = Enable VBS" },
+      { area: "DeviceGuard", name: "HypervisorEnforcedCodeIntegrity", omaUri: "./Device/Vendor/MSFT/Policy/Config/DeviceGuard/HypervisorEnforcedCodeIntegrity", dataType: "Integer", value: "1", description: "0 = Off; 1 = Enabled with UEFI lock; 2 = Enabled without lock" },
+      { area: "DeviceGuard", name: "LsaCfgFlags", omaUri: "./Device/Vendor/MSFT/Policy/Config/DeviceGuard/LsaCfgFlags", dataType: "Integer", value: "1", description: "Credential Guard: 0 = Off; 1 = Enabled with UEFI lock; 2 = Without lock" },
+      { area: "DeviceHealthMonitoring", name: "AllowDeviceHealthMonitoring", omaUri: "./Device/Vendor/MSFT/Policy/Config/DeviceHealthMonitoring/AllowDeviceHealthMonitoring", dataType: "Integer", value: "1", description: "0 = Disable Endpoint Analytics telemetry; 1 = Enable" },
+      { area: "DeviceInstallation", name: "PreventDeviceInstallationOfDevicesNotDescribedByOtherPolicySettings", omaUri: "./Device/Vendor/MSFT/Policy/Config/DeviceInstallation/PreventDeviceInstallationOfDevicesNotDescribedByOtherPolicySettings", dataType: "Integer", value: "1", description: "0 = Allow unlisted hardware; 1 = Block unlisted hardware" },
+      { area: "DeviceLock", name: "DevicePasswordEnabled", omaUri: "./Device/Vendor/MSFT/Policy/Config/DeviceLock/DevicePasswordEnabled", dataType: "Integer", value: "0", description: "0 = Require password/PIN; 1 = Do not require" },
+      { area: "DeviceLock", name: "MinDevicePasswordLength", omaUri: "./Device/Vendor/MSFT/Policy/Config/DeviceLock/MinDevicePasswordLength", dataType: "Integer", value: "8", description: "Minimum password length (4 to 16 characters)" },
+      { area: "DeviceLock", name: "MaxInactivityTimeDeviceLock", omaUri: "./Device/Vendor/MSFT/Policy/Config/DeviceLock/MaxInactivityTimeDeviceLock", dataType: "Integer", value: "15", description: "Idle screen lock timeout in minutes (1 to 999)" },
+      { area: "DeviceLock", name: "MaxDevicePasswordFailedAttempts", omaUri: "./Device/Vendor/MSFT/Policy/Config/DeviceLock/MaxDevicePasswordFailedAttempts", dataType: "Integer", value: "10", description: "Failed attempts before device wipe (4 to 16)" },
+      { area: "Display", name: "DisableGdiDpiscaling", omaUri: "./Device/Vendor/MSFT/Policy/Config/Display/DisableGdiDpiscaling", dataType: "Integer", value: "0", description: "0 = Enable GDI DPI scaling; 1 = Disable" },
+      { area: "DmaGuard", name: "DeviceEnumerationPolicy", omaUri: "./Device/Vendor/MSFT/Policy/Config/DmaGuard/DeviceEnumerationPolicy", dataType: "Integer", value: "1", description: "0 = Block all external DMA; 1 = Only while logged in; 2 = Allow all" },
+      { area: "ErrorReporting", name: "DisableWindowsErrorReporting", omaUri: "./Device/Vendor/MSFT/Policy/Config/ErrorReporting/DisableWindowsErrorReporting", dataType: "Integer", value: "0", description: "0 = Enable WER; 1 = Disable WER" },
+      { area: "Experience", name: "AllowWindowsConsumerFeatures", omaUri: "./Device/Vendor/MSFT/Policy/Config/Experience/AllowWindowsConsumerFeatures", dataType: "Integer", value: "0", description: "0 = Disable consumer app suggestions/promotions; 1 = Allow" },
+      { area: "Experience", name: "AllowSpotlightCollection", omaUri: "./User/Vendor/MSFT/Policy/Config/Experience/AllowSpotlightCollection", dataType: "Integer", value: "0", description: "0 = Disable Windows Spotlight; 1 = Allow" },
+      { area: "ExploitGuard", name: "AttackSurfaceReductionRules", omaUri: "./Device/Vendor/MSFT/Policy/Config/ExploitGuard/AttackSurfaceReductionRules", dataType: "String", value: "BE9BA2D9-53EA-4CDC-84E5-9B1EEEE46550=1|D4F940AB-401B-4EFC-AADC-AD5F3C50688A=1", description: "Pipe-separated GUID=State pairs (0=Off, 1=Block, 2=Audit, 6=Warn)" },
+      { area: "ExploitGuard", name: "EnableControlledFolderAccess", omaUri: "./Device/Vendor/MSFT/Policy/Config/ExploitGuard/EnableControlledFolderAccess", dataType: "Integer", value: "1", description: "0 = Off; 1 = Block; 2 = Audit; 3 = Block disk modification only" },
+      { area: "FederatedAuthentication", name: "EnableWebSignIn", omaUri: "./Device/Vendor/MSFT/Policy/Config/FederatedAuthentication/EnableWebSignIn", dataType: "Integer", value: "1", description: "0 = Disable Web Sign-in on lock screen; 1 = Enable" },
+      { area: "Feeds", name: "EnableFeeds", omaUri: "./Device/Vendor/MSFT/Policy/Config/Feeds/EnableFeeds", dataType: "Integer", value: "0", description: "0 = Disable Widgets / News and Interests; 1 = Enable" },
+      { area: "FileExplorer", name: "TurnOffDataExecutionPrevention", omaUri: "./Device/Vendor/MSFT/Policy/Config/FileExplorer/TurnOffDataExecutionPrevention", dataType: "Integer", value: "0", description: "0 = Keep DEP enabled for Explorer; 1 = Turn off DEP" },
+      { area: "FileSystem", name: "LongPathsEnabled", omaUri: "./Device/Vendor/MSFT/Policy/Config/FileSystem/LongPathsEnabled", dataType: "Integer", value: "1", description: "0 = 260-char MAX_PATH limit; 1 = Enable Win32 long paths" },
+      { area: "Games", name: "AllowGameDVR", omaUri: "./Device/Vendor/MSFT/Policy/Config/Games/AllowGameDVR", dataType: "Integer", value: "0", description: "0 = Disable Game DVR screen recording; 1 = Allow" },
+      { area: "HumanPresence", name: "ForceInstantWake", omaUri: "./Device/Vendor/MSFT/Policy/Config/HumanPresence/ForceInstantWake", dataType: "Integer", value: "1", description: "0 = Disabled; 1 = Force Wake on Approach" },
+      { area: "HumanPresence", name: "ForceInstantLock", omaUri: "./Device/Vendor/MSFT/Policy/Config/HumanPresence/ForceInstantLock", dataType: "Integer", value: "1", description: "0 = Disabled; 1 = Force Lock on Leave" },
+      { area: "InternetExplorer", name: "EnterpriseModeSiteList", omaUri: "./Device/Vendor/MSFT/Policy/Config/InternetExplorer/EnterpriseModeSiteList", dataType: "String", value: "https://intranet.contoso.com/sites.xml", description: "URL to IE Mode XML site list for Microsoft Edge" },
+      { area: "Kerberos", name: "AllowForestSearchOrder", omaUri: "./Device/Vendor/MSFT/Policy/Config/Kerberos/AllowForestSearchOrder", dataType: "String", value: "<enabled/><data id=\"ForestSearchList\" value=\"corp.contoso.com\"/>", description: "ADMX string configuring Kerberos forest search order" },
+      { area: "KioskBrowser", name: "BlockedUrlExceptions", omaUri: "./User/Vendor/MSFT/Policy/Config/KioskBrowser/BlockedUrlExceptions", dataType: "String", value: "https://*.contoso.com", description: "Allowed URL patterns in Kiosk Browser" },
+      { area: "LanmanServer", name: "RequireSecuritySignature", omaUri: "./Device/Vendor/MSFT/Policy/Config/LanmanServer/RequireSecuritySignature", dataType: "Integer", value: "1", description: "0 = Optional SMB server signing; 1 = Require SMB signing" },
+      { area: "LanmanWorkstation", name: "EnableInsecureGuestLogons", omaUri: "./Device/Vendor/MSFT/Policy/Config/LanmanWorkstation/EnableInsecureGuestLogons", dataType: "Integer", value: "0", description: "0 = Block SMBv2/v3 guest logons (Secure); 1 = Allow" },
+      { area: "LanmanWorkstation", name: "RequireSecuritySignature", omaUri: "./Device/Vendor/MSFT/Policy/Config/LanmanWorkstation/RequireSecuritySignature", dataType: "Integer", value: "1", description: "0 = Optional SMB client signing; 1 = Require SMB signing" },
+      { area: "Licensing", name: "AllowWindowsEntitlementReactivation", omaUri: "./Device/Vendor/MSFT/Policy/Config/Licensing/AllowWindowsEntitlementReactivation", dataType: "Integer", value: "1", description: "0 = Disallow; 1 = Allow subscription license reactivation" },
+      { area: "LocalPoliciesSecurityOptions", name: "InteractiveLogon_DoNotDisplayLastSignedIn", omaUri: "./Device/Vendor/MSFT/Policy/Config/LocalPoliciesSecurityOptions/InteractiveLogon_DoNotDisplayLastSignedIn", dataType: "Integer", value: "1", description: "0 = Show last user; 1 = Do not display last signed-in user" },
+      { area: "LocalPoliciesSecurityOptions", name: "UserAccountControl_BehaviorOfTheElevationPromptForAdministrators", omaUri: "./Device/Vendor/MSFT/Policy/Config/LocalPoliciesSecurityOptions/UserAccountControl_BehaviorOfTheElevationPromptForAdministrators", dataType: "Integer", value: "2", description: "0 = Elevate without prompt; 1 = Prompt for creds; 2 = Prompt on secure desktop" },
+      { area: "LocalSecurityAuthority", name: "ConfigureLsaProtectedProcess", omaUri: "./Device/Vendor/MSFT/Policy/Config/LocalSecurityAuthority/ConfigureLsaProtectedProcess", dataType: "Integer", value: "1", description: "0 = Off; 1 = Enabled with UEFI lock; 2 = Enabled without lock" },
+      { area: "LocalUsersAndGroups", name: "Configure", omaUri: "./Device/Vendor/MSFT/Policy/Config/LocalUsersAndGroups/Configure", dataType: "String (XML file)", value: "<GroupConfiguration><accessgroup desc=\"Administrators\"><group action=\"U\"/><add member=\"AzureAD\\AdminGroup\"/></group></GroupConfiguration>", description: "XML payload modifying local Administrators or other local groups" },
+      { area: "LockDown", name: "AllowEdgeSwipe", omaUri: "./Device/Vendor/MSFT/Policy/Config/LockDown/AllowEdgeSwipe", dataType: "Integer", value: "0", description: "0 = Disable touch edge swipe in kiosk mode; 1 = Allow" },
+      { area: "Maps", name: "AllowOfflineMapsDownloadOverMeteredConnection", omaUri: "./Device/Vendor/MSFT/Policy/Config/Maps/AllowOfflineMapsDownloadOverMeteredConnection", dataType: "Integer", value: "0", description: "0 = Block metered map downloads; 1 = Allow" },
+      { area: "MemoryDump", name: "CrashDumpEnabled", omaUri: "./Device/Vendor/MSFT/Policy/Config/MemoryDump/CrashDumpEnabled", dataType: "Integer", value: "7", description: "0 = None; 1 = Complete; 2 = Kernel; 3 = Small; 7 = Automatic" },
+      { area: "MSSecurityGuide", name: "ConfigureSMBv1Server", omaUri: "./Device/Vendor/MSFT/Policy/Config/MSSecurityGuide/ConfigureSMBv1Server", dataType: "Integer", value: "0", description: "0 = Disable SMBv1 server protocol; 1 = Enable" },
+      { area: "MSSecurityGuide", name: "WDigestAuthentication", omaUri: "./Device/Vendor/MSFT/Policy/Config/MSSecurityGuide/WDigestAuthentication", dataType: "Integer", value: "0", description: "0 = Disable plain-text WDigest credential caching; 1 = Enable" },
+      { area: "Multitasking", name: "BrowserAltTabSettings", omaUri: "./User/Vendor/MSFT/Policy/Config/Multitasking/BrowserAltTabSettings", dataType: "Integer", value: "3", description: "0 = Open windows & all tabs; 1 = 5 tabs; 2 = 3 tabs; 3 = Open windows only" },
+      { area: "NetworkIsolation", name: "EnterpriseNetworkDomainNames", omaUri: "./Device/Vendor/MSFT/Policy/Config/NetworkIsolation/EnterpriseNetworkDomainNames", dataType: "String", value: "contoso.com,corp.contoso.com", description: "Comma-separated enterprise domain names for data isolation" },
+      { area: "Notifications", name: "DisallowNotificationMirroring", omaUri: "./User/Vendor/MSFT/Policy/Config/Notifications/DisallowNotificationMirroring", dataType: "Integer", value: "1", description: "0 = Allow notification mirroring; 1 = Disallow" },
+      { area: "NTLM", name: "RestrictIncomingNTLMTraffic", omaUri: "./Device/Vendor/MSFT/Policy/Config/NTLM/RestrictIncomingNTLMTraffic", dataType: "Integer", value: "2", description: "0 = Allow all; 1 = Deny all domain accounts; 2 = Deny all accounts" },
+      { area: "Power", name: "DisplayOffTimeoutOnBattery", omaUri: "./Device/Vendor/MSFT/Policy/Config/Power/DisplayOffTimeoutOnBattery", dataType: "Integer", value: "300", description: "Screen turn-off timeout on battery in seconds" },
+      { area: "Power", name: "DisplayOffTimeoutPluggedIn", omaUri: "./Device/Vendor/MSFT/Policy/Config/Power/DisplayOffTimeoutPluggedIn", dataType: "Integer", value: "900", description: "Screen turn-off timeout when plugged in in seconds" },
+      { area: "Printers", name: "PointAndPrintRestrictions", omaUri: "./Device/Vendor/MSFT/Policy/Config/Printers/PointAndPrintRestrictions", dataType: "String", value: "<enabled/><data id=\"PointAndPrintRestrictions_NoWarningNoElevationOnInstall_Enum\" value=\"0\"/>", description: "ADMX string enforcing elevation prompt for Point and Print drivers" },
+      { area: "Privacy", name: "LetAppsAccessLocation", omaUri: "./Device/Vendor/MSFT/Policy/Config/Privacy/LetAppsAccessLocation", dataType: "Integer", value: "0", description: "0 = User in control; 1 = Force allow; 2 = Force deny" },
+      { area: "Privacy", name: "LetAppsAccessMicrophone", omaUri: "./Device/Vendor/MSFT/Policy/Config/Privacy/LetAppsAccessMicrophone", dataType: "Integer", value: "0", description: "0 = User in control; 1 = Force allow; 2 = Force deny" },
+      { area: "Privacy", name: "LetAppsAccessCamera", omaUri: "./Device/Vendor/MSFT/Policy/Config/Privacy/LetAppsAccessCamera", dataType: "Integer", value: "0", description: "0 = User in control; 1 = Force allow; 2 = Force deny" },
+      { area: "RemoteDesktopServices", name: "UserAuthentication", omaUri: "./Device/Vendor/MSFT/Policy/Config/RemoteDesktopServices/UserAuthentication", dataType: "Integer", value: "1", description: "0 = NLA not required; 1 = Require Network Level Authentication (NLA)" },
+      { area: "RemoteDesktopServices", name: "DoNotAllowDriveRedirection", omaUri: "./Device/Vendor/MSFT/Policy/Config/RemoteDesktopServices/DoNotAllowDriveRedirection", dataType: "Integer", value: "1", description: "0 = Allow drive redirection; 1 = Block local drive redirection" },
+      { area: "RemoteManagement", name: "AllowBasicAuthentication_Server", omaUri: "./Device/Vendor/MSFT/Policy/Config/RemoteManagement/AllowBasicAuthentication_Server", dataType: "Integer", value: "0", description: "0 = Disallow WinRM Basic Auth (Secure); 1 = Allow" },
+      { area: "Search", name: "AllowSearchToUseLocation", omaUri: "./Device/Vendor/MSFT/Policy/Config/Search/AllowSearchToUseLocation", dataType: "Integer", value: "0", description: "0 = Disallow Windows Search location access; 1 = Allow" },
+      { area: "Search", name: "AllowDynamicContentInSearchbox", omaUri: "./Device/Vendor/MSFT/Policy/Config/Search/AllowDynamicContentInSearchbox", dataType: "Integer", value: "0", description: "0 = Disable Search Highlights; 1 = Enable Search Highlights" },
+      { area: "SecureBoot", name: "AvailableUpdates", omaUri: "./Device/Vendor/MSFT/Policy/Config/SecureBoot/AvailableUpdates", dataType: "Integer", value: "16384", description: "Bitmask triggering Secure Boot DB/DBX certificate updates" },
+      { area: "Security", name: "RequireProvisioningPackageSignature", omaUri: "./Device/Vendor/MSFT/Policy/Config/Security/RequireProvisioningPackageSignature", dataType: "Integer", value: "1", description: "0 = Allow unsigned PPKG; 1 = Require signed provisioning packages" },
+      { area: "Settings", name: "PageVisibilityList", omaUri: "./Device/Vendor/MSFT/Policy/Config/Settings/PageVisibilityList", dataType: "String", value: "showonly:display;sound;bluetooth;wifi;windowsupdate", description: "Controls which Windows Settings pages are visible (showonly: or hide:)" },
+      { area: "SettingsSync", name: "DisableSettingSync", omaUri: "./User/Vendor/MSFT/Policy/Config/SettingsSync/DisableSettingSync", dataType: "Integer", value: "2", description: "0 = Disabled; 2 = Enabled (Prevent consumer settings sync)" },
+      { area: "SmartScreen", name: "EnableSmartScreenInShell", omaUri: "./Device/Vendor/MSFT/Policy/Config/SmartScreen/EnableSmartScreenInShell", dataType: "Integer", value: "1", description: "0 = Off; 1 = Enable Defender SmartScreen for apps and files" },
+      { area: "SmartScreen", name: "PreventOverrideForFilesInShell", omaUri: "./Device/Vendor/MSFT/Policy/Config/SmartScreen/PreventOverrideForFilesInShell", dataType: "Integer", value: "1", description: "0 = Allow bypass; 1 = Prevent users from bypassing SmartScreen warnings" },
+      { area: "Start", name: "ConfigureStartPins", omaUri: "./Device/Vendor/MSFT/Policy/Config/Start/ConfigureStartPins", dataType: "String", value: "{\"pinnedList\":[{\"desktopAppLink\":\"%ALLUSERSPROFILE%\\\\Microsoft\\\\Windows\\\\Start Menu\\\\Programs\\\\Microsoft Edge.lnk\"}]}", description: "JSON payload defining pinned apps on Windows 11 Start menu" },
+      { area: "Start", name: "HideRecentJumplists", omaUri: "./User/Vendor/MSFT/Policy/Config/Start/HideRecentJumplists", dataType: "Integer", value: "1", description: "0 = Show recommended/recent items; 1 = Hide" },
+      { area: "Storage", name: "AllowStorageSenseGlobal", omaUri: "./Device/Vendor/MSFT/Policy/Config/Storage/AllowStorageSenseGlobal", dataType: "Integer", value: "1", description: "0 = Disable Storage Sense; 1 = Enable Storage Sense" },
+      { area: "Storage", name: "RemovableDiskDenyWriteAccess", omaUri: "./Device/Vendor/MSFT/Policy/Config/Storage/RemovableDiskDenyWriteAccess", dataType: "Integer", value: "1", description: "0 = Allow write; 1 = Block write access to removable USB drives" },
+      { area: "Sudo", name: "Enabled", omaUri: "./Device/Vendor/MSFT/Policy/Config/Sudo/Enabled", dataType: "Integer", value: "0", description: "0 = Disabled; 1 = ForceNewWindow; 2 = DisableInput; 3 = Normal (Inline)" },
+      { area: "System", name: "AllowTelemetry", omaUri: "./Device/Vendor/MSFT/Policy/Config/System/AllowTelemetry", dataType: "Integer", value: "1", description: "0 = Security (Enterprise); 1 = Required; 2 = Enhanced; 3 = Optional" },
+      { area: "System", name: "AllowClipboardHistory", omaUri: "./Device/Vendor/MSFT/Policy/Config/System/AllowClipboardHistory", dataType: "Integer", value: "0", description: "0 = Disable clipboard history; 1 = Allow" },
+      { area: "TaskManager", name: "DisableTaskMgr", omaUri: "./User/Vendor/MSFT/Policy/Config/TaskManager/DisableTaskMgr", dataType: "Integer", value: "0", description: "0 = Allow Task Manager; 1 = Disable Task Manager" },
+      { area: "TenantRestrictions", name: "Payload", omaUri: "./Device/Vendor/MSFT/Policy/Config/TenantRestrictions/Payload", dataType: "String", value: "{\"tenantId\":\"00000000-0000-0000-0000-000000000000\"}", description: "JSON configuration restricting Entra ID tenant sign-ins" },
+      { area: "TextInput", name: "AllowLinguisticDataCollection", omaUri: "./Device/Vendor/MSFT/Policy/Config/TextInput/AllowLinguisticDataCollection", dataType: "Integer", value: "0", description: "0 = Disallow typing/inking telemetry; 1 = Allow" },
+      { area: "TimeLanguageSettings", name: "ConfigureTimeZone", omaUri: "./Device/Vendor/MSFT/Policy/Config/TimeLanguageSettings/ConfigureTimeZone", dataType: "String", value: "India Standard Time", description: "Sets Windows standard time zone name" },
+      { area: "Update", name: "DeferFeatureUpdatesPeriodInDays", omaUri: "./Device/Vendor/MSFT/Policy/Config/Update/DeferFeatureUpdatesPeriodInDays", dataType: "Integer", value: "30", description: "Number of days to defer feature updates (0 to 365)" },
+      { area: "Update", name: "DeferQualityUpdatesPeriodInDays", omaUri: "./Device/Vendor/MSFT/Policy/Config/Update/DeferQualityUpdatesPeriodInDays", dataType: "Integer", value: "7", description: "Number of days to defer quality updates (0 to 30)" },
+      { area: "Update", name: "TargetReleaseVersion", omaUri: "./Device/Vendor/MSFT/Policy/Config/Update/TargetReleaseVersion", dataType: "String", value: "24H2", description: "Pins Windows 11 feature update target version (e.g., 24H2)" },
+      { area: "Update", name: "PauseQualityUpdatesStartTime", omaUri: "./Device/Vendor/MSFT/Policy/Config/Update/PauseQualityUpdatesStartTime", dataType: "String", value: "2026-11-25", description: "ISO date (YYYY-MM-DD) to pause quality updates for up to 35 days" },
+      { area: "UserRights", name: "DenyLocalLogOn", omaUri: "./Device/Vendor/MSFT/Policy/Config/UserRights/DenyLocalLogOn", dataType: "String", value: "Guests", description: "Semicolon/delimiter-separated accounts denied local logon" },
+      { area: "UserRights", name: "DebugPrograms", omaUri: "./Device/Vendor/MSFT/Policy/Config/UserRights/DebugPrograms", dataType: "String", value: "Administrators", description: "Accounts granted SeDebugPrivilege" },
+      { area: "VirtualizationBasedTechnology", name: "HypervisorEnforcedCodeIntegrity", omaUri: "./Device/Vendor/MSFT/Policy/Config/VirtualizationBasedTechnology/HypervisorEnforcedCodeIntegrity", dataType: "Integer", value: "1", description: "0 = Off; 1 = Enabled with UEFI lock; 2 = Enabled without lock" },
+      { area: "WebThreatDefense", name: "NotifyPasswordReuse", omaUri: "./Device/Vendor/MSFT/Policy/Config/WebThreatDefense/NotifyPasswordReuse", dataType: "Integer", value: "1", description: "0 = Off; 1 = Warn users reusing corporate passwords" },
+      { area: "Wifi", name: "AllowAutoConnectToWiFiSenseHotspots", omaUri: "./Device/Vendor/MSFT/Policy/Config/Wifi/AllowAutoConnectToWiFiSenseHotspots", dataType: "Integer", value: "0", description: "0 = Disallow Wi-Fi Sense hotspot auto-connect; 1 = Allow" },
+      { area: "Wifi", name: "AllowManualWiFiConfiguration", omaUri: "./Device/Vendor/MSFT/Policy/Config/Wifi/AllowManualWiFiConfiguration", dataType: "Integer", value: "1", description: "0 = Block manual Wi-Fi creation; 1 = Allow" },
+      { area: "WindowsAI", name: "TurnOffWindowsCopilot", omaUri: "./User/Vendor/MSFT/Policy/Config/WindowsAI/TurnOffWindowsCopilot", dataType: "Integer", value: "1", osSupport: "Windows 10 or later", description: "Windows 10 or later: 0 = Allow Copilot; 1 = Turn off Windows Copilot" },
+      { area: "WindowsAI", name: "RemoveMicrosoftCopilotApp", omaUri: "./Device/Vendor/MSFT/Policy/Config/WindowsAI/RemoveMicrosoftCopilotApp", dataType: "Integer", value: "1", osSupport: "Windows 10 or later", description: "Windows 10 or later (Device/User): 0 = Do not remove; 1 = Uninstall Microsoft Copilot app" },
+      { area: "WindowsAI", name: "SetCopilotHardwareKey", omaUri: "./User/Vendor/MSFT/Policy/Config/WindowsAI/SetCopilotHardwareKey", dataType: "String", value: "<enabled/><data id=\"CopilotHardwareKeyValue\" value=\"Microsoft.Windows.Ai.Copilot.Provider_8wekyb3d8bbwe!App\"/>", osSupport: "Windows 10 or later", description: "Windows 10 or later (User): Configures AppUserModelId launched by the Copilot hardware key" },
+      { area: "WindowsAI", name: "DisableAIDataAnalysis", omaUri: "./Device/Vendor/MSFT/Policy/Config/WindowsAI/DisableAIDataAnalysis", dataType: "Integer", value: "1", osSupport: "Windows 11 24H2+", description: "Windows 11 24H2+ (Device/User): 0 = Allow Windows Recall snapshots; 1 = Disable & delete snapshots" },
+      { area: "WindowsAI", name: "AllowRecallEnablement", omaUri: "./Device/Vendor/MSFT/Policy/Config/WindowsAI/AllowRecallEnablement", dataType: "Integer", value: "0", osSupport: "Windows 11 24H2+", description: "Windows 11 24H2+: 0 = Recall unavailable; 1 = Recall available for end-user opt-in" },
+      { area: "WindowsAI", name: "AllowRecallExport", omaUri: "./Device/Vendor/MSFT/Policy/Config/WindowsAI/AllowRecallExport", dataType: "Integer", value: "0", osSupport: "Windows Insider Preview", description: "Windows Insider Preview (EEA only): 0 = Deny Recall snapshot export; 1 = Allow export" },
+      { area: "WindowsAI", name: "SetDenyAppListForRecall", omaUri: "./User/Vendor/MSFT/Policy/Config/WindowsAI/SetDenyAppListForRecall", dataType: "String", value: "<enabled/><data id=\"DenyAppList\" value=\"KeePass.exe;1Password.exe\"/>", osSupport: "Windows 11 24H2+", description: "Windows 11 24H2+ (User): Semicolon-separated list of app executables filtered from Recall snapshots" },
+      { area: "WindowsAI", name: "SetDenyUriListForRecall", omaUri: "./User/Vendor/MSFT/Policy/Config/WindowsAI/SetDenyUriListForRecall", dataType: "String", value: "<enabled/><data id=\"DenyUriList\" value=\"https://banking.contoso.com;https://hr.contoso.com\"/>", osSupport: "Windows 11 24H2+", description: "Windows 11 24H2+ (User): Semicolon-separated list of URIs filtered from Recall snapshots" },
+      { area: "WindowsAI", name: "SetMaximumStorageDurationForRecallSnapshots", omaUri: "./User/Vendor/MSFT/Policy/Config/WindowsAI/SetMaximumStorageDurationForRecallSnapshots", dataType: "Integer", value: "30", osSupport: "Windows 11 24H2+", description: "Windows 11 24H2+ (User): Maximum retention in days (e.g., 30, 60, 90, 180) before auto-deletion" },
+      { area: "WindowsAI", name: "SetMaximumStorageSpaceForRecallSnapshots", omaUri: "./User/Vendor/MSFT/Policy/Config/WindowsAI/SetMaximumStorageSpaceForRecallSnapshots", dataType: "Integer", value: "25", osSupport: "Windows 11 24H2+", description: "Windows 11 24H2+ (User): Maximum disk quota in GB (e.g., 25, 50, 75, 100, 150) for Recall snapshots" },
+      { area: "WindowsAI", name: "SetDataLossPreventionProvider", omaUri: "./Device/Vendor/MSFT/Policy/Config/WindowsAI/SetDataLossPreventionProvider", dataType: "String", value: "<enabled/><data id=\"DataLossPreventionProvider\" value=\"MicrosoftPurview\"/>", osSupport: "Windows 11 24H2+", description: "Windows 11 24H2+: Specifies DLP provider (e.g., Microsoft Purview) used by Recall sensitivity filtering" },
+      { area: "WindowsAI", name: "DisableRecallDataProviders", omaUri: "./Device/Vendor/MSFT/Policy/Config/WindowsAI/DisableRecallDataProviders", dataType: "Integer", value: "1", osSupport: "Windows Insider Preview", description: "Windows Insider Preview: 0 = Allow Recall data providers; 1 = Disable third-party/app data providers" },
+      { area: "WindowsAI", name: "DisableClickToDo", omaUri: "./Device/Vendor/MSFT/Policy/Config/WindowsAI/DisableClickToDo", dataType: "Integer", value: "1", osSupport: "Windows 11 24H2+", description: "Windows 11 24H2+: 0 = Enable Click to Do screen analysis; 1 = Disable Click to Do" },
+      { area: "WindowsAI", name: "DisableCocreator", omaUri: "./Device/Vendor/MSFT/Policy/Config/WindowsAI/DisableCocreator", dataType: "Integer", value: "1", osSupport: "Windows 11 24H2+", description: "Windows 11 24H2+: 0 = Enable Paint Cocreator; 1 = Disable Paint Cocreator" },
+      { area: "WindowsAI", name: "DisableGenerativeFill", omaUri: "./Device/Vendor/MSFT/Policy/Config/WindowsAI/DisableGenerativeFill", dataType: "Integer", value: "1", osSupport: "Windows 11 24H2+", description: "Windows 11 24H2+: 0 = Enable Generative Fill in Paint; 1 = Disable Generative Fill" },
+      { area: "WindowsAI", name: "DisableImageCreator", omaUri: "./Device/Vendor/MSFT/Policy/Config/WindowsAI/DisableImageCreator", dataType: "Integer", value: "1", osSupport: "Windows 11 24H2+", description: "Windows 11 24H2+: 0 = Enable Image Creator in Paint; 1 = Disable Image Creator" },
+      { area: "WindowsAI", name: "DisableSettingsAgent", omaUri: "./Device/Vendor/MSFT/Policy/Config/WindowsAI/DisableSettingsAgent", dataType: "Integer", value: "1", osSupport: "Windows Insider Preview", description: "Windows Insider Preview: 0 = Enable AI agent in Windows Settings; 1 = Disable Settings AI agent" },
+      { area: "WindowsAI", name: "ConfigureAgentConnectors", omaUri: "./Device/Vendor/MSFT/Policy/Config/WindowsAI/ConfigureAgentConnectors", dataType: "Integer", value: "2", osSupport: "Windows Insider Preview", description: "Windows Insider Preview (MCP): 0 = User in control; 1 = Force Enable MCP; 2 = Force Disable MCP" },
+      { area: "WindowsAI", name: "AgentConnectorAccessPolicy", omaUri: "./Device/Vendor/MSFT/Policy/Config/WindowsAI/AgentConnectorAccessPolicy", dataType: "String", value: "{\"allowedConnectors\":[]}", osSupport: "Windows Insider Preview", description: "Windows Insider Preview (MCP): JSON allowlist of permitted MCP Server/Host connections" },
+      { area: "WindowsAI", name: "AgentConsentDuration", omaUri: "./Device/Vendor/MSFT/Policy/Config/WindowsAI/AgentConsentDuration", dataType: "Integer", value: "720", osSupport: "Windows Insider Preview", description: "Windows Insider Preview (MCP): Consent validity duration in hours (1 to 8760; default 720)" },
+      { area: "WindowsAI", name: "OnDeviceRegistryLoggingLevel", omaUri: "./Device/Vendor/MSFT/Policy/Config/WindowsAI/OnDeviceRegistryLoggingLevel", dataType: "Integer", value: "1", osSupport: "Windows Insider Preview", description: "Windows Insider Preview (MCP/Agent): Configures on-device registry logging verbosity for AI agents" },
+      { area: "WindowsDefenderSecurityCenter", name: "DisallowExploitProtectionOverride", omaUri: "./Device/Vendor/MSFT/Policy/Config/WindowsDefenderSecurityCenter/DisallowExploitProtectionOverride", dataType: "Integer", value: "1", description: "0 = Allow user override; 1 = Prevent local override" },
+      { area: "WindowsInkWorkspace", name: "AllowWindowsInkWorkspace", omaUri: "./Device/Vendor/MSFT/Policy/Config/WindowsInkWorkspace/AllowWindowsInkWorkspace", dataType: "Integer", value: "1", description: "0 = Disabled; 1 = On, disallowed above lock; 2 = On" },
+      { area: "WindowsLogon", name: "HideFastUserSwitching", omaUri: "./Device/Vendor/MSFT/Policy/Config/WindowsLogon/HideFastUserSwitching", dataType: "Integer", value: "1", description: "0 = Show Switch User; 1 = Hide Fast User Switching" },
+      { area: "WindowsPowerShell", name: "TurnOnScriptExecution", omaUri: "./Device/Vendor/MSFT/Policy/Config/WindowsPowerShell/TurnOnScriptExecution", dataType: "String", value: "<enabled/><data id=\"ExecutionPolicy\" value=\"RemoteSigned\"/>", description: "Sets PowerShell execution policy (AllSigned, RemoteSigned, Unrestricted)" },
+      { area: "WindowsSandbox", name: "AllowNetworking", omaUri: "./Device/Vendor/MSFT/Policy/Config/WindowsSandbox/AllowNetworking", dataType: "Integer", value: "0", description: "0 = Disable network inside Windows Sandbox; 1 = Allow" },
+      { area: "WirelessDisplay", name: "RequirePinForPairing", omaUri: "./Device/Vendor/MSFT/Policy/Config/WirelessDisplay/RequirePinForPairing", dataType: "Integer", value: "2", description: "0 = Never; 1 = First time; 2 = Always require PIN for Miracast" }
+    ];
+
+    // =========================================================================
+    // 2. UEM DATA TYPE OPTIONS & STATE
+    // =========================================================================
+    const DATA_TYPES = [
+      'String',
+      'Integer',
+      'Boolean',
+      'Floating point',
+      'Date and time',
+      'Base64',
+      'XML'
+    ];
+
+    let outputView = 'cards'; // 'cards', 'syncml', or 'json'
+    let profileItems = [];
+    let currentMainTab = 'catalog';
+    let activeScenario = null;
+    let assistantAnswers = {};
+
+    // =========================================================================
+    // 2B. GUIDED CSP ASSISTANT SCENARIOS & DECISION TREES
+    // =========================================================================
+    const GUIDED_SCENARIOS = [
+      {
+        id: 'bluetooth',
+        keywords: ['bluetooth', 'bt', 'obex', 'file transfer', 'airdrop', 'swift pair', 'headset', 'pairing', 'discoverable'],
+        title: 'Bluetooth & File Transfer Restrictions',
+        summary: 'Windows 11 separates core Bluetooth radio control, Bluetooth advertising/discoverability, and OBEX file transfers across Connectivity and Bluetooth CSPs.',
+        questions: [
+          {
+            id: 'scope',
+            label: '1. Which policy target scope do you want to apply?',
+            options: [
+              { value: 'device', label: 'Device-wide (All users on the PC)', desc: 'Applies via ./Device/Vendor/MSFT/Policy/Config/...' },
+              { value: 'user', label: 'User-scoped (Current user session)', desc: 'Applies via ./User/Vendor/MSFT/Policy/Config/...' }
+            ]
+          },
+          {
+            id: 'btFeatures',
+            label: '2. Which Bluetooth features do you need to keep working?',
+            options: [
+              { value: 'audio_hid_only', label: 'Keep Audio & HID (Headsets, Mice, Keyboards) — Block File Transfer & Discovery', desc: 'Allows peripherals while blocking Bluetooth advertising, discoverability, and Swift Pair.' },
+              { value: 'block_file_transfer_strict', label: 'Block File Transfer & Pairings (Allow only pre-paired/approved devices)', desc: 'Sets Connectivity/AllowBluetooth to Restricted (1) and disables discoverability/advertising.' },
+              { value: 'block_all_bt', label: 'Disable Bluetooth Completely', desc: 'Turns off the Bluetooth radio completely across the OS (Connectivity/AllowBluetooth = 0).' }
+            ]
+          },
+          {
+            id: 'swiftPair',
+            label: '3. Allow Swift Pair (prompted proximal connections)?',
+            options: [
+              { value: 'block', label: 'Block Swift Pair (Recommended for security)', desc: 'Sets Bluetooth/AllowPromptedProximalConnections = 0' },
+              { value: 'allow', label: 'Allow Swift Pair', desc: 'Sets Bluetooth/AllowPromptedProximalConnections = 1' }
+            ]
+          }
+        ],
+        buildPayloads: (ans) => {
+          const prefix = ans.scope === 'user' ? './User/Vendor/MSFT/Policy/Config' : './Device/Vendor/MSFT/Policy/Config';
+          const list = [];
+
+          if (ans.btFeatures === 'block_all_bt') {
+            list.push({
+              area: 'Connectivity',
+              name: 'AllowBluetooth',
+              omaUri: `${prefix}/Connectivity/AllowBluetooth`,
+              dataType: 'Integer',
+              value: '0',
+              description: '0 = Disallow Bluetooth completely; 1 = Allow with restrictions; 2 = Allow'
+            });
+          } else if (ans.btFeatures === 'block_file_transfer_strict') {
+            list.push({
+              area: 'Connectivity',
+              name: 'AllowBluetooth',
+              omaUri: `${prefix}/Connectivity/AllowBluetooth`,
+              dataType: 'Integer',
+              value: '1',
+              description: '1 = Allow Bluetooth with restrictions (blocks OBEX file transfer/unauthorized profiles while keeping basic HID/audio)'
+            });
+            list.push({
+              area: 'Bluetooth',
+              name: 'AllowDiscoverableMode',
+              omaUri: `${prefix}/Bluetooth/AllowDiscoverableMode`,
+              dataType: 'Integer',
+              value: '0',
+              description: '0 = Prevent PC from being discoverable to nearby Bluetooth devices; 1 = Allow'
+            });
+            list.push({
+              area: 'Bluetooth',
+              name: 'AllowAdvertising',
+              omaUri: `${prefix}/Bluetooth/AllowAdvertising`,
+              dataType: 'Integer',
+              value: '0',
+              description: '0 = Disallow Bluetooth LE advertising; 1 = Allow'
+            });
+          } else {
+            // audio_hid_only
+            list.push({
+              area: 'Connectivity',
+              name: 'AllowBluetooth',
+              omaUri: `${prefix}/Connectivity/AllowBluetooth`,
+              dataType: 'Integer',
+              value: '1',
+              description: '1 = Allow with restrictions (permits standard audio/HID peripherals while restricting file transfer profiles)'
+            });
+            list.push({
+              area: 'Bluetooth',
+              name: 'AllowDiscoverableMode',
+              omaUri: `${prefix}/Bluetooth/AllowDiscoverableMode`,
+              dataType: 'Integer',
+              value: '0',
+              description: '0 = Disallow discoverable mode so other devices cannot initiate file transfers; 1 = Allow'
+            });
+            list.push({
+              area: 'Bluetooth',
+              name: 'AllowAdvertising',
+              omaUri: `${prefix}/Bluetooth/AllowAdvertising`,
+              dataType: 'Integer',
+              value: '0',
+              description: '0 = Disallow Bluetooth advertising; 1 = Allow'
+            });
+          }
+
+          list.push({
+            area: 'Bluetooth',
+            name: 'AllowPromptedProximalConnections',
+            omaUri: `${prefix}/Bluetooth/AllowPromptedProximalConnections`,
+            dataType: 'Integer',
+            value: ans.swiftPair === 'allow' ? '1' : '0',
+            description: '0 = Disallow Swift Pair proximal popups; 1 = Allow'
+          });
+
+          return list;
+        }
+      },
+      {
+        id: 'usb_storage',
+        keywords: ['usb', 'removable', 'flash drive', 'thumb drive', 'storage', 'autoplay', 'external drive', 'mtp'],
+        title: 'USB & Removable Storage Restrictions',
+        summary: 'Control read/write access to removable USB drives, MTP/PTP phones, and AutoPlay execution.',
+        questions: [
+          {
+            id: 'usbMode',
+            label: '1. What level of USB / Removable Drive restriction do you need?',
+            options: [
+              { value: 'deny_write', label: 'Read-Only USB Drives (Block Write Access)', desc: 'Allows reading files from USB drives while blocking data exfiltration/writing (Storage/RemovableDiskDenyWriteAccess = 1).' },
+              { value: 'block_all_usb', label: 'Block All USB Data Connections', desc: 'Blocks USB storage and data connections completely (Connectivity/AllowUSBConnection = 0).' },
+              { value: 'allow_usb_block_autoplay', label: 'Allow USB Drives, Only Disable AutoPlay', desc: 'Keeps USB read/write working while disabling AutoPlay for all drives.' }
+            ]
+          },
+          {
+            id: 'autoplay',
+            label: '2. Disable AutoPlay for removable and non-volume (MTP/camera) devices?',
+            options: [
+              { value: 'yes', label: 'Yes — Disable AutoPlay everywhere (Recommended)', desc: 'Sets TurnOffAutoPlay = 255 and DisallowAutoplayForNonVolumeDevices = 1' },
+              { value: 'no', label: 'No — Leave AutoPlay default', desc: 'Only apply storage access policies' }
+            ]
+          }
+        ],
+        buildPayloads: (ans) => {
+          const list = [];
+          if (ans.usbMode === 'deny_write') {
+            list.push({
+              area: 'Storage',
+              name: 'RemovableDiskDenyWriteAccess',
+              omaUri: './Device/Vendor/MSFT/Policy/Config/Storage/RemovableDiskDenyWriteAccess',
+              dataType: 'Integer',
+              value: '1',
+              description: '0 = Allow write; 1 = Block write access to removable USB drives (Read-only)'
+            });
+          } else if (ans.usbMode === 'block_all_usb') {
+            list.push({
+              area: 'Connectivity',
+              name: 'AllowUSBConnection',
+              omaUri: './Device/Vendor/MSFT/Policy/Config/Connectivity/AllowUSBConnection',
+              dataType: 'Integer',
+              value: '0',
+              description: '0 = Block USB data connections; 1 = Allow'
+            });
+            list.push({
+              area: 'Storage',
+              name: 'RemovableDiskDenyWriteAccess',
+              omaUri: './Device/Vendor/MSFT/Policy/Config/Storage/RemovableDiskDenyWriteAccess',
+              dataType: 'Integer',
+              value: '1',
+              description: '0 = Allow write; 1 = Block write access to removable USB drives'
+            });
+          }
+          if (ans.autoplay === 'yes' || ans.usbMode === 'allow_usb_block_autoplay') {
+            list.push({
+              area: 'Autoplay',
+              name: 'TurnOffAutoPlay',
+              omaUri: './Device/Vendor/MSFT/Policy/Config/Autoplay/TurnOffAutoPlay',
+              dataType: 'Integer',
+              value: '255',
+              description: '0 = Disabled; 128 = All drives; 255 = CD-ROM and removable drives'
+            });
+            list.push({
+              area: 'Autoplay',
+              name: 'DisallowAutoplayForNonVolumeDevices',
+              omaUri: './Device/Vendor/MSFT/Policy/Config/Autoplay/DisallowAutoplayForNonVolumeDevices',
+              dataType: 'Integer',
+              value: '1',
+              description: '0 = Allow MTP/PTP autoplay; 1 = Disallow'
+            });
+          }
+          return list;
+        }
+      },
+      {
+        id: 'windows_ai',
+        keywords: ['ai', 'copilot', 'recall', 'mcp', 'agent', 'connector', 'snapshot', 'windowsai'],
+        title: 'Windows AI, Copilot, Recall & MCP Agent Connectors',
+        summary: 'Configure Windows 11 AI capabilities including Windows Copilot, Recall screen snapshots, and Model Context Protocol (MCP) Agent Connectors.',
+        questions: [
+          {
+            id: 'recallMode',
+            label: '1. How should Windows Recall & screen snapshots be configured?',
+            options: [
+              { value: 'disable_all', label: 'Completely Disable Recall & Delete Snapshots', desc: 'Sets AllowRecallEnablement = 0 and DisableAIDataAnalysis = 1' },
+              { value: 'opt_in', label: 'Allow User Opt-In for Recall', desc: 'Sets AllowRecallEnablement = 1 and DisableAIDataAnalysis = 0' }
+            ]
+          },
+          {
+            id: 'mcpMode',
+            label: '2. How should Model Context Protocol (MCP) Agent Connectors behave?',
+            options: [
+              { value: 'force_disable', label: 'Force Disable MCP Agent Connectors', desc: 'Sets ConfigureAgentConnectors = 2' },
+              { value: 'allowlist_only', label: 'Enable MCP with Strict JSON Allowlist', desc: 'Sets ConfigureAgentConnectors = 1 + AgentConnectorAccessPolicy JSON' },
+              { value: 'user_control', label: 'User in Control (with 24h consent expiry)', desc: 'Sets ConfigureAgentConnectors = 0 + AgentConsentDuration = 24' }
+            ]
+          },
+          {
+            id: 'copilotMode',
+            label: '3. Windows Copilot availability?',
+            options: [
+              { value: 'disable', label: 'Turn Off Windows Copilot', desc: 'Sets TurnOffWindowsCopilot = 1' },
+              { value: 'allow', label: 'Allow Windows Copilot', desc: 'Sets TurnOffWindowsCopilot = 0' }
+            ]
+          }
+        ],
+        buildPayloads: (ans) => {
+          const list = [
+            {
+              area: 'WindowsAI',
+              name: 'AllowRecallEnablement',
+              omaUri: './Device/Vendor/MSFT/Policy/Config/WindowsAI/AllowRecallEnablement',
+              dataType: 'Integer',
+              value: ans.recallMode === 'opt_in' ? '1' : '0',
+              description: '0 = Recall unavailable; 1 = Recall available for user opt-in'
+            },
+            {
+              area: 'WindowsAI',
+              name: 'DisableAIDataAnalysis',
+              omaUri: './Device/Vendor/MSFT/Policy/Config/WindowsAI/DisableAIDataAnalysis',
+              dataType: 'Integer',
+              value: ans.recallMode === 'opt_in' ? '0' : '1',
+              description: '0 = Allow Windows Recall snapshots; 1 = Disable Recall snapshots'
+            },
+            {
+              area: 'WindowsAI',
+              name: 'TurnOffWindowsCopilot',
+              omaUri: './User/Vendor/MSFT/Policy/Config/WindowsAI/TurnOffWindowsCopilot',
+              dataType: 'Integer',
+              value: ans.copilotMode === 'allow' ? '0' : '1',
+              description: '0 = Allow Copilot; 1 = Turn off Windows Copilot'
+            }
+          ];
+
+          if (ans.mcpMode === 'force_disable') {
+            list.push({
+              area: 'WindowsAI',
+              name: 'ConfigureAgentConnectors',
+              omaUri: './Device/Vendor/MSFT/Policy/Config/WindowsAI/ConfigureAgentConnectors',
+              dataType: 'Integer',
+              value: '2',
+              description: '0 = User in control; 1 = Force Enable MCP; 2 = Force Disable MCP'
+            });
+          } else if (ans.mcpMode === 'allowlist_only') {
+            list.push({
+              area: 'WindowsAI',
+              name: 'ConfigureAgentConnectors',
+              omaUri: './Device/Vendor/MSFT/Policy/Config/WindowsAI/ConfigureAgentConnectors',
+              dataType: 'Integer',
+              value: '1',
+              description: '0 = User in control; 1 = Force Enable MCP; 2 = Force Disable MCP'
+            });
+            list.push({
+              area: 'WindowsAI',
+              name: 'AgentConnectorAccessPolicy',
+              omaUri: './Device/Vendor/MSFT/Policy/Config/WindowsAI/AgentConnectorAccessPolicy',
+              dataType: 'String',
+              value: '{"allowedConnectors":[]}',
+              description: 'JSON allowlist for permitted MCP Server/Host connections'
+            });
+          } else {
+            list.push({
+              area: 'WindowsAI',
+              name: 'ConfigureAgentConnectors',
+              omaUri: './Device/Vendor/MSFT/Policy/Config/WindowsAI/ConfigureAgentConnectors',
+              dataType: 'Integer',
+              value: '0',
+              description: '0 = User in control; 1 = Force Enable MCP; 2 = Force Disable MCP'
+            });
+            list.push({
+              area: 'WindowsAI',
+              name: 'AgentConsentDuration',
+              omaUri: './Device/Vendor/MSFT/Policy/Config/WindowsAI/AgentConsentDuration',
+              dataType: 'Integer',
+              value: '24',
+              description: 'Consent validity duration in hours (1 to 8760; default 720)'
+            });
+          }
+          return list;
+        }
+      },
+      {
+        id: 'applocker',
+        keywords: ['applocker', 'executable', 'exe', 'msi', 'script', 'dll', 'application control', 'whitelist', 'allowlist'],
+        title: 'AppLocker Executable, Script & Installer Restrictions',
+        summary: 'Enforce XML RuleCollections via the AppLocker CSP to restrict unauthorized .exe, .msi, script, or .dll execution.',
+        questions: [
+          {
+            id: 'enforcement',
+            label: '1. Which AppLocker enforcement mode do you want to deploy?',
+            options: [
+              { value: 'Enabled', label: 'Enforce Rules (Enabled)', desc: 'Actively blocks any executable/script not permitted by your RuleCollection.' },
+              { value: 'AuditOnly', label: 'Audit Only (AuditOnly — Recommended for initial rollout)', desc: 'Logs AppLocker events to Event Viewer without blocking users.' }
+            ]
+          },
+          {
+            id: 'collections',
+            label: '2. Which file types should be restricted?',
+            options: [
+              { value: 'exe_only', label: 'Executables Only (.exe / .com)', desc: 'Generates ./Vendor/MSFT/AppLocker/ApplicationLaunchRestrictions/Grouping/EXE/Policy' },
+              { value: 'exe_msi_script', label: 'Executables + Installers + Scripts (EXE, MSI, Script)', desc: 'Generates EXE, MSI, and Script RuleCollection XML payloads' }
+            ]
+          }
+        ],
+        buildPayloads: (ans) => {
+          const mode = ans.enforcement || 'Enabled';
+          const list = [
+            {
+              area: 'AppLocker',
+              name: 'EXE_Policy',
+              omaUri: './Vendor/MSFT/AppLocker/ApplicationLaunchRestrictions/Grouping/EXE/Policy',
+              dataType: 'XML',
+              value: `<RuleCollection Type="Exe" EnforcementMode="${mode}"><FilePathRule Id="fd686d83-a829-4351-8ff4-27c7de5755d2" Name="All files" Description="Allows members of the local Administrators group to run all applications." UserOrGroupSid="S-1-5-32-544" Action="Allow"><Conditions><FilePathCondition Path="*"/></Conditions></FilePathRule></RuleCollection>`,
+              description: `AppLocker Executable (.exe / .com) XML RuleCollection (EnforcementMode: ${mode})`
+            }
+          ];
+          if (ans.collections === 'exe_msi_script') {
+            list.push({
+              area: 'AppLocker',
+              name: 'MSI_Policy',
+              omaUri: './Vendor/MSFT/AppLocker/ApplicationLaunchRestrictions/Grouping/MSI/Policy',
+              dataType: 'XML',
+              value: `<RuleCollection Type="Msi" EnforcementMode="${mode}"><FilePathRule Id="64ad46ff-0d71-4fa0-a30b-3f3d30c5433d" Name="All Windows Installer files" Description="Allows members of the local Administrators group to run all Windows Installer files." UserOrGroupSid="S-1-5-32-544" Action="Allow"><Conditions><FilePathCondition Path="*.*"/></Conditions></FilePathRule></RuleCollection>`,
+              description: `AppLocker Windows Installer (.msi) XML RuleCollection (EnforcementMode: ${mode})`
+            });
+            list.push({
+              area: 'AppLocker',
+              name: 'Script_Policy',
+              omaUri: './Vendor/MSFT/AppLocker/ApplicationLaunchRestrictions/Grouping/Script/Policy',
+              dataType: 'XML',
+              value: `<RuleCollection Type="Script" EnforcementMode="${mode}"><FilePathRule Id="ed97d0cb-15ff-430f-b82c-8d7832adc1ac" Name="All scripts" Description="Allows members of the local Administrators group to run all scripts." UserOrGroupSid="S-1-5-32-544" Action="Allow"><Conditions><FilePathCondition Path="*"/></Conditions></FilePathRule></RuleCollection>`,
+              description: `AppLocker Script (.ps1, .bat, .cmd, .vbs, .js) XML RuleCollection (EnforcementMode: ${mode})`
+            });
+          }
+          return list;
+        }
+      },
+      {
+        id: 'bitlocker',
+        keywords: ['bitlocker', 'encryption', 'disk', 'xts', 'aes', 'tpm', 'pin', 'drive encryption'],
+        title: 'BitLocker Drive Encryption Configuration',
+        summary: 'Enforce silent BitLocker encryption, XTS-AES cipher strength, and TPM/PIN startup authentication.',
+        questions: [
+          {
+            id: 'cipher',
+            label: '1. Select the XTS-AES encryption algorithm strength:',
+            options: [
+              { value: '7', label: 'XTS-AES 256-bit (Value: 7)', desc: 'Maximum cryptographic strength for OS and fixed drives.' },
+              { value: '6', label: 'XTS-AES 128-bit (Value: 6)', desc: 'Windows default balanced performance and encryption.' }
+            ]
+          },
+          {
+            id: 'startupAuth',
+            label: '2. Require Startup PIN alongside TPM?',
+            options: [
+              { value: 'tpm_only', label: 'TPM Only (Silent Encryption — No Pre-Boot PIN)', desc: 'Enables silent BitLocker encryption without interrupting user boot.' },
+              { value: 'tpm_pin', label: 'Require TPM + Startup PIN', desc: 'Enforces pre-boot PIN authentication via SystemDrivesRequireStartupAuthentication.' }
+            ]
+          }
+        ],
+        buildPayloads: (ans) => {
+          const list = [
+            {
+              area: 'Bitlocker',
+              name: 'RequireDeviceEncryption',
+              omaUri: './Device/Vendor/MSFT/Policy/Config/Bitlocker/RequireDeviceEncryption',
+              dataType: 'Integer',
+              value: '1',
+              description: '0 = Disabled; 1 = Require silent/enforced BitLocker encryption'
+            },
+            {
+              area: 'Bitlocker',
+              name: 'EncryptionMethodByDriveType',
+              omaUri: './Device/Vendor/MSFT/Policy/Config/Bitlocker/EncryptionMethodByDriveType',
+              dataType: 'String',
+              value: `<enabled/><data id="EncryptionMethodWithXtsOsDropDown_Name" value="${ans.cipher || '7'}"/>`,
+              description: 'ADMX string: 6 = XTS-AES 128-bit; 7 = XTS-AES 256-bit'
+            },
+            {
+              area: 'Bitlocker',
+              name: 'AllowWarningForOtherDiskEncryption',
+              omaUri: './Device/Vendor/MSFT/Policy/Config/Bitlocker/AllowWarningForOtherDiskEncryption',
+              dataType: 'Integer',
+              value: '0',
+              description: '0 = Suppress third-party encryption warnings; 1 = Allow'
+            }
+          ];
+          if (ans.startupAuth === 'tpm_pin') {
+            list.push({
+              area: 'Bitlocker',
+              name: 'SystemDrivesRequireStartupAuthentication',
+              omaUri: './Device/Vendor/MSFT/Policy/Config/Bitlocker/SystemDrivesRequireStartupAuthentication',
+              dataType: 'String',
+              value: '<enabled/><data id="ConfigurePINUsageDropDown_Name" value="1"/>',
+              description: 'Configures TPM + Startup PIN requirements'
+            });
+          }
+          return list;
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 3. INITIALIZATION & CONFIGURATION
+    // =========================================================================
+    function initTheme() {
+      let isDark = false;
+      try {
+        const savedTheme = localStorage.getItem('rgm_csp_theme');
+        if (savedTheme === 'dark') {
+          isDark = true;
+        } else if (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          isDark = true;
+        }
+      } catch (e) {}
+      applyTheme(isDark);
+    }
+
+    function applyTheme(isDark) {
+      const htmlEl = document.documentElement;
+      const sunIcon = document.getElementById('sunIcon');
+      const moonIcon = document.getElementById('moonIcon');
+      const label = document.getElementById('themeToggleLabel');
+
+      if (isDark) {
+        htmlEl.classList.add('dark');
+        if (sunIcon) sunIcon.classList.remove('hidden');
+        if (moonIcon) moonIcon.classList.add('hidden');
+        if (label) label.textContent = 'Light';
+      } else {
+        htmlEl.classList.remove('dark');
+        if (sunIcon) sunIcon.classList.add('hidden');
+        if (moonIcon) moonIcon.classList.remove('hidden');
+        if (label) label.textContent = 'Dark';
+      }
+    }
+
+    function toggleDarkMode() {
+      const isCurrentlyDark = document.documentElement.classList.contains('dark');
+      const nextDark = !isCurrentlyDark;
+      applyTheme(nextDark);
+      try {
+        localStorage.setItem('rgm_csp_theme', nextDark ? 'dark' : 'light');
+      } catch (e) {}
+      showToast(nextDark ? 'Dark mode enabled' : 'Light mode enabled');
+    }
+
+    function init() {
+      initTheme();
+      try {
+        const saved = JSON.parse(localStorage.getItem('rgm_csp_v1'));
+        if (saved && Array.isArray(saved)) profileItems = saved;
+        const savedName = localStorage.getItem('rgm_csp_profile_name');
+        if (savedName) document.getElementById('profileNameInput').value = savedName;
+      } catch (e) {}
+
+      populateAreaFilter();
+      renderCatalog();
+      renderProfile();
+    }
+
+    function switchMainTab(tab) {
+      currentMainTab = tab;
+      const tabCat = document.getElementById('mainTabCatalog');
+      const tabAst = document.getElementById('mainTabAssistant');
+      const secCat = document.getElementById('catalogSection');
+      const secAst = document.getElementById('assistantSection');
+
+      if (tab === 'assistant') {
+        tabAst.className = 'px-3 py-1 rounded-lg font-semibold bg-white  text-[#0F1E36]  shadow-sm transition flex items-center gap-1.5';
+        tabCat.className = 'px-3 py-1 rounded-lg font-medium text-[#0F1E36]/75  hover:text-[#0F1E36] :text-white transition';
+        secAst.classList.remove('hidden');
+        secCat.classList.add('hidden');
+      } else {
+        tabCat.className = 'px-3 py-1 rounded-lg font-semibold bg-white  text-[#0F1E36]  shadow-sm transition';
+        tabAst.className = 'px-3 py-1 rounded-lg font-medium text-[#0F1E36]/75  hover:text-[#0F1E36] :text-white transition flex items-center gap-1.5';
+        secCat.classList.remove('hidden');
+        secAst.classList.add('hidden');
+      }
+    }
+
+    function triggerExamplePrompt(text) {
+      document.getElementById('assistantQueryInput').value = text;
+      runAssistantSearch();
+    }
+
+    function resetAssistant() {
+      document.getElementById('assistantQueryInput').value = '';
+      activeScenario = null;
+      assistantAnswers = {};
+      document.getElementById('assistantQuestionsContainer').classList.add('hidden');
+      document.getElementById('assistantResultsContainer').classList.add('hidden');
+    }
+
+    function runAssistantSearch() {
+      const q = document.getElementById('assistantQueryInput').value.trim().toLowerCase();
+      if (!q) {
+        showToast('Enter a policy requirement or select an example above');
+        return;
+      }
+
+      // Score guided scenarios by keyword hits
+      let bestScenario = null;
+      let bestScore = 0;
+      GUIDED_SCENARIOS.forEach(sc => {
+        let score = 0;
+        sc.keywords.forEach(kw => {
+          if (q.includes(kw)) score += kw.length;
+        });
+        if (score > bestScore) {
+          bestScore = score;
+          bestScenario = sc;
+        }
+      });
+
+      const qContainer = document.getElementById('assistantQuestionsContainer');
+      const rContainer = document.getElementById('assistantResultsContainer');
+
+      if (bestScenario) {
+        activeScenario = bestScenario;
+        assistantAnswers = {};
+        bestScenario.questions.forEach(question => {
+          assistantAnswers[question.id] = question.options[0].value;
+        });
+        renderAssistantWizard();
+      } else {
+        // Fallback smart keyword match across all 147 CSP_LIBRARY entries
+        activeScenario = null;
+        qContainer.classList.remove('hidden');
+        const terms = q.split(/\s+/).filter(t => t.length > 2 && !['via', 'csp', 'for', 'the', 'and', 'with', 'how', 'restrict', 'restrictions', 'policy', 'policies', 'windows'].includes(t));
+        const matches = CSP_LIBRARY.filter(item => {
+          const hay = `${item.area} ${item.name} ${item.omaUri} ${item.description}`.toLowerCase();
+          return terms.length > 0 ? terms.some(t => hay.includes(t)) : hay.includes(q);
+        });
+
+        qContainer.innerHTML = `
+          <div class="rounded-xl bg-[#D9822B]/10  border border-[#D9822B]/40  p-3.5 text-xs space-y-2">
+            <div class="font-bold text-[#0F1E36] ">Quick Scope Selection</div>
+            <p class="text-[#0F1E36] ">We found <strong>${matches.length}</strong> matching CSP settings for <em>"${escapeHtml(q)}"</em>. Choose whether to apply them at the Device or User level:</p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" onclick="renderFallbackAssistantResults('${escapeJs(q)}', 'device')" class="px-3 py-1.5 rounded-lg font-semibold bg-[#0F1E36] text-[#F2A65A] border border-[#D9822B]/50 hover:bg-blue-700 transition">Device Scope (./Device/...)</button>
+              <button type="button" onclick="renderFallbackAssistantResults('${escapeJs(q)}', 'user')" class="px-3 py-1.5 rounded-lg font-semibold bg-white  text-[#0F1E36]  border border-[#0F1E36]/25  hover:bg-[#FAF8F3] :bg-slate-700 transition">User Scope (./User/...)</button>
+            </div>
+          </div>
+        `;
+        renderFallbackAssistantResults(q, 'device');
+      }
+    }
+
+    function selectAssistantOption(questionId, optionValue) {
+      assistantAnswers[questionId] = optionValue;
+      renderAssistantWizard();
+    }
+
+    function renderAssistantWizard() {
+      if (!activeScenario) return;
+      const qContainer = document.getElementById('assistantQuestionsContainer');
+      const rContainer = document.getElementById('assistantResultsContainer');
+      qContainer.classList.remove('hidden');
+      rContainer.classList.remove('hidden');
+
+      qContainer.innerHTML = `
+        <div class="rounded-xl bg-[#FAF8F3]  border border-[#0F1E36]/15  p-4 space-y-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#B86818] ">Matched Scenario</span>
+            <h3 class="text-sm font-bold text-[#0F1E36]  mt-0.5">${escapeHtml(activeScenario.title)}</h3>
+            <p class="text-xs text-[#0F1E36]/65  mt-0.5">${escapeHtml(activeScenario.summary)}</p>
+          </div>
+          <div class="space-y-4">
+            ${activeScenario.questions.map(q => `
+              <div class="space-y-2">
+                <div class="text-xs font-bold text-[#0F1E36] ">${escapeHtml(q.label)}</div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                  ${q.options.map(opt => {
+                    const selected = assistantAnswers[q.id] === opt.value;
+                    return `
+                      <button type="button" onclick="selectAssistantOption('${escapeJs(q.id)}', '${escapeJs(opt.value)}')" class="text-left p-3 rounded-xl border transition ${selected ? 'bg-[#D9822B]/15  border-[#D9822B]  ring-1 ring-blue-600 ' : 'bg-white  border-[#0F1E36]/15  hover:border-[#D9822B]/50 :border-blue-700'}">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="text-xs font-semibold ${selected ? 'text-[#0F1E36] ' : 'text-[#0F1E36] '}">${escapeHtml(opt.label)}</span>
+                          <span class="w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${selected ? 'bg-[#0F1E36] text-[#F2A65A] border border-[#D9822B]/50' : 'border border-[#0F1E36]/25 '}">
+                            ${selected ? '✓' : ''}
+                          </span>
+                        </div>
+                        <p class="text-[11px] text-[#0F1E36]/65  mt-1 leading-snug">${escapeHtml(opt.desc)}</p>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      const generated = activeScenario.buildPayloads(assistantAnswers);
+      renderAssistantPayloadCards(generated, activeScenario.title);
+    }
+
+    function renderFallbackAssistantResults(query, scope) {
+      const rContainer = document.getElementById('assistantResultsContainer');
+      rContainer.classList.remove('hidden');
+      const terms = query.split(/\s+/).filter(t => t.length > 2 && !['via', 'csp', 'for', 'the', 'and', 'with', 'how', 'restrict', 'restrictions', 'policy', 'policies', 'windows'].includes(t));
+      const matches = CSP_LIBRARY.filter(item => {
+        const hay = `${item.area} ${item.name} ${item.omaUri} ${item.description}`.toLowerCase();
+        return terms.length > 0 ? terms.some(t => hay.includes(t)) : hay.includes(query);
+      }).map(item => {
+        let uri = item.omaUri;
+        if (scope === 'user' && uri.startsWith('./Device/')) {
+          uri = uri.replace('./Device/', './User/');
+        } else if (scope === 'device' && uri.startsWith('./User/')) {
+          uri = uri.replace('./User/', './Device/');
+        }
+        return { ...item, omaUri: uri };
+      });
+
+      if (matches.length === 0) {
+        rContainer.innerHTML = `<div class="p-6 text-center text-xs text-[#0F1E36]/65  border border-dashed border-[#0F1E36]/25  rounded-xl">No direct CSP matches found. Try switching to the <strong>CSP Catalog (147)</strong> tab to browse all areas.</div>`;
+        return;
+      }
+
+      renderAssistantPayloadCards(matches, `Matching CSPs (${scope === 'user' ? 'User' : 'Device'} Scope)`);
+    }
+
+    function renderAssistantPayloadCards(list, heading) {
+      const rContainer = document.getElementById('assistantResultsContainer');
+      window._lastAssistantPayloads = list;
+
+      rContainer.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 class="text-sm font-bold text-[#0F1E36] ">Generated CSP Payloads (${list.length})</h4>
+            <p class="text-[11px] text-[#0F1E36]/65 ">Tailored for: ${escapeHtml(heading)}</p>
+          </div>
+          <button type="button" onclick="addAllAssistantPayloads()" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold btn-amber text-white transition">
+            + Add All ${list.length} to Selected Policy
+          </button>
+        </div>
+        <div class="border border-[#0F1E36]/15  rounded-xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-[#F1EBE0]  text-[#0F1E36]/90  font-semibold border-b border-[#0F1E36]/15 ">
+                <tr>
+                  <th class="py-2 px-3">Area</th>
+                  <th class="py-2 px-3">Name*</th>
+                  <th class="py-2 px-3">OMA-URI*</th>
+                  <th class="py-2 px-3">Data Type*</th>
+                  <th class="py-2 px-3">Recommended Value*</th>
+                  <th class="py-2 px-3">Notes</th>
+                  <th class="py-2 px-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100  bg-white ">
+                ${list.map((item, idx) => `
+                  <tr class="hover:bg-[#FAF8F3] :bg-slate-800/60 align-top">
+                    <td class="py-2.5 px-3 font-semibold text-[#0F1E36]  whitespace-nowrap">${escapeHtml(item.area)}</td>
+                    <td class="py-2.5 px-3 font-semibold text-[#B86818]  whitespace-nowrap">${escapeHtml(item.name)}</td>
+                    <td class="py-2.5 px-3 mono text-[11px] text-[#0F1E36]/90  break-all max-w-xs">${escapeHtml(item.omaUri)}</td>
+                    <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-[#F1EBE0]  text-[#0F1E36]/90 ">${escapeHtml(normalizeDataType(item.dataType))}</span></td>
+                    <td class="py-2.5 px-3 mono text-[11px] font-bold text-emerald-700  max-w-[180px] break-all">${escapeHtml(item.value)}</td>
+                    <td class="py-2.5 px-3 text-[11px] text-[#0F1E36]/75  max-w-xs">${escapeHtml(item.description)}</td>
+                    <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                      <button type="button" onclick="addSingleAssistantPayload(${idx})" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold btn-navy text-[#FAF8F3] transition">+ Add</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function addSingleAssistantPayload(idx) {
+      const list = window._lastAssistantPayloads || [];
+      const item = list[idx];
+      if (!item) return;
+
+      const existingIdx = profileItems.findIndex(p => p.omaUri.toLowerCase() === item.omaUri.toLowerCase());
+      const entry = {
+        id: existingIdx >= 0 ? profileItems[existingIdx].id : Date.now() + Math.random(),
+        name: item.name,
+        omaUri: item.omaUri,
+        dataType: normalizeDataType(item.dataType),
+        value: item.value,
+        description: item.description,
+        summary: getPolicySummary(item)
+      };
+
+      if (existingIdx >= 0) {
+        profileItems[existingIdx] = entry;
+      } else {
+        profileItems.push(entry);
+      }
+      saveToStorage();
+      renderProfile();
+      showToast(`Added "${item.name}" to policy`);
+    }
+
+    function addAllAssistantPayloads() {
+      const list = window._lastAssistantPayloads || [];
+      if (list.length === 0) return;
+      list.forEach((_, idx) => addSingleAssistantPayload(idx));
+      showToast(`Added ${list.length} generated CSP settings to your policy!`);
+    }
+
+    function onProfileNameChange() {
+      try {
+        localStorage.setItem('rgm_csp_profile_name', document.getElementById('profileNameInput').value);
+      } catch (e) {}
+      if (outputView !== 'cards') renderProfile();
+    }
+
+    function saveToStorage() {
+      try {
+        localStorage.setItem('rgm_csp_v1', JSON.stringify(profileItems));
+      } catch (e) {}
+    }
+
+    function normalizeDataType(dt) {
+      if (dt === 'String (XML file)') return 'XML';
+      if (dt === 'Base64 (file)') return 'Base64';
+      return dt;
+    }
+
+    // =========================================================================
+    // 4. 140-PAYLOAD CATALOG FILTERING & ACTIONS
+    // =========================================================================
+    function populateAreaFilter() {
+      const areas = [...new Set(CSP_LIBRARY.map(x => x.area))].sort();
+      const select = document.getElementById('catalogAreaFilter');
+      select.innerHTML = `<option value="ALL">All Core MDM Areas (${areas.length} Areas)</option>` +
+        areas.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+    }
+
+    function getFilteredCatalog() {
+      const q = document.getElementById('catalogSearchInput').value.trim().toLowerCase();
+      const areaFilter = document.getElementById('catalogAreaFilter').value;
+      const osFilter = document.getElementById('catalogOsFilter').value;
+      const typeFilter = document.getElementById('catalogTypeFilter').value;
+
+      return CSP_LIBRARY.filter(item => {
+        const osLabel = getItemOsSupport(item);
+        const isWin10Plus = osLabel === 'Windows 10 or later';
+        const matchArea = areaFilter === 'ALL' || item.area === areaFilter;
+        const matchOs = osFilter === 'ALL' ||
+          (osFilter === 'WIN10_PLUS' && isWin10Plus) ||
+          (osFilter === 'WIN11_ONLY' && !isWin10Plus);
+        const matchType = typeFilter === 'ALL' || item.dataType === typeFilter;
+        const matchQuery = !q ||
+          item.area.toLowerCase().includes(q) ||
+          item.name.toLowerCase().includes(q) ||
+          item.omaUri.toLowerCase().includes(q) ||
+          osLabel.toLowerCase().includes(q) ||
+          item.description.toLowerCase().includes(q);
+        return matchArea && matchOs && matchType && matchQuery;
+      });
+    }
+
+    function getItemOsSupport(item) {
+      if (item.osSupport) return item.osSupport;
+      if (item.area === 'Sudo' || item.name === 'ConfigureStartPins') return 'Windows 11 22H2+';
+      if (item.area === 'HumanPresence') return 'Windows 11 22H2+';
+      return 'Windows 10 or later';
+    }
+
+    function renderCatalog() {
+      const filtered = getFilteredCatalog();
+      document.getElementById('catalogCountBadge').textContent = filtered.length === CSP_LIBRARY.length
+        ? `${CSP_LIBRARY.length} Payloads Available`
+        : `${filtered.length} / ${CSP_LIBRARY.length} Payloads`;
+      const tbody = document.getElementById('catalogTableBody');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">No matching CSP payloads found. Try clearing your search filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => {
+        const realIdx = CSP_LIBRARY.indexOf(item);
+        const summary = getPolicySummary(item);
+        const osLabel = getItemOsSupport(item);
+        const isWin10 = osLabel === 'Windows 10 or later';
+        const isAdded = profileItems.some(p => p.omaUri.toLowerCase() === item.omaUri.toLowerCase());
+        return `
+          <tr class="${isAdded ? 'bg-[#D9822B]/10 ' : 'hover:bg-[#FAF8F3] :bg-slate-800/60'} transition align-top">
+            <td class="py-2.5 px-3 font-semibold text-[#0F1E36]  whitespace-nowrap">${escapeHtml(item.area)}</td>
+            <td class="py-2.5 px-3 min-w-[210px] max-w-xs">
+              <div class="font-semibold text-[#B86818] ">${escapeHtml(item.name)}</div>
+              <p class="text-[11px] text-[#0F1E36]/65  mt-0.5 leading-snug">${escapeHtml(summary)}</p>
+            </td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-medium ${isWin10 ? 'bg-emerald-50  text-emerald-700  border border-emerald-200/80 ' : 'bg-[#0F1E36]/10  text-[#0F1E36]  border border-[#0F1E36]/20/80 '}">${escapeHtml(osLabel)}</span>
+            </td>
+            <td class="py-2.5 px-3 mono text-[11px] text-[#0F1E36]/75  max-w-xs truncate" title="${escapeHtml(item.omaUri)}">${escapeHtml(item.omaUri)}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-[#F1EBE0]  text-[#0F1E36]/90 ">${escapeHtml(item.dataType)}</span>
+            </td>
+            <td class="py-2.5 px-3 mono text-[11px] text-[#0F1E36]  max-w-[150px] truncate" title="${escapeHtml(item.value)}">${escapeHtml(item.value)}</td>
+            <td class="py-2.5 px-3 text-[11px] text-[#0F1E36]/75  min-w-[200px] max-w-xs leading-snug">${escapeHtml(item.description)}</td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+              ${isAdded
+                ? `<button type="button" onclick="quickAddFromCatalog(${realIdx})" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-100 hover:bg-emerald-200  :bg-emerald-900/70 text-emerald-800  border border-emerald-300  transition" title="Click to reset value to default">Added &#10003;</button>`
+                : `<button type="button" onclick="quickAddFromCatalog(${realIdx})" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold btn-navy text-[#FAF8F3] transition">+ Add</button>`
+              }
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function resetCatalogFilters() {
+      document.getElementById('catalogSearchInput').value = '';
+      document.getElementById('catalogAreaFilter').value = 'ALL';
+      document.getElementById('catalogOsFilter').value = 'ALL';
+      document.getElementById('catalogTypeFilter').value = 'ALL';
+      renderCatalog();
+    }
+
+    function getPolicySummary(item) {
+      const cleaned = item.description
+        .replace(/^(0\s*=[^;]+;\s*1\s*=|1\s*=[^;]+;\s*2\s*=|0\s*=[^;]+;\s*2\s*=)/i, '')
+        .trim();
+      const words = item.name
+        .replace(/^.*_/, '')
+        .replace(/([a-z])([A-Z])/g, '$1 $2')
+        .replace(/\bAad\b/g, 'Entra ID')
+        .replace(/\bMsa\b/g, 'Microsoft Account')
+        .replace(/\bDma\b/g, 'DMA')
+        .replace(/\bUsb\b/g, 'USB')
+        .replace(/\bFips\b/g, 'FIPS')
+        .replace(/\bPua\b/g, 'PUA')
+        .replace(/\bVbs\b/g, 'VBS')
+        .replace(/\bMcp\b/g, 'MCP');
+      return `${words} (${item.area} policy).`;
+    }
+
+    function quickAddFromCatalog(idx) {
+      const item = CSP_LIBRARY[idx];
+      if (!item) return;
+
+      const existingIdx = profileItems.findIndex(p => p.omaUri.toLowerCase() === item.omaUri.toLowerCase());
+      const entry = {
+        id: existingIdx >= 0 ? profileItems[existingIdx].id : Date.now() + Math.random(),
+        name: item.name,
+        omaUri: item.omaUri,
+        dataType: normalizeDataType(item.dataType),
+        value: item.value,
+        description: item.description,
+        summary: getPolicySummary(item)
+      };
+
+      if (existingIdx >= 0) {
+        profileItems[existingIdx] = entry;
+      } else {
+        profileItems.push(entry);
+      }
+
+      saveToStorage();
+      renderCatalog();
+      renderProfile();
+      showToast(`Added "${item.name}" to policy`);
+    }
+
+    function addAllFilteredToProfile() {
+      const filtered = getFilteredCatalog();
+      if (filtered.length === 0) return;
+
+      let addedCount = 0;
+      filtered.forEach(item => {
+        const exists = profileItems.some(p => p.omaUri.toLowerCase() === item.omaUri.toLowerCase());
+        if (!exists) {
+          profileItems.push({
+            id: Date.now() + Math.random(),
+            name: item.name,
+            omaUri: item.omaUri,
+            dataType: normalizeDataType(item.dataType),
+            value: item.value,
+            description: item.description
+          });
+          addedCount++;
+        }
+      });
+
+      saveToStorage();
+      renderCatalog();
+      renderProfile();
+      showToast(addedCount > 0 ? `Added ${addedCount} CSP settings to policy` : 'All filtered settings are already in your policy');
+    }
+
+    // =========================================================================
+    // 5. OUTPUT RENDERING (4-FIELD CARDS, SYNCML XML, JSON, CSV)
+    // =========================================================================
+    function setOutputView(view) {
+      outputView = view;
+      const tabs = {
+        cards: document.getElementById('viewTabCards'),
+        syncml: document.getElementById('viewTabSyncml'),
+        json: document.getElementById('viewTabJson')
+      };
+      Object.entries(tabs).forEach(([k, el]) => {
+        if (k === view) {
+          el.className = 'px-2.5 py-1 rounded-lg font-semibold bg-white  text-[#0F1E36]  shadow-sm';
+        } else {
+          el.className = 'px-2.5 py-1 rounded-lg font-medium text-[#0F1E36]/75  hover:text-[#0F1E36] :text-white';
+        }
+      });
+
+      const cardsDiv = document.getElementById('outputCardsView');
+      const codeDiv = document.getElementById('outputCodeView');
+
+      if (view === 'cards') {
+        cardsDiv.classList.remove('hidden');
+        codeDiv.classList.add('hidden');
+      } else {
+        cardsDiv.classList.add('hidden');
+        codeDiv.classList.remove('hidden');
+      }
+      renderProfile();
+    }
+
+    function renderProfile() {
+      document.getElementById('itemCountBadge').textContent = profileItems.length;
+      const cardsDiv = document.getElementById('outputCardsView');
+
+      if (profileItems.length === 0) {
+        cardsDiv.innerHTML = `
+          <div class="rounded-xl border border-dashed border-[#0F1E36]/25  p-8 text-center space-y-2">
+            <p class="text-sm font-semibold text-[#0F1E36]/90 ">No CSP settings added yet</p>
+            <p class="text-xs text-[#0F1E36]/65 ">Click <strong>+ Add</strong> on any of the 140 CSP payloads above to start building your policy.</p>
+          </div>
+        `;
+      } else {
+        cardsDiv.innerHTML = profileItems.map((item, idx) => {
+          const displayType = normalizeDataType(item.dataType);
+          const libMatch = CSP_LIBRARY.find(c => c.omaUri.toLowerCase() === item.omaUri.toLowerCase());
+          const notesText = item.description || (libMatch ? libMatch.description : '');
+          const summaryText = item.summary || (libMatch ? getPolicySummary(libMatch) : '');
+          return `
+            <div class="rounded-xl border border-[#0F1E36]/15  bg-[#FAF8F3]  p-4 space-y-2.5 text-xs">
+              <div class="flex items-start justify-between gap-3 border-b border-[#0F1E36]/15  pb-2">
+                <div>
+                  <span class="font-bold text-[#0F1E36] ">#${idx + 1} &bull; ${escapeHtml(item.name)}</span>
+                  ${summaryText ? `<p class="text-[11px] text-[#0F1E36]/65  mt-0.5">${escapeHtml(summaryText)}</p>` : ''}
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" onclick="removeItem(${item.id})" class="text-rose-600  hover:underline font-medium">Remove</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-12 gap-2 items-center">
+                <span class="col-span-3 font-medium text-[#0F1E36]/65 ">Name*</span>
+                <div class="col-span-9 flex items-center justify-between gap-2 bg-white  px-2.5 py-1.5 rounded-lg border border-[#0F1E36]/15 ">
+                  <span class="font-semibold text-[#0F1E36]  truncate">${escapeHtml(item.name)}</span>
+                  <button type="button" onclick="copyText('${escapeJs(item.name)}', 'Name copied')" class="text-[11px] text-[#B86818]  hover:underline shrink-0">Copy</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-12 gap-2 items-center">
+                <span class="col-span-3 font-medium text-[#0F1E36]/65 ">OMA-URI*</span>
+                <div class="col-span-9 flex items-center justify-between gap-2 bg-white  px-2.5 py-1.5 rounded-lg border border-[#0F1E36]/15 ">
+                  <span class="mono text-[11px] text-[#0F1E36]  truncate" title="${escapeHtml(item.omaUri)}">${escapeHtml(item.omaUri)}</span>
+                  <button type="button" onclick="copyText('${escapeJs(item.omaUri)}', 'OMA-URI copied')" class="text-[11px] text-[#B86818]  hover:underline shrink-0">Copy</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-12 gap-2 items-center">
+                <span class="col-span-3 font-medium text-[#0F1E36]/65 ">Data Type*</span>
+                <div class="col-span-9 flex items-center justify-between gap-2 bg-white  px-2.5 py-1.5 rounded-lg border border-[#0F1E36]/15 ">
+                  <span class="font-medium text-[#0F1E36] ">${escapeHtml(displayType)}</span>
+                  <button type="button" onclick="copyText('${escapeJs(displayType)}', 'Data Type copied')" class="text-[11px] text-[#B86818]  hover:underline shrink-0">Copy</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-12 gap-2 items-start">
+                <span class="col-span-3 font-medium text-[#0F1E36]/65  pt-1.5">Value*</span>
+                <div class="col-span-9 space-y-1.5">
+                  <div class="flex items-center gap-2">
+                    <input type="text" value="${escapeHtml(item.value)}" onchange="updateItemValue(${item.id}, this.value)" class="w-full mono text-[11px] bg-white  px-2.5 py-1.5 rounded-lg border border-[#0F1E36]/25  text-[#0F1E36]  focus:border-[#D9822B] focus:outline-none" />
+                    <button type="button" onclick="copyText('${escapeJs(item.value)}', 'Value copied')" class="text-[11px] text-[#B86818]  hover:underline shrink-0">Copy</button>
+                  </div>
+                  ${notesText ? `<div class="px-2.5 py-1.5 rounded-lg bg-amber-50/90  border border-amber-200/80  text-[11px] text-amber-900 "><span class="font-semibold">Allowed Values:</span> ${escapeHtml(notesText)}</div>` : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (outputView === 'syncml') {
+        document.getElementById('codeViewLabel').textContent = 'OMA-DM SyncML XML Payload';
+        document.getElementById('codeOutputPre').textContent = generateSyncMlXml();
+      } else if (outputView === 'json') {
+        document.getElementById('codeViewLabel').textContent = 'Custom Configuration JSON Payload';
+        document.getElementById('codeOutputPre').textContent = generateJsonPayload();
+      }
+    }
+
+    function updateItemValue(id, newVal) {
+      const target = profileItems.find(x => x.id === id);
+      if (target) {
+        target.value = newVal;
+        saveToStorage();
+        showToast('Value updated');
+      }
+    }
+
+    function removeItem(id) {
+      profileItems = profileItems.filter(x => x.id !== id);
+      saveToStorage();
+      renderCatalog();
+      renderProfile();
+    }
+
+    function clearProfileItems() {
+      startNewProfile();
+    }
+
+    function startNewProfile() {
+      profileItems = [];
+      const nameInput = document.getElementById('profileNameInput');
+      if (nameInput) nameInput.value = 'Win11-CSP-Policy';
+      try {
+        localStorage.removeItem('rgm_csp_v1');
+        localStorage.removeItem('rgm_csp_profile_name');
+      } catch (e) {}
+      setOutputView('cards');
+      renderCatalog();
+      renderProfile();
+      showToast('Started a fresh policy — ready for new CSP selections');
+    }
+
+    function clearProfileItems() {
+      profileItems = [];
+      saveToStorage();
+      renderProfile();
+      showToast('Policy cleared');
+    }
+
+    function generateSyncMlXml() {
+      if (profileItems.length === 0) return '<!-- Add at least one OMA-URI setting to generate SyncML XML -->';
+      const itemsXml = profileItems.map((item, i) => {
+        const dt = normalizeDataType(item.dataType);
+        const fmt = dt === 'Integer' ? 'int' : dt === 'Boolean' ? 'bool' : dt === 'Base64' ? 'b64' : dt === 'XML' ? 'xml' : 'chr';
+        return `  <Replace>\n    <CmdID>${i + 1}</CmdID>\n    <Item>\n      <Target>\n        <LocURI>${escapeXml(item.omaUri)}</LocURI>\n      </Target>\n      <Meta>\n        <Format xmlns="syncml:metinf">${fmt}</Format>\n      </Meta>\n      <Data>${escapeXml(item.value)}</Data>\n    </Item>\n  </Replace>`;
+      }).join('\n');
+      return `<Atomic>\n${itemsXml}\n</Atomic>`;
+    }
+
+    function generateJsonPayload() {
+      const policyName = (document.getElementById('profileNameInput')?.value || 'Win11-CSP-Policy').trim() || 'Win11-CSP-Policy';
+      const payload = {
+        platform: 'Windows',
+        policyName: policyName,
+        generator: 'RGM CSP Payloads',
+        customConfigurations: profileItems.map(item => ({
+          name: item.name,
+          omaUri: item.omaUri,
+          dataType: normalizeDataType(item.dataType),
+          value: item.value
+        }))
+      };
+      return JSON.stringify(payload, null, 2);
+    }
+
+    function copyActiveOutput() {
+      if (profileItems.length === 0) {
+        showToast('Add at least one setting first');
+        return;
+      }
+      if (outputView === 'syncml') {
+        copyText(generateSyncMlXml(), 'SyncML XML copied!');
+      } else if (outputView === 'json') {
+        copyText(generateJsonPayload(), 'JSON copied!');
+      } else {
+        const lines = profileItems.map(i => `Name: ${i.name}\nOMA-URI: ${i.omaUri}\nData Type: ${normalizeDataType(i.dataType)}\nValue: ${i.value}`).join('\n---\n');
+        copyText(lines, '4-Field table copied!');
+      }
+    }
+
+    function copyCodeOutput() {
+      const text = document.getElementById('codeOutputPre').textContent;
+      copyText(text, 'Copied to clipboard!');
+    }
+
+    function downloadCsv() {
+      if (profileItems.length === 0) {
+        showToast('Add at least one setting before exporting');
+        return;
+      }
+      const headers = ['Name*', 'OMA-URI*', 'Data Type*', 'Value*'];
+
+      const rows = profileItems.map(item => {
+        const dt = normalizeDataType(item.dataType);
+        const cols = [item.name, item.omaUri, dt, item.value];
+        return cols.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+      });
+
+      const csv = [headers.join(','), ...rows].join('\n');
+      triggerDownload(csv, 'rgm-csp-payloads.csv', 'text/csv;charset=utf-8;');
+    }
+
+    function downloadPrimaryArtifact() {
+      if (profileItems.length === 0) {
+        showToast('Add at least one setting before exporting');
+        return;
+      }
+      triggerDownload(generateSyncMlXml(), 'rgm-csp-syncml.xml', 'application/xml');
+    }
+
+    function triggerDownload(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // 7. UTILITIES
+    // =========================================================================
+    function copyText(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || 'Copied!');
+      } catch (e) {
+        showToast('Unable to copy');
+      }
+      document.body.removeChild(ta);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeXml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    function escapeJs(str) {
+      return String(str)
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/\n/g, '\\n')
+        .replace(/\r/g, '');
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+
+  <!-- Standardized Footer -->
+  <footer class="bg-[#0F1E36] text-[#FAF8F3] border-t border-[#D9822B]/40 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div>
+        <span class="font-bold">Rahul G Mehta</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4 text-white/80">
+        <a href="mailto:rahulgmehta@me.com" class="hover:text-[#F2A65A]">rahulgmehta@me.com</a>
+        <a href="https://www.linkedin.com/in/rgm314587" target="_blank" rel="noopener noreferrer" class="hover:text-[#F2A65A]">LinkedIn</a>
+        <a href="https://wa.me/919895314587" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-300">WhatsApp</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

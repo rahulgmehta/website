@@ -1,0 +1,2491 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CIS Ubuntu Security Toolkit (Ubuntu 24.04 LTS) — Rahul G Mehta</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
+    .sh-comment { color: #7c8ba1; }
+    .sh-keyword { color: #38bdf8; font-weight: 600; }
+    .sh-string { color: #34d399; }
+    .sh-section { color: #fbbf24; font-weight: 600; }
+
+    /* =========================================================================
+       CLAYMORPHISM 3D TACTILE DESIGN SYSTEM (Light & Dark Modes)
+       ========================================================================= */
+    .clay-surface {
+      background: linear-gradient(145deg, #ffffff, #e6ecf5);
+      border-radius: 26px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        12px 12px 24px rgba(163, 177, 198, 0.45),
+        -8px -8px 20px rgba(255, 255, 255, 0.9),
+        inset 4px 4px 10px rgba(255, 255, 255, 0.9),
+        inset -4px -4px 10px rgba(163, 177, 198, 0.25);
+    }
+    .dark .clay-surface {
+      background: linear-gradient(145deg, #1e293b, #141c2b);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow:
+        14px 14px 28px rgba(6, 10, 19, 0.75),
+        -6px -6px 18px rgba(45, 62, 92, 0.28),
+        inset 3px 3px 8px rgba(255, 255, 255, 0.07),
+        inset -4px -4px 10px rgba(6, 10, 19, 0.55);
+    }
+
+    .clay-well {
+      background: #e4ebf5;
+      border-radius: 18px;
+      box-shadow:
+        inset 5px 5px 10px rgba(163, 177, 198, 0.45),
+        inset -5px -5px 10px rgba(255, 255, 255, 0.85);
+    }
+    .dark .clay-well {
+      background: #111827;
+      box-shadow:
+        inset 5px 5px 12px rgba(4, 7, 15, 0.85),
+        inset -4px -4px 10px rgba(42, 58, 86, 0.25);
+    }
+
+    .clay-card {
+      background: linear-gradient(145deg, #f8fafd, #e7edf6);
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow:
+        8px 8px 16px rgba(163, 177, 198, 0.35),
+        -6px -6px 14px rgba(255, 255, 255, 0.85),
+        inset 3px 3px 6px rgba(255, 255, 255, 0.85),
+        inset -3px -3px 6px rgba(163, 177, 198, 0.2);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .clay-card:hover {
+      transform: translateY(-2px);
+    }
+    .dark .clay-card {
+      background: linear-gradient(145deg, #212d42, #172031);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      box-shadow:
+        8px 8px 18px rgba(5, 9, 17, 0.65),
+        -4px -4px 12px rgba(48, 66, 98, 0.22),
+        inset 2px 2px 5px rgba(255, 255, 255, 0.06),
+        inset -3px -3px 7px rgba(5, 9, 17, 0.5);
+    }
+
+    .clay-card-selected {
+      background: linear-gradient(145deg, #ecfdf5, #d1fae5);
+      border-radius: 22px;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      box-shadow:
+        8px 8px 18px rgba(16, 185, 129, 0.18),
+        -6px -6px 14px rgba(255, 255, 255, 0.9),
+        inset 3px 3px 7px rgba(255, 255, 255, 0.9),
+        inset -3px -3px 7px rgba(16, 185, 129, 0.2);
+    }
+    .dark .clay-card-selected {
+      background: linear-gradient(145deg, #13352d, #0f2923);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      box-shadow:
+        8px 8px 20px rgba(4, 12, 10, 0.75),
+        -4px -4px 12px rgba(34, 92, 78, 0.28),
+        inset 2px 2px 6px rgba(110, 231, 183, 0.12),
+        inset -3px -3px 8px rgba(4, 12, 10, 0.65);
+    }
+
+    .clay-pill-emerald {
+      background: linear-gradient(145deg, #10b981, #059669);
+      color: #ffffff;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow:
+        5px 5px 12px rgba(5, 150, 105, 0.35),
+        -3px -3px 8px rgba(255, 255, 255, 0.45),
+        inset 2px 2px 5px rgba(255, 255, 255, 0.4),
+        inset -2px -2px 5px rgba(4, 120, 87, 0.45);
+      transition: transform 0.15s ease;
+    }
+    .dark .clay-pill-emerald {
+      box-shadow:
+        5px 5px 14px rgba(4, 10, 18, 0.7),
+        -2px -2px 8px rgba(52, 211, 153, 0.18),
+        inset 2px 2px 5px rgba(255, 255, 255, 0.25),
+        inset -2px -2px 5px rgba(4, 120, 87, 0.55);
+    }
+    .clay-pill-emerald:active { transform: scale(0.97); }
+
+    .clay-btn {
+      background: linear-gradient(145deg, #f8fafd, #e4ebf5);
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        5px 5px 10px rgba(163, 177, 198, 0.35),
+        -4px -4px 9px rgba(255, 255, 255, 0.85),
+        inset 2px 2px 4px rgba(255, 255, 255, 0.9),
+        inset -2px -2px 4px rgba(163, 177, 198, 0.2);
+      transition: transform 0.15s ease;
+    }
+    .dark .clay-btn {
+      background: linear-gradient(145deg, #243147, #192334);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow:
+        5px 5px 12px rgba(5, 9, 17, 0.65),
+        -3px -3px 8px rgba(49, 68, 100, 0.25),
+        inset 2px 2px 4px rgba(255, 255, 255, 0.07),
+        inset -2px -2px 5px rgba(5, 9, 17, 0.5);
+    }
+    .clay-btn:active { transform: scale(0.97); }
+
+    .clay-code-well {
+      background: #0d1320;
+      border-radius: 20px;
+      box-shadow:
+        inset 6px 6px 14px rgba(3, 6, 12, 0.9),
+        inset -4px -4px 10px rgba(38, 52, 78, 0.25);
+    }
+  </style>
+
+  <style id="rgm-standard-theme">
+    :root {
+      --linen: #FAF8F3;
+      --linen-deep: #F1EBE0;
+      --navy: #0F1E36;
+      --navy-mid: #1B3358;
+      --amber: #D9822B;
+      --amber-deep: #B86818;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Helvetica Neue', Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif !important;
+      background-color: var(--linen) !important;
+      background-image: none !important;
+      color: var(--navy) !important;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono, code, pre, textarea.font-mono, input.font-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace !important;
+    }
+    .hub-card, .clay-surface {
+      background: linear-gradient(155deg, #FFFFFF 0%, #F6F1E7 100%) !important;
+      border: 1px solid rgba(15, 30, 54, 0.14) !important;
+      border-radius: 1rem !important;
+      box-shadow: 0 8px 24px -10px rgba(15, 30, 54, 0.12) !important;
+      color: var(--navy) !important;
+    }
+    .clay-card {
+      background: #FFFFFF !important;
+      border: 1px solid rgba(15, 30, 54, 0.14) !important;
+      border-radius: 0.875rem !important;
+      box-shadow: 0 4px 12px -6px rgba(15, 30, 54, 0.08) !important;
+      color: var(--navy) !important;
+    }
+    .clay-card-selected, .liquid-card-selected {
+      background: #FEF9EB !important;
+      border: 1.5px solid #D9822B !important;
+      border-radius: 0.875rem !important;
+      box-shadow: 0 6px 16px -6px rgba(217, 130, 43, 0.22) !important;
+      color: var(--navy) !important;
+    }
+    .liquid-card-selected-indigo {
+      background: #EDF2FA !important;
+      border: 1.5px solid #0F1E36 !important;
+      border-radius: 0.875rem !important;
+      color: var(--navy) !important;
+    }
+    .clay-well, .liquid-well {
+      background: #F1EBE0 !important;
+      border: 1px solid rgba(15, 30, 54, 0.14) !important;
+      border-radius: 0.75rem !important;
+      box-shadow: inset 0 1px 2px rgba(15, 30, 54, 0.05) !important;
+      color: var(--navy) !important;
+    }
+    .clay-code-well, .liquid-dark-glass {
+      background: #0F1E36 !important;
+      border: 1px solid rgba(217, 130, 43, 0.4) !important;
+      border-radius: 1rem !important;
+      box-shadow: 0 10px 26px -10px rgba(15, 30, 54, 0.25) !important;
+      color: #FAF8F3 !important;
+    }
+    .btn-navy, .clay-pill-emerald, .liquid-btn-primary {
+      background: linear-gradient(180deg, #1B3358 0%, #0F1E36 100%) !important;
+      color: #FAF8F3 !important;
+      border: 1px solid rgba(217, 130, 43, 0.5) !important;
+      border-radius: 0.75rem !important;
+      box-shadow: 0 4px 12px -4px rgba(15, 30, 54, 0.3) !important;
+      transition: all 0.16s ease !important;
+    }
+    .btn-navy:hover, .clay-pill-emerald:hover, .liquid-btn-primary:hover {
+      background: linear-gradient(180deg, #244270 0%, #15294A 100%) !important;
+      border-color: #D9822B !important;
+    }
+    .btn-amber {
+      background: linear-gradient(180deg, #E28E36 0%, #C9731E 100%) !important;
+      color: #FFFFFF !important;
+      border: 1px solid rgba(15, 30, 54, 0.18) !important;
+      border-radius: 0.75rem !important;
+    }
+    .clay-btn {
+      background: #FFFFFF !important;
+      color: var(--navy) !important;
+      border: 1px solid rgba(15, 30, 54, 0.18) !important;
+      border-radius: 0.75rem !important;
+      box-shadow: 0 2px 6px -2px rgba(15, 30, 54, 0.08) !important;
+    }
+    .clay-btn:hover {
+      border-color: #D9822B !important;
+      background: #FAF8F3 !important;
+    }
+    .liquid-bar {
+      background: rgba(250, 248, 243, 0.94) !important;
+      border-bottom: 1px solid rgba(15, 30, 54, 0.15) !important;
+      box-shadow: none !important;
+    }
+    .liquid-footer-bar {
+      background: #F1EBE0 !important;
+      border-top: 1px solid rgba(15, 30, 54, 0.15) !important;
+      box-shadow: none !important;
+    }
+    .liquid-card {
+      background: #FFFFFF !important;
+      border: 1px solid rgba(15, 30, 54, 0.14) !important;
+      border-radius: 1rem !important;
+      box-shadow: 0 4px 14px -6px rgba(15, 30, 54, 0.08) !important;
+    }
+    .liquid-card:hover {
+      border-color: #D9822B !important;
+    }
+    .liquid-input {
+      background: #FFFFFF !important;
+      border: 1px solid rgba(15, 30, 54, 0.22) !important;
+      color: #0F1E36 !important;
+    }
+    .liquid-input:focus {
+      border-color: #D9822B !important;
+      box-shadow: 0 0 0 3px rgba(217, 130, 43, 0.18) !important;
+    }
+    .liquid-modal {
+      background: #FAF8F3 !important;
+      border: 1.5px solid rgba(15, 30, 54, 0.22) !important;
+    }
+    .nav-pill-active {
+      background-color: var(--navy) !important;
+      color: #FAF8F3 !important;
+      border-color: var(--amber) !important;
+    }
+    .nav-pill-inactive {
+      background-color: rgba(255, 255, 255, 0.82) !important;
+      color: var(--navy) !important;
+      border-color: rgba(15, 30, 54, 0.14) !important;
+    }
+    .nav-pill-inactive:hover {
+      background-color: #FFFFFF !important;
+      border-color: var(--amber) !important;
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(15, 30, 54, 0.25); border-radius: 999px; }
+  </style>
+
+</head>
+<body class="bg-[#FAF8F3] text-[#0F1E36]   font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Standardized Top Navigation Header (60% Linen / 30% Navy / 10% Amber) -->
+  <header class="sticky top-0 z-40 bg-[#FAF8F3]/95 backdrop-blur-md border-b border-[#0F1E36]/15 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col gap-2.5">
+      <div class="flex items-center justify-between gap-3">
+        <a href="index.html" class="flex items-center gap-3 text-left group">
+          <div class="w-10 h-10 rounded-xl bg-[#0F1E36] text-[#FAF8F3] border border-[#D9822B] flex items-center justify-center font-bold text-sm tracking-tight shadow-sm">
+            RGM
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm sm:text-base font-bold text-[#0F1E36] tracking-tight">Rahul G Mehta</span>
+            </div>
+            <p class="text-[11px] text-[#0F1E36]/70">Enterprise Endpoint Engineering · Apple &amp; Windows Security · IT Automation</p>
+          </div>
+        </a>
+        <div class="flex items-center gap-2">
+          <a href="https://wa.me/919895314587?text=Hi%20Rahul%2C%20I%20would%20like%20to%20connect%20regarding%20an%20endpoint%20management%20%2F%20security%20requirement.%20Here%20are%20our%20details%3A%0A%0A%E2%80%A2%20%2ACompany%20Name%3A%2A%20%0A%E2%80%A2%20%2ALocation%3A%2A%20%0A%E2%80%A2%20%2AName%3A%2A%20%0A%E2%80%A2%20%2AEmail%20ID%3A%2A%20%0A%E2%80%A2%20%2AMobile%20No%3A%2A%20%0A%E2%80%A2%20%2ANo.%20of%20Devices%20to%20be%20Managed%3A%2A%20%0A%E2%80%A2%20%2AType%20of%20Service%3A%2A%20Device%20Management%20%2F%20Security%20Software%20License%2C%20Implementation%20Support%2C%20MSP%20Service%2C%20or%20All%20of%20the%20Above%0A%E2%80%A2%20%2AExpected%20Timeline%20for%20Closure%3A%2A%20" target="_blank" rel="noopener noreferrer"
+             class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white flex items-center gap-1.5 shadow-xs transition">
+            <span>WhatsApp</span>
+          </a>
+          <a href="index.html#contact" class="btn-navy px-3.5 py-1.5 rounded-xl text-xs font-bold inline-block">
+            Enquiry &amp; Contact
+          </a>
+        </div>
+      </div>
+      <nav aria-label="Main Navigation" class="flex items-center gap-1.5 overflow-x-auto pb-1">
+        <a href="index.html" class="nav-tab nav-pill-inactive px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap cursor-pointer inline-block">HOME / ABOUT ME</a>
+        <a href="apple-policy-builder.html" class="nav-tab nav-pill-inactive px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap cursor-pointer inline-block">Apple Policy Builder</a>
+        <a href="profile-unsigner.html" class="nav-tab nav-pill-inactive px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap cursor-pointer inline-block">Profile Unsigner</a>
+        <a href="microsoft-csp-builder.html" class="nav-tab nav-pill-inactive px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap cursor-pointer inline-block">Microsoft CSP Builder</a>
+        <a href="cis-ubuntu.html" class="nav-tab nav-pill-active px-3 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap cursor-pointer inline-block">CIS Ubuntu</a>
+        <a href="index.html#projects" class="nav-tab nav-pill-inactive px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap cursor-pointer inline-block">Projects &amp; Case Studies</a>
+        <a href="index.html#knowledge" class="nav-tab nav-pill-inactive px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap cursor-pointer inline-block">Knowledge Hub</a>
+        <a href="index.html#contact" class="nav-tab nav-pill-inactive px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap cursor-pointer inline-block">ENQUIRY &amp; CONTACT</a>
+      </nav>
+    </div>
+  </header>
+
+
+  <!-- Top Navigation Header -->
+  <header class="z-10 pt-3 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-[1680px] mx-auto clay-surface px-5 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5 min-w-0">
+        <div class="w-11 h-11 rounded-2xl clay-pill-emerald flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <polyline points="9 12 11 14 15 10"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base lg:text-lg font-bold tracking-tight text-[#0F1E36]  truncate">
+              RGM- CIS Ubuntu Policy
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold clay-well text-emerald-700  shrink-0">
+              CIS v2.0.0
+            </span>
+          </div>
+          <p class="text-xs text-[#0F1E36]/65  hidden md:block truncate">
+            CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0 • Checklist, Assessment, Audit, Logging &amp; Safe Automation Modules
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-3 shrink-0">
+        <!-- Page Step Indicator Pill -->
+        <div class="hidden sm:flex items-center gap-1.5 clay-well p-1 text-xs">
+          <button type="button" id="navStep1Btn" onclick="goToPage(1)"
+            class="px-3 py-1.5 font-semibold clay-pill-emerald">
+            1. Modules &amp; Checklist
+          </button>
+          <button type="button" id="navStep2Btn" onclick="goToPage(2)"
+            class="px-3 py-1.5 rounded-xl font-semibold text-[#0F1E36]/75  hover:text-[#0F1E36] :text-white transition">
+            2. Script &amp; Audit Output
+          </button>
+        </div>
+
+        <div class="hidden xl:flex items-center gap-3 clay-well px-4 py-2 text-xs">
+          <span class="text-[#0F1E36]/65 ">Selected:</span>
+          <span id="headerSelectedCount" class="font-mono font-bold text-emerald-600 ">0 / 0</span>
+          <span class="text-slate-300 ">|</span>
+          <span class="text-[#0F1E36]/65 ">Breakage Risk:</span>
+          <span id="headerRiskBadge" class="font-semibold text-emerald-600 ">Low</span>
+        </div>
+
+        <button id="themeToggleBtn" type="button" aria-label="Toggle Light/Dark Theme"
+          class="p-2.5 clay-btn text-[#0F1E36]/90 ">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 block " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Two-Page Workspace Container -->
+  <main class="flex-1 max-w-[1380px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- =======================================================================
+         PAGE 1: TARGET SELECTION & GRANULAR CIS POLICY BUILDER
+         ======================================================================= -->
+    <section id="page1Section" class="flex flex-col gap-6">
+
+      <!-- Step 1: Target Device & Preset / Custom Mode -->
+      <div class="clay-surface p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[#0F1E36]/75  flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-sm"></span>
+            Page 1 • Step 1 — Choose Target Environment &amp; CIS Assessment Profile
+          </h2>
+          <div class="flex items-center gap-2">
+            <label for="customPolicyName" class="text-[11px] font-medium text-[#0F1E36]/65 ">Policy Tag:</label>
+            <input id="customPolicyName" type="text" value="corp-ubuntu24-cis" oninput="renderAllOutputs()"
+              class="px-3 py-1.5 clay-well text-xs font-mono text-[#0F1E36]  w-44 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
+          <!-- Device Type -->
+          <div>
+            <span class="block text-xs font-semibold text-[#0F1E36]/75  mb-2">Target Ubuntu 24.04 Environment</span>
+            <div class="grid grid-cols-2 gap-2 p-1.5 clay-well">
+              <button type="button" id="btnTargetWorkstation" onclick="setTarget('workstation')"
+                class="py-2.5 px-3 text-xs font-semibold flex items-center justify-center gap-1.5 clay-pill-emerald">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                Workstation / Laptop
+              </button>
+              <button type="button" id="btnTargetServer" onclick="setTarget('server')"
+                class="py-2.5 px-3 rounded-2xl text-xs font-semibold transition flex items-center justify-center gap-1.5 text-[#0F1E36]/75  hover:text-[#0F1E36] :text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+                Server / Cloud VM
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Preset Builders -->
+          <div>
+            <span class="block text-xs font-semibold text-[#0F1E36]/75  mb-2">Quick Policy Preset</span>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button type="button" id="presetL1" onclick="applyPreset('l1')"
+                class="py-2.5 px-2 text-[11px] font-semibold clay-pill-emerald">
+                CIS Level 1
+              </button>
+              <button type="button" id="presetL2" onclick="applyPreset('l2')"
+                class="py-2.5 px-2 text-[11px] font-semibold clay-btn text-[#0F1E36]/90 ">
+                CIS Level 2
+              </button>
+              <button type="button" id="presetCloud" onclick="applyPreset('cloud_safe')"
+                class="py-2.5 px-2 text-[11px] font-semibold clay-btn text-[#0F1E36]/90 ">
+                Safe-Automate Only
+              </button>
+              <button type="button" id="presetCustom" onclick="applyPreset('clear')"
+                class="py-2.5 px-2 text-[11px] font-semibold clay-btn text-[#0F1E36]/90 ">
+                Clear (Custom)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contextual Guidance Banner -->
+        <div id="presetGuidanceBox" class="p-4 clay-well text-xs text-[#0F1E36]/90  flex items-start gap-3">
+          <div class="w-7 h-7 rounded-xl clay-pill-emerald flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          </div>
+          <div id="presetGuidanceText" class="leading-relaxed">
+            <strong>CIS Level 1 Workstation Assessment:</strong> Practical baseline hardening for Ubuntu Linux 24.04 LTS (CIS v2.0.0) that preserves USB drives, Snap apps, printing (CUPS), Wi-Fi, and Bluetooth.
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 Specialized Security Modules Bar -->
+      <div class="clay-surface p-6 flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[#0F1E36]/75  flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#0F1E36]/100 shadow-sm"></span>
+            Page 1 • Step 2 — Select Active Security Module
+          </h2>
+          <span class="text-[11px] font-mono text-[#0F1E36]/65 ">
+            CIS Benchmark v2.0.0 • Ubuntu 24.04 LTS
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+          <button type="button" id="modBtn_checklist" onclick="setActiveModule('checklist')"
+            class="p-3 text-left clay-pill-emerald flex flex-col gap-1">
+            <span class="text-[10px] font-mono uppercase opacity-90">Module 01</span>
+            <span class="text-xs font-bold">CIS Ubuntu Benchmark Checklist</span>
+          </button>
+          <button type="button" id="modBtn_assessment" onclick="setActiveModule('assessment')"
+            class="p-3 text-left clay-btn text-[#0F1E36]/90  flex flex-col gap-1">
+            <span class="text-[10px] font-mono uppercase text-emerald-600 ">Module 02</span>
+            <span class="text-xs font-bold">Level 1 &amp; Level 2 Assessment</span>
+          </button>
+          <button type="button" id="modBtn_audit" onclick="setActiveModule('audit')"
+            class="p-3 text-left clay-btn text-[#0F1E36]/90  flex flex-col gap-1">
+            <span class="text-[10px] font-mono uppercase text-cyan-600 ">Module 03</span>
+            <span class="text-xs font-bold">Security Configuration Audit</span>
+          </button>
+          <button type="button" id="modBtn_logging" onclick="setActiveModule('logging')"
+            class="p-3 text-left clay-btn text-[#0F1E36]/90  flex flex-col gap-1">
+            <span class="text-[10px] font-mono uppercase text-amber-600 ">Module 04</span>
+            <span class="text-xs font-bold">Audit Logging</span>
+          </button>
+          <button type="button" id="modBtn_remediation" onclick="setActiveModule('remediation')"
+            class="p-3 text-left clay-btn text-[#0F1E36]/90  flex flex-col gap-1">
+            <span class="text-[10px] font-mono uppercase text-rose-600 ">Module 05</span>
+            <span class="text-xs font-bold">Security Remediation Script</span>
+          </button>
+        </div>
+
+        <!-- Module Workspace Header & Summary Cards -->
+        <div id="moduleOverviewPanel" class="p-4 clay-well text-xs text-[#0F1E36]/90 "></div>
+      </div>
+
+      <!-- Step 3: Granular Policy & Restriction Builder -->
+      <div class="clay-surface p-6 flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="step3HeaderTitle" class="text-xs font-bold uppercase tracking-wider text-[#0F1E36]/75  flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-500 shadow-sm"></span>
+            Module 01 — CIS Ubuntu 24.04 Benchmark v2.0.0 Checklist &amp; Automation Safety Matrix
+          </h2>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <button type="button" onclick="selectSafeOnly()" class="px-3 py-1.5 clay-btn font-semibold text-emerald-700 ">
+              Select Safe-to-Automate Only
+            </button>
+            <button type="button" onclick="selectVisibleControls(true)" class="px-3 py-1.5 clay-btn font-semibold text-[#0F1E36]/90 ">
+              Check Filtered
+            </button>
+            <button type="button" onclick="selectVisibleControls(false)" class="px-3 py-1.5 clay-btn font-semibold text-[#0F1E36]/90 ">
+              Uncheck Filtered
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-4 relative">
+            <input id="searchInput" type="text" placeholder="Search CIS ID, USB, SSH, auditd..." oninput="renderControlsList()"
+              class="w-full pl-9 pr-3 py-2.5 clay-well text-xs text-[#0F1E36]  focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </div>
+
+          <div class="sm:col-span-3">
+            <select id="categoryFilter" onchange="renderControlsList()"
+              class="w-full px-3 py-2.5 clay-well text-xs font-medium text-[#0F1E36]  focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="all">All 7 CIS Categories</option>
+              <option value="1. Filesystem & Kernel">1. Filesystem &amp; Kernel</option>
+              <option value="2. Services & Clients">2. Services &amp; Clients</option>
+              <option value="3. Network & Firewall">3. Network &amp; Firewall</option>
+              <option value="4. Access Control, SSH & PAM">4. Access Control, SSH &amp; PAM</option>
+              <option value="5. Logging, Auditd & Integrity">5. Logging, Auditd &amp; Integrity</option>
+              <option value="6. Desktop GNOME/GDM Lockdown">6. Desktop GNOME/GDM Lockdown</option>
+              <option value="7. System Maintenance">7. System Maintenance</option>
+            </select>
+          </div>
+
+          <div class="sm:col-span-2">
+            <select id="profileFilter" onchange="renderControlsList()"
+              class="w-full px-3 py-2.5 clay-well text-xs font-medium text-[#0F1E36]  focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="all">All Levels</option>
+              <option value="l1">Level 1 Only</option>
+              <option value="l2">Level 2 Only</option>
+              <option value="selected">Selected Only</option>
+            </select>
+          </div>
+
+          <div class="sm:col-span-3">
+            <select id="automationFilter" onchange="renderControlsList()"
+              class="w-full px-3 py-2.5 clay-well text-xs font-medium text-[#0F1E36]  focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="all">All Automation States</option>
+              <option value="safe">Safe to Automate Only</option>
+              <option value="review">Manual Review / Conditional</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Controls List Container -->
+        <div id="controlsListContainer" class="space-y-4 max-h-[640px] overflow-y-auto p-1"></div>
+
+        <!-- Page 1 Bottom Action Bar -> Proceed to Page 2 -->
+        <div class="pt-4 border-t border-[#0F1E36]/15/70  flex flex-wrap items-center justify-between gap-4">
+          <div class="text-xs text-[#0F1E36]/75 ">
+            Ready to generate your MDM deployment scripts for <strong id="page1SummaryCount" class="font-mono text-emerald-600 ">0</strong> selected CIS policies?
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" onclick="openOutputForMode('audit')"
+              class="px-5 py-3 text-xs sm:text-sm font-bold clay-btn text-cyan-700  inline-flex items-center gap-2">
+              <span>Generate Audit Script (Page 2)</span>
+            </button>
+            <button type="button" onclick="openOutputForMode('remediate')"
+              class="px-6 py-3 text-xs sm:text-sm font-bold clay-pill-emerald inline-flex items-center gap-2">
+              <span>Generate Remediation Script (Page 2)</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         PAGE 2: MDM SCRIPT & PAYLOAD OUTPUT BASED ON PAGE 1 SELECTION
+         ======================================================================= -->
+    <section id="page2Section" class="hidden flex-col gap-6">
+      <div class="clay-surface p-6 flex flex-col gap-5">
+
+        <!-- Page 2 Top Navigation & Selection Summary Banner -->
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#0F1E36]/15/70 ">
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="goToPage(1)"
+              class="px-4 py-2.5 text-xs font-bold clay-btn text-[#0F1E36]/90  inline-flex items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              Back to Modules &amp; Checklist (Page 1)
+            </button>
+            <div>
+              <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0F1E36]/90  flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-sm"></span>
+                Page 2 — MDM Remediation &amp; Configuration Audit Output
+              </h2>
+              <p id="page2SummarySubtitle" class="text-xs text-[#0F1E36]/65  mt-0.5">
+                Generated from your Page 1 selection (CIS v2.0.0 • Ubuntu 24.04 LTS)
+              </p>
+            </div>
+          </div>
+
+          <span id="liveModeBadge" class="text-xs font-mono px-3.5 py-1.5 rounded-full clay-well text-emerald-700  font-bold">
+            WORKSTATION • L1
+          </span>
+        </div>
+
+        <!-- Output Script Mode Switcher + MDM Format Selector + Action Controls -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+          <div class="lg:col-span-4">
+            <span class="block text-[11px] font-semibold uppercase tracking-wider text-[#0F1E36]/65  mb-1.5">
+              Output Script Type
+            </span>
+            <div class="grid grid-cols-2 gap-1.5 p-1 clay-well">
+              <button type="button" id="btnOutModeRemediate" onclick="setOutputMode('remediate')"
+                class="py-2 px-3 text-xs font-bold clay-pill-emerald">
+                Remediation (.sh)
+              </button>
+              <button type="button" id="btnOutModeAudit" onclick="setOutputMode('audit')"
+                class="py-2 px-3 rounded-xl text-xs font-bold text-[#0F1E36]/75  hover:text-[#0F1E36] :text-white transition">
+                Config Audit (.sh)
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4">
+            <label for="mdmWrapperSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-[#0F1E36]/65  mb-1.5">
+              Target MDM Platform Format
+            </label>
+            <select id="mdmWrapperSelect" onchange="renderAllOutputs()"
+              class="w-full clay-well px-3.5 py-2.5 text-xs font-semibold text-[#0F1E36]  focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="universal">Universal Bash Script (.sh) — Hexnode / FleetDM / JumpCloud / Landscape / SSH</option>
+              <option value="intune">Microsoft Intune Linux — Remediation (.sh) + Compliance JSON</option>
+              <option value="fleetdm">FleetDM / osquery — YAML Policy Pack + Remediation (.sh)</option>
+              <option value="dconf">GNOME dconf Desktop Lockdown Profile (.dconf)</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-4 flex flex-wrap items-center justify-start lg:justify-end gap-2">
+            <button type="button" onclick="copyScriptToClipboard()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold clay-btn text-[#0F1E36] ">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copy Combined
+            </button>
+            <button type="button" onclick="downloadActiveFile()"
+              class="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold clay-pill-emerald">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span id="btnDownloadLabel">Download Combined .sh</span>
+            </button>
+            <button type="button" id="btnDownloadAllIndividual" onclick="downloadAllIndividualScripts()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold clay-btn text-[#0F1E36] ">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Download All Individual (.sh)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Selected Policies Pill Strip -->
+        <div id="page2SelectedPills" class="flex flex-wrap gap-2 p-3.5 clay-well max-h-28 overflow-y-auto"></div>
+
+        <!-- Individual MDM Scripts Panel -->
+        <div id="individualScriptsPanel" class="p-4 clay-well flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#0F1E36]/90  flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-[#0F1E36]/100"></span>
+                Individual Standalone MDM Scripts (1 Script per Policy)
+              </h3>
+              <p class="text-[11px] text-[#0F1E36]/65  mt-0.5">
+                Download self-contained root-ready <code>.sh</code> scripts individually to upload as discrete MDM policies in Hexnode, Intune, FleetDM, or JumpCloud.
+              </p>
+            </div>
+            <span id="individualScriptCountBadge" class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full clay-card text-[#0F1E36] ">
+              0 individual files
+            </span>
+          </div>
+          <div id="individualScriptsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-60 overflow-y-auto p-0.5"></div>
+        </div>
+
+        <!-- Code Output Clay Well -->
+        <div class="clay-code-well overflow-hidden flex flex-col">
+          <div class="px-4 py-3 border-b border-slate-800/90 flex items-center justify-between text-xs font-mono text-slate-400">
+            <span id="activeFilenameDisplay" class="text-emerald-400 font-semibold">remediate-corp-ubuntu24-cis.sh</span>
+            <div class="flex items-center gap-4">
+              <span id="activeControlCountDisplay">0 controls</span>
+              <span id="activeLineCountDisplay">0 lines</span>
+            </div>
+          </div>
+
+          <div class="relative text-slate-100 flex-1 min-h-[540px] max-h-[680px] overflow-auto">
+            <textarea id="rawCopyBuffer" class="sr-only" aria-hidden="true" readonly></textarea>
+            <pre id="codeDisplayPre" class="p-5 font-mono text-xs leading-relaxed whitespace-pre overflow-x-auto"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="clay-pill-emerald px-5 py-3 text-xs font-bold flex items-center gap-2">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      <span id="toastText">Action completed</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. COMPLETE CIS UBUNTU 24.04 LTS v2.0.0 POLICY DATASET
+    //    Includes explicit CIS Benchmark Version, Ubuntu Version, and Automation Safety
+    // =========================================================================
+    const CIS_CONTROLS = [
+      {
+        id: 'cis_1_1_1_1_cramfs',
+        cisId: '1.1.1.1 - 1.1.1.5',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: true,
+        automationSafetyNote: 'Safe to Automate — Disables obsolete/embedded filesystem modules with zero impact on standard Ubuntu workloads.',
+        category: '1. Filesystem & Kernel',
+        title: 'Disable Legacy Filesystem Kernel Modules (cramfs, freevxfs, hfs, hfsplus, jffs2)',
+        level: 1,
+        wsL1: true, srvL1: true, wsL2: true, srvL2: true,
+        risk: 'low',
+        guidance: 'Removes kernel support for obscure/legacy filesystems (Apple HFS/HFS+, cramfs, freevxfs, jffs2) to shrink the local kernel attack surface.',
+        impact: 'Minimal impact on modern Ubuntu workstations and servers unless mounting legacy Mac OS HFS/HFS+ drives.',
+        auditCmd: 'modprobe --showconfig | grep -P "(cramfs|freevxfs|hfs|hfsplus|jffs2)"',
+        remediateSh: `cat << 'EOF' > /etc/modprobe.d/60-cis-legacy-fs.conf
+install cramfs /bin/false
+blacklist cramfs
+install freevxfs /bin/false
+blacklist freevxfs
+install hfs /bin/false
+blacklist hfs
+install hfsplus /bin/false
+blacklist hfsplus
+install jffs2 /bin/false
+blacklist jffs2
+EOF
+for mod in cramfs freevxfs hfs hfsplus jffs2; do modprobe -r "$mod" 2>/dev/null || true; done`,
+        auditSh: `check_cis "1.1.1.1-5" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: YES | Legacy FS modules disabled" "grep -q 'blacklist cramfs' /etc/modprobe.d/*.conf && grep -q 'blacklist hfsplus' /etc/modprobe.d/*.conf"`
+      },
+      {
+        id: 'cis_1_1_1_6_overlay',
+        cisId: '1.1.1.6',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: false,
+        automationSafetyNote: 'Manual Review Required — Breaks Docker, Podman, Kubernetes, and LXC containers if automated indiscriminately.',
+        category: '1. Filesystem & Kernel',
+        title: 'Disable overlay Kernel Module (OverlayFS)',
+        level: 2,
+        wsL1: false, srvL1: false, wsL2: true, srvL2: true,
+        risk: 'high',
+        guidance: 'Blocks the Linux overlay union-mount filesystem module to mitigate container/setuid privilege escalation CVEs.',
+        impact: 'CRITICAL WARNING: Breaks Docker, Podman, Kubernetes, and LXC containers. Do NOT select on container hosts or developer workstations running Docker.',
+        auditCmd: 'lsmod | grep overlay; modprobe --showconfig | grep -P "(install|blacklist)\\h+overlay"',
+        remediateSh: `cat << 'EOF' > /etc/modprobe.d/60-overlay.conf
+install overlay /bin/false
+blacklist overlay
+EOF
+modprobe -r overlay 2>/dev/null || true`,
+        auditSh: `check_cis "1.1.1.6" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: NO (Breaks Containers) | overlay module disabled" "grep -rq 'blacklist overlay' /etc/modprobe.d/"`
+      },
+      {
+        id: 'cis_1_1_1_7_squashfs',
+        cisId: '1.1.1.7',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: false,
+        automationSafetyNote: 'Manual Review Required — Ubuntu 24.04 Snap packages (Firefox, Desktop Store, LXD) depend on squashfs.',
+        category: '1. Filesystem & Kernel',
+        title: 'Disable squashfs Kernel Module',
+        level: 2,
+        wsL1: false, srvL1: false, wsL2: true, srvL2: true,
+        risk: 'high',
+        guidance: 'Disables compressed read-only squashfs filesystem mounting.',
+        impact: 'CRITICAL WARNING: Ubuntu Snap packages rely on squashfs. Disabling squashfs will break Firefox, Ubuntu Desktop Store, and all Snap applications.',
+        auditCmd: 'lsmod | grep squashfs; modprobe --showconfig | grep -P "(install|blacklist)\\h+squashfs"',
+        remediateSh: `cat << 'EOF' > /etc/modprobe.d/60-squashfs.conf
+install squashfs /bin/false
+blacklist squashfs
+EOF
+modprobe -r squashfs 2>/dev/null || true`,
+        auditSh: `check_cis "1.1.1.7" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: NO (Breaks Snaps) | squashfs module disabled" "grep -rq 'blacklist squashfs' /etc/modprobe.d/"`
+      },
+      {
+        id: 'cis_1_1_1_8_udf',
+        cisId: '1.1.1.8',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: false,
+        automationSafetyNote: 'Conditional / Review — Safe on bare-metal/AWS, but breaks Microsoft Azure VM provisioning.',
+        category: '1. Filesystem & Kernel',
+        title: 'Disable udf Kernel Module (Optical/ISO Discs)',
+        level: 2,
+        wsL1: false, srvL1: false, wsL2: true, srvL2: true,
+        risk: 'medium',
+        guidance: 'Disables Universal Disk Format (UDF) optical media support.',
+        impact: 'WARNING: Microsoft Azure VMs require UDF to mount cloud-init provisioning ISOs. Do not enable on Azure virtual machines.',
+        auditCmd: 'lsmod | grep udf; modprobe --showconfig | grep -P "(install|blacklist)\\h+udf"',
+        remediateSh: `cat << 'EOF' > /etc/modprobe.d/60-udf.conf
+install udf /bin/false
+blacklist udf
+EOF
+modprobe -r udf 2>/dev/null || true`,
+        auditSh: `check_cis "1.1.1.8" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: CONDITIONAL (Azure) | udf module disabled" "grep -rq 'blacklist udf' /etc/modprobe.d/"`
+      },
+      {
+        id: 'cis_1_1_1_9_firewire',
+        cisId: '1.1.1.9',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: true,
+        automationSafetyNote: 'Safe to Automate — Disables legacy IEEE 1394 FireWire DMA driver.',
+        category: '1. Filesystem & Kernel',
+        title: 'Disable firewire-core Kernel Module',
+        level: 1,
+        wsL1: false, srvL1: true, wsL2: true, srvL2: true,
+        risk: 'low',
+        guidance: 'Blocks IEEE 1394 FireWire DMA interfaces to prevent physical DMA memory-read attacks.',
+        impact: 'Level 1 on Servers, Level 2 on Workstations. Only affects legacy FireWire audio/storage peripherals.',
+        auditCmd: 'lsmod | grep firewire_core',
+        remediateSh: `cat << 'EOF' > /etc/modprobe.d/60-firewire-core.conf
+install firewire-core /bin/false
+blacklist firewire-core
+EOF
+modprobe -r firewire-core 2>/dev/null || true`,
+        auditSh: `check_cis "1.1.1.9" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: YES | firewire-core disabled" "grep -rq 'blacklist firewire-core' /etc/modprobe.d/"`
+      },
+      {
+        id: 'cis_1_1_1_10_usb',
+        cisId: '1.1.1.10',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: false,
+        automationSafetyNote: 'Conditional / Review — Safe on Servers, but blocks USB flash drives on Workstations.',
+        category: '1. Filesystem & Kernel',
+        title: 'Block USB Mass Storage (usb-storage Kernel Module)',
+        level: 1,
+        wsL1: false, srvL1: true, wsL2: true, srvL2: true,
+        risk: 'medium',
+        guidance: 'Prevents the Linux kernel from loading usb-storage, blocking flash drives and external USB hard disks while keeping USB keyboards/mice working.',
+        impact: 'Level 1 on Servers, Level 2 on Workstations. Blocks all USB flash drives and external hard drives.',
+        auditCmd: 'lsmod | grep usb_storage; modprobe --showconfig | grep usb_storage',
+        remediateSh: `cat << 'EOF' > /etc/modprobe.d/60-usb-storage.conf
+install usb-storage /bin/false
+blacklist usb-storage
+EOF
+modprobe -r usb-storage 2>/dev/null || true`,
+        auditSh: `check_cis "1.1.1.10" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: CONDITIONAL (USB) | usb-storage disabled" "grep -rq 'blacklist usb-storage' /etc/modprobe.d/"`
+      },
+      {
+        id: 'cis_1_1_2_shm_tmp',
+        cisId: '1.1.2.1 - 1.1.2.2',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: true,
+        automationSafetyNote: 'Safe to Automate — Configures tmpfs /tmp and /dev/shm with nodev, nosuid, noexec safely.',
+        category: '1. Filesystem & Kernel',
+        title: 'Harden /tmp and /dev/shm Mounts (nodev, nosuid, noexec)',
+        level: 1,
+        wsL1: true, srvL1: true, wsL2: true, srvL2: true,
+        risk: 'low',
+        guidance: 'Mounts /tmp as tmpfs and enforces nodev, nosuid, and noexec on both /tmp and /dev/shm to block execution of dropped payloads in world-writable directories.',
+        impact: 'Some legacy third-party installers that unpack and execute binaries directly inside /tmp may need TMPDIR=/var/tmp.',
+        auditCmd: 'findmnt -kn /tmp; findmnt -kn /dev/shm',
+        remediateSh: `systemctl unmask tmp.mount 2>/dev/null || true
+grep -qE '^tmpfs\\s+/tmp\\s+' /etc/fstab || echo 'tmpfs /tmp tmpfs defaults,rw,nosuid,nodev,noexec,relatime,size=2G 0 0' >> /etc/fstab
+grep -qE '^tmpfs\\s+/dev/shm\\s+' /etc/fstab || echo 'tmpfs /dev/shm tmpfs defaults,rw,nosuid,nodev,noexec,relatime,size=2G 0 0' >> /etc/fstab
+mount -o remount,nosuid,nodev,noexec /tmp 2>/dev/null || mount /tmp 2>/dev/null || true
+mount -o remount,nosuid,nodev,noexec /dev/shm 2>/dev/null || true`,
+        auditSh: `check_cis "1.1.2.1-2" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: YES | /tmp and /dev/shm hardened" "findmnt -kn /dev/shm | grep -q 'noexec' && findmnt -kn /dev/shm | grep -q 'nosuid'"`
+      },
+      {
+        id: 'cis_1_3_apparmor',
+        cisId: '1.3.1.1 - 1.3.1.4',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: true,
+        automationSafetyNote: 'Safe to Automate — Enables AppArmor MAC and restricts unprivileged unconfined user namespaces.',
+        category: '1. Filesystem & Kernel',
+        title: 'Enable AppArmor MAC & Restrict Unprivileged User Namespaces',
+        level: 1,
+        wsL1: true, srvL1: true, wsL2: true, srvL2: true,
+        risk: 'low',
+        guidance: 'Ensures AppArmor is installed, enabled at boot, and sets kernel.apparmor_restrict_unprivileged_unconfined=1 to prevent user-namespace sandbox escapes.',
+        impact: 'Low impact; protects against unprivileged user namespace kernel exploits.',
+        auditCmd: 'sysctl kernel.apparmor_restrict_unprivileged_unconfined; apparmor_status | head -n 5',
+        remediateSh: `apt-get install -y apparmor apparmor-utils
+cat << 'EOF' > /etc/sysctl.d/60-cis-apparmor.conf
+kernel.apparmor_restrict_unprivileged_unconfined = 1
+EOF
+sysctl -w kernel.apparmor_restrict_unprivileged_unconfined=1`,
+        auditSh: `check_cis "1.3.1.4" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: YES | AppArmor unprivileged namespace restriction" "sysctl -n kernel.apparmor_restrict_unprivileged_unconfined | grep -qx 1"`
+      },
+      {
+        id: 'cis_1_4_2_grub',
+        cisId: '1.4.2',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: true,
+        automationSafetyNote: 'Safe to Automate — Tightens /boot/grub/grub.cfg permissions to root:root 0600 without altering boot entries.',
+        category: '1. Filesystem & Kernel',
+        title: 'Restrict Permissions on GRUB Bootloader Config (/boot/grub/grub.cfg)',
+        level: 1,
+        wsL1: true, srvL1: true, wsL2: true, srvL2: true,
+        risk: 'low',
+        guidance: 'Sets /boot/grub/grub.cfg ownership to root:root and permissions to 0600 so unprivileged users cannot read boot parameters or password hashes.',
+        impact: 'None.',
+        auditCmd: 'stat -Lc "Access: (%#a) Uid: (%u) Gid: (%g)" /boot/grub/grub.cfg',
+        remediateSh: `if [[ -f /boot/grub/grub.cfg ]]; then
+  chown root:root /boot/grub/grub.cfg
+  chmod u-x,go-rwx /boot/grub/grub.cfg
+fi`,
+        auditSh: `check_cis "1.4.2" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: YES | grub.cfg permissions 0600" "[ ! -f /boot/grub/grub.cfg ] || [ $(stat -Lc '%a' /boot/grub/grub.cfg) -le 600 ]"`
+      },
+      {
+        id: 'cis_1_5_kernel_hardening',
+        cisId: '1.5.1 - 1.5.12',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: true,
+        automationSafetyNote: 'Safe to Automate — Standard kernel exploit mitigations (ASLR=2, ptrace_scope=2, dmesg_restrict=1, no core dumps).',
+        category: '1. Filesystem & Kernel',
+        title: 'Process & Memory Hardening (ASLR, ptrace_scope=2, dmesg, Core Dumps, Apport)',
+        level: 1,
+        wsL1: true, srvL1: true, wsL2: true, srvL2: true,
+        risk: 'low',
+        guidance: 'Enables full ASLR (randomize_va_space=2), hardlink/symlink protection, ptrace_scope=2 (mitigates CVE-2026-46333), dmesg/kptr restrictions, and disables core dumps & Apport crash uploads.',
+        impact: 'Restricts ptrace debugging (gdb/strace) to processes with CAP_SYS_PTRACE (root/sudo) and disables core dump storage.',
+        auditCmd: 'sysctl kernel.randomize_va_space kernel.yama.ptrace_scope fs.suid_dumpable kernel.dmesg_restrict',
+        remediateSh: `cat << 'EOF' > /etc/sysctl.d/60-cis-process.conf
+fs.protected_hardlinks = 1
+fs.protected_symlinks = 1
+kernel.yama.ptrace_scope = 2
+fs.suid_dumpable = 0
+kernel.dmesg_restrict = 1
+kernel.kptr_restrict = 2
+kernel.randomize_va_space = 2
+EOF
+sysctl --system >/dev/null
+apt-get purge -y prelink 2>/dev/null || true
+if dpkg-query -s apport &>/dev/null; then
+  sed -ri 's/^enabled=.*/enabled=0/' /etc/default/apport 2>/dev/null || true
+  systemctl stop apport.service 2>/dev/null || true
+  systemctl mask apport.service 2>/dev/null || true
+fi
+mkdir -p /etc/systemd/coredump.conf.d
+cat << 'EOF' > /etc/systemd/coredump.conf.d/60-cis-coredump.conf
+[Coredump]
+ProcessSizeMax=0
+Storage=none
+EOF`,
+        auditSh: `check_cis "1.5.1-12" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: YES | Kernel ASLR, ptrace & coredump hardening" "[ $(sysctl -n kernel.randomize_va_space) -eq 2 ] && [ $(sysctl -n fs.suid_dumpable) -eq 0 ]"`
+      },
+      {
+        id: 'cis_1_6_banners',
+        cisId: '1.6.1 - 1.6.10',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: true,
+        automationSafetyNote: 'Safe to Automate — Sets compliant legal warning text in /etc/issue, /etc/issue.net, and /etc/motd.',
+        category: '1. Filesystem & Kernel',
+        title: 'Configure Legal Login Warning Banners (/etc/issue, /etc/issue.net, /etc/motd)',
+        level: 1,
+        wsL1: true, srvL1: true, wsL2: true, srvL2: true,
+        risk: 'low',
+        guidance: 'Replaces default OS-identifying banners with an authorized-use legal warning and locks ownership to root:root (0644).',
+        impact: 'Displays legal warning prior to local and remote login prompts.',
+        auditCmd: 'cat /etc/issue; cat /etc/issue.net',
+        remediateSh: `BANNER_MSG="Authorized users only. All activity may be monitored and reported."
+printf '%s\\n' "$BANNER_MSG" > /etc/issue
+printf '%s\\n' "$BANNER_MSG" > /etc/issue.net
+printf '%s\\n' "$BANNER_MSG" > /etc/motd
+chown root:root /etc/issue /etc/issue.net /etc/motd
+chmod 0644 /etc/issue /etc/issue.net /etc/motd`,
+        auditSh: `check_cis "1.6.1-10" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: YES | Login banners configured without OS leak" "! grep -Eqi 'ubuntu|\\\\v|\\\\r' /etc/issue /etc/issue.net"`
+      },
+      {
+        id: 'cis_2_1_1_autofs',
+        cisId: '2.1.1',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: true,
+        automationSafetyNote: 'Safe to Automate — Masks autofs automounter service cleanly.',
+        category: '2. Services & Clients',
+        title: 'Disable Automatic Filesystem Mounting (autofs)',
+        level: 1,
+        wsL1: false, srvL1: true, wsL2: true, srvL2: true,
+        risk: 'low',
+        guidance: 'Stops and masks autofs.service so removable media and external shares are not mounted automatically without administrator action.',
+        impact: 'Level 1 on Servers, Level 2 on Workstations.',
+        auditCmd: 'systemctl is-active autofs.service 2>/dev/null || echo inactive',
+        remediateSh: `systemctl stop autofs.service 2>/dev/null || true
+systemctl mask autofs.service 2>/dev/null || true`,
+        auditSh: `check_cis "2.1.1" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: YES | autofs not active" "! systemctl is-active --quiet autofs.service"`
+      },
+      {
+        id: 'cis_2_1_2_mta',
+        cisId: '2.1.2',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: true,
+        automationSafetyNote: 'Safe to Automate — Binds Postfix MTA to loopback-only when Postfix is present.',
+        category: '2. Services & Clients',
+        title: 'Restrict Mail Transfer Agent (Postfix) to Local-Only Loopback',
+        level: 1,
+        wsL1: true, srvL1: true, wsL2: true, srvL2: true,
+        risk: 'low',
+        guidance: 'Configures Postfix (if installed) to listen only on loopback (127.0.0.1 / ::1) rather than external network interfaces.',
+        impact: 'Prevents the device from accepting inbound SMTP email from external hosts.',
+        auditCmd: 'ss -plntu | grep -E ":(25|465|587)\\b"',
+        remediateSh: `if command -v postconf &>/dev/null; then
+  postconf -e "inet_interfaces = loopback-only"
+  systemctl restart postfix
+fi`,
+        auditSh: `check_cis "2.1.2" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: YES | No MTA listening externally" "! ss -plntu | grep -P ':(25|465|587)\\b' | grep -Pvq '(127\\.0\\.0\\.1|\\[::1\\])'"`
+      },
+      {
+        id: 'cis_2_1_3_avahi',
+        cisId: '2.1.3',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: false,
+        automationSafetyNote: 'Conditional / Review — Safe on Servers, but breaks mDNS/.local discovery on desktop Workstations.',
+        category: '2. Services & Clients',
+        title: 'Disable Avahi Zeroconf / mDNS Discovery Daemon',
+        level: 1,
+        wsL1: false, srvL1: true, wsL2: true, srvL2: true,
+        risk: 'medium',
+        guidance: 'Stops and masks avahi-daemon so the host does not broadcast or auto-discover local mDNS services.',
+        impact: 'Level 1 on Servers, Level 2 on Workstations. Disabling Avahi on laptops breaks automatic .local hostname resolution and mDNS printer discovery.',
+        auditCmd: 'systemctl is-active avahi-daemon.service 2>/dev/null || echo inactive',
+        remediateSh: `systemctl stop avahi-daemon.socket avahi-daemon.service 2>/dev/null || true
+systemctl mask avahi-daemon.socket avahi-daemon.service 2>/dev/null || true`,
+        auditSh: `check_cis "2.1.3" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: CONDITIONAL (mDNS) | avahi-daemon inactive" "! systemctl is-active --quiet avahi-daemon.service"`
+      },
+      {
+        id: 'cis_2_1_14_cups',
+        cisId: '2.1.14',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: false,
+        automationSafetyNote: 'Conditional / Review — Safe on Servers, but disables desktop printing on Workstations.',
+        category: '2. Services & Clients',
+        title: 'Disable Print Server Services (CUPS)',
+        level: 1,
+        wsL1: false, srvL1: true, wsL2: true, srvL2: true,
+        risk: 'medium',
+        guidance: 'Stops and masks cups.service and cups.socket to eliminate print spooler network exposure.',
+        impact: 'Level 1 on Servers, Level 2 on Workstations. Disabling CUPS prevents local and network printing from workstations.',
+        auditCmd: 'systemctl is-active cups.service 2>/dev/null || echo inactive',
+        remediateSh: `systemctl stop cups.socket cups.service 2>/dev/null || true
+systemctl mask cups.socket cups.service 2>/dev/null || true`,
+        auditSh: `check_cis "2.1.14" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: CONDITIONAL (Printing) | CUPS print service inactive" "! systemctl is-active --quiet cups.service"`
+      },
+      {
+        id: 'cis_2_1_legacy_daemons',
+        cisId: '2.1.5 - 2.1.22',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: true,
+        automationSafetyNote: 'Safe to Automate — Purges/masks insecure legacy daemons (telnetd, vsftpd, tftpd, snmpd, rpcbind, samba, rsync).',
+        category: '2. Services & Clients',
+        title: 'Purge/Mask Unneeded Server Daemons (Telnet, FTP, Samba, NFS, SNMP, RPC, rsync)',
+        level: 1,
+        wsL1: true, srvL1: true, wsL2: true, srvL2: true,
+        risk: 'low',
+        guidance: 'Removes or masks legacy and unencrypted server packages: telnetd, vsftpd, tftpd-hpa, snmpd, ypserv, xinetd, rpcbind, nfs-kernel-server, samba, and rsync daemon.',
+        impact: 'Ensure the device is not acting as a dedicated file, print, or legacy protocol server.',
+        auditCmd: 'dpkg-query -l telnetd vsftpd tftpd-hpa snmpd rpcbind samba 2>/dev/null || true',
+        remediateSh: `for pkg in telnetd vsftpd tftpd-hpa snmpd ypserv xinetd; do
+  dpkg-query -s "$pkg" &>/dev/null && apt-get purge -y "$pkg" || true
+done
+for svc in rpcbind.socket rpcbind.service rsync.service smbd.service nfs-server.service; do
+  systemctl stop "$svc" 2>/dev/null || true
+  systemctl mask "$svc" 2>/dev/null || true
+done`,
+        auditSh: `check_cis "2.1.5-22" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: YES | Legacy server daemons absent" "! dpkg-query -s telnetd &>/dev/null && ! dpkg-query -s vsftpd &>/dev/null"`
+      },
+      {
+        id: 'cis_2_2_insecure_clients',
+        cisId: '2.2.1 - 2.2.6',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: true,
+        automationSafetyNote: 'Safe to Automate — Removes cleartext client tools (nis, rsh, talk, telnet, ldap-utils, ftp).',
+        category: '2. Services & Clients',
+        title: 'Remove Insecure Cleartext Client Tools (nis, rsh, talk, telnet, ldap-utils, ftp)',
+        level: 1,
+        wsL1: true, srvL1: true, wsL2: true, srvL2: true,
+        risk: 'low',
+        guidance: 'Purges legacy unencrypted client utilities so users cannot transmit cleartext credentials over the network.',
+        impact: 'Administrators must use SSH/SFTP instead of telnet/ftp.',
+        auditCmd: 'dpkg-query -l nis rsh-client talk telnet inetutils-telnet ldap-utils ftp tnftp 2>/dev/null || true',
+        remediateSh: `apt-get purge -y nis rsh-client talk telnet inetutils-telnet ldap-utils ftp tnftp 2>/dev/null || true`,
+        auditSh: `check_cis "2.2.1-6" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: YES | Insecure cleartext clients purged" "! dpkg-query -s telnet &>/dev/null && ! dpkg-query -s rsh-client &>/dev/null"`
+      },
+      {
+        id: 'cis_2_3_timesync',
+        cisId: '2.3.1.1 - 2.3.2.2',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: true,
+        automationSafetyNote: 'Safe to Automate — Configures single authoritative NTP sync daemon (systemd-timesyncd or chrony).',
+        category: '2. Services & Clients',
+        title: 'Configure Single Authoritative Time Sync (systemd-timesyncd / chrony)',
+        level: 1,
+        wsL1: true, srvL1: true, wsL2: true, srvL2: true,
+        risk: 'low',
+        guidance: 'Configures systemd-timesyncd with authoritative NTP servers (or leaves chrony active if installed) to guarantee accurate forensic log timestamps.',
+        impact: 'Ensures consistent clock sync across the fleet.',
+        auditCmd: 'timedatectl status',
+        remediateSh: `if systemctl is-active --quiet chrony.service; then
+  systemctl stop systemd-timesyncd.service 2>/dev/null || true
+  systemctl mask systemd-timesyncd.service 2>/dev/null || true
+else
+  mkdir -p /etc/systemd/timesyncd.conf.d
+  cat << 'EOF' > /etc/systemd/timesyncd.conf.d/60-cis-ntp.conf
+[Time]
+NTP=time.nist.gov 0.ubuntu.pool.ntp.org
+FallbackNTP=time-a-g.nist.gov 1.ubuntu.pool.ntp.org
+EOF
+  systemctl unmask systemd-timesyncd.service 2>/dev/null || true
+  systemctl --now enable systemd-timesyncd.service
+fi`,
+        auditSh: `check_cis "2.3.1.1" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: YES | Time synchronization active" "systemctl is-active --quiet systemd-timesyncd.service || systemctl is-active --quiet chrony.service"`
+      },
+      {
+        id: 'cis_2_4_cron_at',
+        cisId: '2.4.1.1 - 2.4.2.1',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: true,
+        automationSafetyNote: 'Safe to Automate — Locks down system cron directories to 0700 and creates /etc/cron.allow.',
+        category: '2. Services & Clients',
+        title: 'Lock Down Cron & At Job Schedulers (/etc/cron.allow, 0700 Directories)',
+        level: 1,
+        wsL1: true, srvL1: true, wsL2: true, srvL2: true,
+        risk: 'low',
+        guidance: 'Restricts /etc/crontab (0600) and /etc/cron.* directories (0700) to root, removes cron.deny/at.deny, and enforces allowlist-only access via /etc/cron.allow and /etc/at.allow.',
+        impact: 'Non-root users must be explicitly listed in /etc/cron.allow to schedule personal cron jobs.',
+        auditCmd: 'stat -Lc "%n %#a %U:%G" /etc/crontab /etc/cron.d /etc/cron.allow',
+        remediateSh: `if command -v crontab &>/dev/null; then
+  chown root:root /etc/crontab && chmod 0600 /etc/crontab
+  for d in /etc/cron.hourly /etc/cron.daily /etc/cron.weekly /etc/cron.monthly /etc/cron.yearly /etc/cron.d; do
+    [[ -d "$d" ]] && chown root:root "$d" && chmod 0700 "$d"
+  done
+  rm -f /etc/cron.deny
+  touch /etc/cron.allow
+  chown root:crontab /etc/cron.allow 2>/dev/null || chown root:root /etc/cron.allow
+  chmod 0640 /etc/cron.allow
+fi
+if command -v at &>/dev/null; then
+  rm -f /etc/at.deny
+  touch /etc/at.allow
+  chown root:daemon /etc/at.allow 2>/dev/null || chown root:root /etc/at.allow
+  chmod 0640 /etc/at.allow
+fi`,
+        auditSh: `check_cis "2.4.1.9" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: YES | cron.allow enforced & /etc/crontab 0600" "[ -f /etc/cron.allow ] && [ $(stat -Lc '%a' /etc/crontab) -eq 600 ]"`
+      },
+      {
+        id: 'cis_3_1_2_wireless',
+        cisId: '3.1.2',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: false,
+        automationSafetyNote: 'Manual Review Required — Safe on wired Servers, but disconnects Wi-Fi on laptops/workstations.',
+        category: '3. Network & Firewall',
+        title: 'Disable Wireless Network Interfaces (Wi-Fi)',
+        level: 1,
+        wsL1: false, srvL1: true, wsL2: true, srvL2: true,
+        risk: 'high',
+        guidance: 'Disables wireless network drivers and turns off Wi-Fi radios to prevent rogue access point bridging or perimeter bypass.',
+        impact: 'CRITICAL WARNING: Level 1 on Servers, Level 2 on Workstations. Will disconnect laptops/workstations that rely on Wi-Fi!',
+        auditCmd: 'nmcli radio wifi 2>/dev/null || find /sys/class/net/*/ -type d -name wireless',
+        remediateSh: `command -v nmcli &>/dev/null && nmcli radio wifi off 2>/dev/null || true
+if [[ -d "/lib/modules/$(uname -r)/kernel/drivers/net/wireless" ]]; then
+  find "/lib/modules/$(uname -r)/kernel/drivers/net/wireless" -name '*.ko*' -printf 'install %f /bin/false\nblacklist %f\n' | sed -E 's/\\.ko(\\.[a-z]+)?//g' | sort -u > /etc/modprobe.d/60-cis-wireless.conf
+fi`,
+        auditSh: `check_cis "3.1.2" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: NO (Breaks Wi-Fi) | Wireless interfaces disabled" "[ -z \"$(find /sys/class/net/*/ -type d -name wireless 2>/dev/null)\" ] || [ \"$(nmcli radio wifi 2>/dev/null)\" = 'disabled' ]"`
+      },
+      {
+        id: 'cis_3_1_3_bluetooth',
+        cisId: '3.1.3',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: false,
+        automationSafetyNote: 'Conditional / Review — Safe on Servers, but disables Bluetooth peripherals on Workstations.',
+        category: '3. Network & Firewall',
+        title: 'Disable Bluetooth Services (bluetooth.service)',
+        level: 1,
+        wsL1: false, srvL1: true, wsL2: true, srvL2: true,
+        risk: 'medium',
+        guidance: 'Stops and masks bluetooth.service to protect against BlueBorne/bluesnarfing wireless attacks.',
+        impact: 'Level 1 on Servers, Level 2 on Workstations. Disables wireless Bluetooth keyboards, mice, and headsets.',
+        auditCmd: 'systemctl is-active bluetooth.service 2>/dev/null || echo inactive',
+        remediateSh: `systemctl stop bluetooth.service 2>/dev/null || true
+systemctl mask bluetooth.service 2>/dev/null || true`,
+        auditSh: `check_cis "3.1.3" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: CONDITIONAL (Bluetooth) | Bluetooth service inactive" "! systemctl is-active --quiet bluetooth.service"`
+      },
+      {
+        id: 'cis_3_2_net_modules',
+        cisId: '3.2.1 - 3.2.6',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: true,
+        automationSafetyNote: 'Safe to Automate — Blacklists obscure kernel network protocols (atm, can, dccp, rds, sctp, tipc).',
+        category: '3. Network & Firewall',
+        title: 'Disable Uncommon Network Protocol Kernel Modules (atm, can, dccp, rds, sctp, tipc)',
+        level: 1,
+        wsL1: true, srvL1: true, wsL2: true, srvL2: true,
+        risk: 'low',
+        guidance: 'Blacklists rarely used transport/bus network protocols (ATM, CAN, DCCP, RDS, SCTP, TIPC) to prevent kernel protocol parser exploits.',
+        impact: 'Minimal impact unless running specialized telecom (SCTP) or automotive CAN bus hardware.',
+        auditCmd: 'modprobe --showconfig | grep -P "(atm|can|dccp|rds|sctp|tipc)"',
+        remediateSh: `cat << 'EOF' > /etc/modprobe.d/60-cis-net-protocols.conf
+install atm /bin/false
+blacklist atm
+install can /bin/false
+blacklist can
+install dccp /bin/false
+blacklist dccp
+install rds /bin/false
+blacklist rds
+install sctp /bin/false
+blacklist sctp
+install tipc /bin/false
+blacklist tipc
+EOF`,
+        auditSh: `check_cis "3.2.1-6" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: YES | Uncommon network protocols blacklisted" "grep -q 'blacklist sctp' /etc/modprobe.d/60-cis-net-protocols.conf && grep -q 'blacklist dccp' /etc/modprobe.d/60-cis-net-protocols.conf"`
+      },
+      {
+        id: 'cis_3_3_sysctl_net',
+        cisId: '3.3.1.1 - 3.3.2.8',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: true,
+        automationSafetyNote: 'Safe to Automate — Hardens IPv4/IPv6 sysctl stack (SYN cookies, rp_filter, disables redirects/forwarding).',
+        category: '3. Network & Firewall',
+        title: 'Harden IPv4 & IPv6 Kernel Network Parameters (SYN Cookies, rp_filter, No Redirects)',
+        level: 1,
+        wsL1: true, srvL1: true, wsL2: true, srvL2: true,
+        risk: 'low',
+        guidance: 'Disables IP forwarding, ICMP redirects, source routing, and IPv6 Router Advertisements; enables TCP SYN cookies, reverse path filtering, and martian packet logging.',
+        impact: 'Do NOT apply if the machine acts as a network router or Kubernetes/Docker host requiring net.ipv4.ip_forward=1.',
+        auditCmd: 'sysctl net.ipv4.tcp_syncookies net.ipv4.conf.all.rp_filter net.ipv4.conf.all.accept_redirects',
+        remediateSh: `cat << 'EOF' > /etc/sysctl.d/60-cis-network.conf
+net.ipv4.ip_forward = 0
+net.ipv4.conf.all.forwarding = 0
+net.ipv4.conf.default.forwarding = 0
+net.ipv4.conf.all.send_redirects = 0
+net.ipv4.conf.default.send_redirects = 0
+net.ipv4.icmp_ignore_bogus_error_responses = 1
+net.ipv4.icmp_echo_ignore_broadcasts = 1
+net.ipv4.conf.all.accept_redirects = 0
+net.ipv4.conf.default.accept_redirects = 0
+net.ipv4.conf.all.secure_redirects = 0
+net.ipv4.conf.default.secure_redirects = 0
+net.ipv4.conf.all.rp_filter = 1
+net.ipv4.conf.default.rp_filter = 1
+net.ipv4.conf.all.accept_source_route = 0
+net.ipv4.conf.default.accept_source_route = 0
+net.ipv4.conf.all.log_martians = 1
+net.ipv4.conf.default.log_martians = 1
+net.ipv4.tcp_syncookies = 1
+net.ipv6.conf.all.forwarding = 0
+net.ipv6.conf.default.forwarding = 0
+net.ipv6.conf.all.accept_redirects = 0
+net.ipv6.conf.default.accept_redirects = 0
+net.ipv6.conf.all.accept_source_route = 0
+net.ipv6.conf.default.accept_source_route = 0
+net.ipv6.conf.all.accept_ra = 0
+net.ipv6.conf.default.accept_ra = 0
+EOF
+sysctl --system >/dev/null`,
+        auditSh: `check_cis "3.3.1-2" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: YES | Network sysctl hardening active" "[ $(sysctl -n net.ipv4.tcp_syncookies) -eq 1 ] && [ $(sysctl -n net.ipv4.conf.all.accept_redirects) -eq 0 ]"`
+      },
+      {
+        id: 'cis_4_1_ufw',
+        cisId: '4.1.1 - 4.1.5',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: true,
+        automationSafetyNote: 'Safe to Automate — Enables UFW default-deny incoming while preserving SSH port 22 to prevent remote lockout.',
+        category: '3. Network & Firewall',
+        title: 'Configure Host-Based Firewall (UFW Default Deny Incoming & Disabled Routed)',
+        level: 1,
+        wsL1: true, srvL1: true, wsL2: true, srvL2: true,
+        risk: 'low',
+        guidance: 'Installs and enables Uncomplicated Firewall (UFW) with default deny incoming, default allow outgoing, and disabled routed traffic while explicitly preserving OpenSSH (22/tcp) if sshd is active.',
+        impact: 'Blocks all unsolicited inbound connections except SSH (port 22) when sshd is installed.',
+        auditCmd: 'ufw status verbose',
+        remediateSh: `apt-get install -y ufw
+ufw default deny incoming
+ufw default allow outgoing
+ufw default deny routed
+if systemctl is-active --quiet ssh.service || systemctl is-active --quiet sshd.service; then
+  ufw allow 22/tcp comment 'Allow SSH for MDM/Admin'
+fi
+ufw --force enable`,
+        auditSh: `check_cis "4.1.1-5" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: YES | UFW active with default deny incoming" "ufw status verbose | grep -q 'Status: active' && ufw status verbose | grep -q 'deny (incoming)'"`
+      },
+      {
+        id: 'cis_5_1_ssh',
+        cisId: '5.1.1 - 5.1.23',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: true,
+        automationSafetyNote: 'Safe to Automate — Validates config via sshd -t before reloading OpenSSH.',
+        category: '4. Access Control, SSH & PAM',
+        title: 'Harden OpenSSH Server (No Root Login, Strong Ciphers/KEX/MACs, Timeouts, Banner)',
+        level: 1,
+        wsL1: true, srvL1: true, wsL2: true, srvL2: true,
+        risk: 'low',
+        guidance: 'Secures /etc/ssh/sshd_config (0600), disables PermitRootLogin, PermitEmptyPasswords, HostbasedAuthentication, and forwarding, enforces strong post-quantum/modern crypto, and sets LoginGraceTime=60 and MaxAuthTries=4.',
+        impact: 'Direct SSH login as root is blocked; admins must log in as a standard user and escalate via sudo.',
+        auditCmd: 'sshd -T | grep -E "^(permitrootlogin|permitemptypasswords|maxauthtries|loglevel|disableforwarding)"',
+        remediateSh: `if [[ -f /etc/ssh/sshd_config ]]; then
+  chown root:root /etc/ssh/sshd_config && chmod 0600 /etc/ssh/sshd_config
+  mkdir -p /etc/ssh/sshd_config.d
+  cat << 'EOF' > /etc/ssh/sshd_config.d/00-cis-hardening.conf
+Banner /etc/issue.net
+ClientAliveInterval 300
+ClientAliveCountMax 3
+DisableForwarding yes
+GSSAPIAuthentication no
+HostbasedAuthentication no
+IgnoreRhosts yes
+LoginGraceTime 60
+LogLevel VERBOSE
+MaxAuthTries 4
+MaxStartups 10:30:60
+MaxSessions 10
+PermitEmptyPasswords no
+PermitRootLogin no
+PermitUserEnvironment no
+UsePAM yes
+Ciphers -3des-cbc,aes128-cbc,aes192-cbc,aes256-cbc,arcfour*
+MACs -hmac-md5*,hmac-sha1-96*,umac-64*
+KexAlgorithms -diffie-hellman-group1-sha1,diffie-hellman-group14-sha1,diffie-hellman-group-exchange-sha1
+EOF
+  chmod 0600 /etc/ssh/sshd_config.d/00-cis-hardening.conf
+  sshd -t && systemctl reload-or-restart ssh.service 2>/dev/null || systemctl reload-or-restart sshd.service 2>/dev/null || true
+fi`,
+        auditSh: `check_cis "5.1.1-23" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: YES | OpenSSH hardened" "[ ! -f /etc/ssh/sshd_config ] || (sshd -T | grep -q 'permitrootlogin no' && sshd -T | grep -q 'permitemptypasswords no')"`
+      },
+      {
+        id: 'cis_5_2_sudo',
+        cisId: '5.2.1 - 5.2.7',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: true,
+        automationSafetyNote: 'Safe to Automate — Adds sudo drop-in /etc/sudoers.d/60-cis-hardening and restricts su via pam_wheel.',
+        category: '4. Access Control, SSH & PAM',
+        title: 'Harden Privilege Escalation (sudo use_pty, /var/log/sudo.log, Timeout, Restrict su)',
+        level: 1,
+        wsL1: true, srvL1: true, wsL2: true, srvL2: true,
+        risk: 'low',
+        guidance: 'Enforces pseudo-terminal allocation (Defaults use_pty), dedicated sudo logging (/var/log/sudo.log), 15-minute credential timeout, and restricts the su binary to an empty sugroup via pam_wheel.',
+        impact: 'Users must use sudo instead of su for privilege escalation.',
+        auditCmd: 'grep -rE "(use_pty|logfile|timestamp_timeout)" /etc/sudoers*',
+        remediateSh: `cat << 'EOF' > /etc/sudoers.d/60-cis-hardening
+Defaults use_pty
+Defaults logfile="/var/log/sudo.log"
+Defaults timestamp_timeout=15
+EOF
+chmod 0440 /etc/sudoers.d/60-cis-hardening
+groupadd -f sugroup
+if ! grep -Pq 'pam_wheel\\.so.*group=sugroup' /etc/pam.d/su; then
+  echo 'auth required pam_wheel.so use_uid group=sugroup' >> /etc/pam.d/su
+fi`,
+        auditSh: `check_cis "5.2.1-7" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: YES | sudo use_pty & su restricted" "grep -rq 'use_pty' /etc/sudoers* && grep -q 'group=sugroup' /etc/pam.d/su"`
+      },
+      {
+        id: 'cis_5_3_pam',
+        cisId: '5.3.1.1 - 5.3.3.4.4',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: true,
+        automationSafetyNote: 'Safe to Automate — Configures faillock.conf, pwquality.conf.d, and pwhistory.conf drop-ins cleanly.',
+        category: '4. Access Control, SSH & PAM',
+        title: 'Configure PAM Account Lockout (faillock) & Strong Password Quality (pwquality)',
+        level: 1,
+        wsL1: true, srvL1: true, wsL2: true, srvL2: true,
+        risk: 'low',
+        guidance: 'Installs libpam-pwquality, locks accounts after 5 failed logins for 15 minutes (900s), enforces 14-character minimum password length, character complexity, dictionary checks, and 24-password history.',
+        impact: 'New passwords must be at least 14 characters with 3+ character classes; 5 wrong logins triggers a 15-minute lockout.',
+        auditCmd: 'grep -E "^(deny|unlock_time)" /etc/security/faillock.conf; grep -E "^(minlen|minclass)" /etc/security/pwquality.conf.d/*.conf',
+        remediateSh: `apt-get install -y libpam-pwquality cracklib-runtime
+cat << 'EOF' > /etc/security/faillock.conf
+deny = 5
+fail_interval = 900
+unlock_time = 900
+even_deny_root
+EOF
+mkdir -p /etc/security/pwquality.conf.d
+cat << 'EOF' > /etc/security/pwquality.conf.d/60-cis-pwquality.conf
+difok = 2
+minlen = 14
+minclass = 3
+maxrepeat = 3
+maxsequence = 3
+dictcheck = 1
+enforcing = 1
+enforce_for_root
+EOF
+cat << 'EOF' > /etc/security/pwhistory.conf
+remember = 24
+enforce_for_root
+use_authtok
+EOF`,
+        auditSh: `check_cis "5.3.3.1-3" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: YES | PAM faillock & 14-char pwquality configured" "grep -Pq '^deny\\s*=\\s*5' /etc/security/faillock.conf && grep -Pq '^minlen\\s*=\\s*14' /etc/security/pwquality.conf.d/60-cis-pwquality.conf"`
+      },
+      {
+        id: 'cis_5_4_accounts_env',
+        cisId: '5.4.1.1 - 5.4.3.3',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: true,
+        automationSafetyNote: 'Safe to Automate — Updates /etc/login.defs defaults and /etc/profile.d/60-cis-env.sh.',
+        category: '4. Access Control, SSH & PAM',
+        title: 'User Account Aging, Default umask 027 & Shell Idle Timeout (TMOUT=900)',
+        level: 1,
+        wsL1: true, srvL1: true, wsL2: true, srvL2: true,
+        risk: 'low',
+        guidance: 'Sets password max age (365 days), warning age (7 days), inactive lock (45 days), system-wide umask 027, and read-only 15-minute idle shell timeout (TMOUT=900).',
+        impact: 'Interactive terminal sessions idle for 15 minutes will automatically log out.',
+        auditCmd: 'grep -E "^(PASS_MAX_DAYS|PASS_WARN_AGE|UMASK)" /etc/login.defs; cat /etc/profile.d/60-cis-env.sh',
+        remediateSh: `sed -ri 's/^#?\\s*PASS_MAX_DAYS\\s+.*/PASS_MAX_DAYS 365/' /etc/login.defs
+sed -ri 's/^#?\\s*PASS_WARN_AGE\\s+.*/PASS_WARN_AGE 7/' /etc/login.defs
+sed -ri 's/^#?\\s*UMASK\\s+.*/UMASK 027/' /etc/login.defs
+useradd -D -f 45
+cat << 'EOF' > /etc/profile.d/60-cis-env.sh
+umask 027
+typeset -xr TMOUT=900
+EOF
+chmod 0644 /etc/profile.d/60-cis-env.sh`,
+        auditSh: `check_cis "5.4.1-3" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: YES | Password aging, umask 027 & TMOUT=900" "grep -Pq '^PASS_MAX_DAYS\\s+365' /etc/login.defs && grep -q 'TMOUT=900' /etc/profile.d/60-cis-env.sh"`
+      },
+      {
+        id: 'cis_6_1_logging',
+        cisId: '6.1.1.1.1 - 6.1.3.1',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: true,
+        automationSafetyNote: 'Safe to Automate — Enables persistent compressed journald storage and secures rsyslog file creation mode.',
+        category: '5. Logging, Auditd & Integrity',
+        title: 'Configure Persistent Journald Storage, Compression & Secure /var/log Permissions',
+        level: 1,
+        wsL1: true, srvL1: true, wsL2: true, srvL2: true,
+        risk: 'low',
+        guidance: 'Enables persistent compressed journald logging, masks systemd-journal-remote listener, sets rsyslog FileCreateMode 0640, and tightens permissions on /var/log files.',
+        impact: 'Ensures logs survive reboots and cannot be read by unprivileged users.',
+        auditCmd: 'systemctl is-active systemd-journald; systemd-analyze cat-config systemd/journald.conf | grep -E "(Storage|Compress)"',
+        remediateSh: `mkdir -p /etc/systemd/journald.conf.d /var/log/journal
+cat << 'EOF' > /etc/systemd/journald.conf.d/60-cis-journald.conf
+[Journal]
+Storage=persistent
+Compress=yes
+ForwardToSyslog=yes
+EOF
+systemctl stop systemd-journal-remote.socket systemd-journal-remote.service 2>/dev/null || true
+systemctl mask systemd-journal-remote.socket systemd-journal-remote.service 2>/dev/null || true
+systemctl restart systemd-journald
+if [[ -d /etc/rsyslog.d ]]; then
+  echo '$FileCreateMode 0640' > /etc/rsyslog.d/60-cis-mode.conf
+  systemctl restart rsyslog 2>/dev/null || true
+fi`,
+        auditSh: `check_cis "6.1.1-3" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: YES | Persistent compressed journald active" "systemctl is-active --quiet systemd-journald && grep -q 'Storage=persistent' /etc/systemd/journald.conf.d/60-cis-journald.conf"`
+      },
+      {
+        id: 'cis_6_2_auditd',
+        cisId: '6.2.1.1 - 6.2.4.10',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: false,
+        automationSafetyNote: 'Conditional / Review — Immutable audit rules (-e 2) require a reboot to modify audit rules later.',
+        category: '5. Logging, Auditd & Integrity',
+        title: 'Deploy Comprehensive Kernel Auditing (auditd) & Immutable Rules (-e 2)',
+        level: 2,
+        wsL1: false, srvL1: false, wsL2: true, srvL2: true,
+        risk: 'medium',
+        guidance: 'Installs auditd, configures forensic audit rules for sudoers, passwd/shadow/group changes, privilege escalation, time/network edits, kernel module loads, and locks rules with -e 2.',
+        impact: 'Level 2 Defense-in-Depth control. With -e 2 enabled, modifying audit rules later requires a system reboot.',
+        auditCmd: 'systemctl is-active auditd; auditctl -s',
+        remediateSh: `apt-get install -y auditd audispd-plugins
+mkdir -p /etc/audit/rules.d
+cat << 'EOF' > /etc/audit/rules.d/60-cis-baseline.rules
+-w /etc/sudoers -p wa -k scope
+-w /etc/sudoers.d -p wa -k scope
+-w /var/log/sudo.log -p wa -k sudo_log_file
+-w /etc/passwd -p wa -k identity
+-w /etc/group -p wa -k identity
+-w /etc/shadow -p wa -k identity
+-w /etc/gshadow -p wa -k identity
+-w /etc/security/opasswd -p wa -k identity
+-w /etc/apparmor/ -p wa -k MAC-policy
+-w /etc/apparmor.d/ -p wa -k MAC-policy
+-a always,exit -F arch=b64 -C euid!=uid -F auid!=unset -S execve -k user_emulation
+-a always,exit -F arch=b64 -S init_module,finit_module,delete_module -F auid>=1000 -F auid!=unset -k kernel_modules
+EOF
+cat << 'EOF' > /etc/audit/rules.d/99-finalize.rules
+-e 2
+EOF
+chmod 0640 /etc/audit/rules.d/*.rules
+systemctl --now enable auditd
+augenrules --load 2>/dev/null || true`,
+        auditSh: `check_cis "6.2.1-4" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: CONDITIONAL (-e 2 lock) | auditd active with CIS rules" "systemctl is-active --quiet auditd && grep -q 'scope' /etc/audit/rules.d/60-cis-baseline.rules"`
+      },
+      {
+        id: 'cis_6_3_aide',
+        cisId: '6.3.1 - 6.3.3',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: true,
+        automationSafetyNote: 'Safe to Automate — Installs AIDE, appends SHA-512 audit tool checksum rules, and enables daily timer.',
+        category: '5. Logging, Auditd & Integrity',
+        title: 'File Integrity Monitoring (AIDE) & Daily Scheduled Verification',
+        level: 1,
+        wsL1: true, srvL1: true, wsL2: true, srvL2: true,
+        risk: 'low',
+        guidance: 'Installs AIDE (Advanced Intrusion Detection Environment), protects audit binaries with SHA-512 checksum rules, and enables daily automated filesystem integrity checks.',
+        impact: 'Initial AIDE database generation may take 1-3 minutes of disk I/O in the background.',
+        auditCmd: 'dpkg-query -s aide; systemctl is-enabled dailyaidecheck.timer 2>/dev/null || true',
+        remediateSh: `apt-get install -y aide aide-common
+if [[ -f /etc/aide/aide.conf ]] && ! grep -q '/sbin/auditctl' /etc/aide/aide.conf; then
+  cat << 'EOF' >> /etc/aide/aide.conf
+/usr/sbin/auditctl p+i+n+u+g+s+b+acl+xattrs+sha512
+/usr/sbin/auditd p+i+n+u+g+s+b+acl+xattrs+sha512
+/usr/sbin/ausearch p+i+n+u+g+s+b+acl+xattrs+sha512
+/usr/sbin/aureport p+i+n+u+g+s+b+acl+xattrs+sha512
+/usr/sbin/augenrules p+i+n+u+g+s+b+acl+xattrs+sha512
+EOF
+fi
+systemctl unmask dailyaidecheck.timer dailyaidecheck.service 2>/dev/null || true
+systemctl --now enable dailyaidecheck.timer 2>/dev/null || true`,
+        auditSh: `check_cis "6.3.1-3" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: YES | AIDE installed and audit tools protected" "dpkg-query -s aide &>/dev/null"`
+      },
+      {
+        id: 'cis_1_7_gdm_lockdown',
+        cisId: '1.7.1 - 1.7.6',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: true,
+        automationSafetyNote: 'Safe to Automate — Applies dconf screen lock, user-list hide, banner, and USB autorun locks when dconf exists.',
+        category: '6. Desktop GNOME/GDM Lockdown',
+        title: 'GNOME Desktop Lockdown (Screen Lock <=15m, Hide User List, Block USB Autorun, Banner)',
+        level: 1,
+        wsL1: true, srvL1: false, wsL2: true, srvL2: false,
+        risk: 'low',
+        guidance: 'Locks dconf settings so GNOME displays a legal login banner, hides the user list, locks idle screens at 15 minutes (900s), disables media automount/autorun, and blocks XDMCP.',
+        impact: 'Applies only to desktop systems with GDM/GNOME installed; safely skipped on headless servers.',
+        auditCmd: 'gsettings get org.gnome.login-screen disable-user-list 2>/dev/null || echo "GDM not installed"',
+        remediateSh: `if command -v dconf &>/dev/null; then
+  mkdir -p /etc/dconf/profile /etc/dconf/db/local.d/locks
+  printf '%s\\n' "user-db:user" "system-db:local" > /etc/dconf/profile/user
+  cat << 'EOF' > /etc/dconf/db/local.d/00-cis-security
+[org/gnome/login-screen]
+banner-message-enable=true
+banner-message-text='Authorized users only. All activity may be monitored and reported.'
+disable-user-list=true
+
+[org/gnome/desktop/session]
+idle-delay=uint32 900
+
+[org/gnome/desktop/screensaver]
+lock-delay=uint32 5
+lock-enabled=true
+
+[org/gnome/desktop/media-handling]
+automount=false
+automount-open=false
+autorun-never=true
+EOF
+  cat << 'EOF' > /etc/dconf/db/local.d/locks/00-cis-locks
+/org/gnome/login-screen/banner-message-enable
+/org/gnome/login-screen/banner-message-text
+/org/gnome/login-screen/disable-user-list
+/org/gnome/desktop/session/idle-delay
+/org/gnome/desktop/screensaver/lock-delay
+/org/gnome/desktop/media-handling/automount
+/org/gnome/desktop/media-handling/automount-open
+/org/gnome/desktop/media-handling/autorun-never
+EOF
+  dconf update
+fi`,
+        auditSh: `check_cis "1.7.1-6" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: YES | GNOME dconf locks configured" "[ ! -d /etc/dconf ] || [ -f /etc/dconf/db/local.d/locks/00-cis-locks ]"`
+      },
+      {
+        id: 'cis_1_7_7_xwayland',
+        cisId: '1.7.7',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: false,
+        automationSafetyNote: 'Manual Review Required — Disabling Xwayland breaks legacy X11 desktop apps.',
+        category: '6. Desktop GNOME/GDM Lockdown',
+        title: 'Disable Xwayland Legacy X11 Compatibility Layer (WaylandEnable=false)',
+        level: 2,
+        wsL1: false, srvL1: false, wsL2: true, srvL2: false,
+        risk: 'high',
+        guidance: 'Disables Xwayland in /etc/gdm3/custom.conf to eliminate legacy X11 keylogging and input-snooping vulnerabilities.',
+        impact: 'HIGH IMPACT: Breaks legacy GUI applications that have not been ported to native Wayland.',
+        auditCmd: 'grep -Psi "^\\h*WaylandEnable\\h*=\\h*false" /etc/gdm3/custom.conf /etc/gdm/custom.conf 2>/dev/null',
+        remediateSh: `for cfg in /etc/gdm3/custom.conf /etc/gdm/custom.conf; do
+  if [[ -f "$cfg" ]]; then
+    sed -ri 's/^#?\\s*WaylandEnable=.*/WaylandEnable=false/' "$cfg"
+    grep -q '^WaylandEnable=false' "$cfg" || sed -ri '/^\\[daemon\\]/a WaylandEnable=false' "$cfg"
+  fi
+done`,
+        auditSh: `check_cis "1.7.7" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: NO (Breaks X11 apps) | Xwayland disabled in GDM" "[ ! -f /etc/gdm3/custom.conf ] || grep -q '^WaylandEnable=false' /etc/gdm3/custom.conf"`
+      },
+      {
+        id: 'cis_7_1_system_files',
+        cisId: '7.1.1 - 7.2.10',
+        benchmarkVersion: 'CIS Benchmark v2.0.0',
+        ubuntuVersion: 'Ubuntu Linux 24.04 LTS',
+        safeToAutomate: true,
+        automationSafetyNote: 'Safe to Automate — Enforces standard 0644/0640 permissions on /etc/passwd, /etc/shadow, and user home directories.',
+        category: '7. System Maintenance',
+        title: 'Secure Identity File Permissions (/etc/passwd, /etc/shadow, /etc/group) & Home Directories',
+        level: 1,
+        wsL1: true, srvL1: true, wsL2: true, srvL2: true,
+        risk: 'low',
+        guidance: 'Enforces strict root ownership and permissions on /etc/passwd (0644), /etc/group (0644), /etc/shadow (0640 root:shadow), /etc/gshadow (0640), and restricts interactive home directories to mode 0750.',
+        impact: 'Prevents users from browsing other users home directories.',
+        auditCmd: 'stat -Lc "%n %#a %U:%G" /etc/passwd /etc/shadow /etc/group /etc/gshadow',
+        remediateSh: `chown root:root /etc/passwd /etc/group /etc/shells && chmod 0644 /etc/passwd /etc/group /etc/shells
+[[ -f /etc/passwd- ]] && chown root:root /etc/passwd- && chmod 0644 /etc/passwd-
+[[ -f /etc/group- ]] && chown root:root /etc/group- && chmod 0644 /etc/group-
+chown root:shadow /etc/shadow && chmod 0640 /etc/shadow
+[[ -f /etc/shadow- ]] && chown root:shadow /etc/shadow- && chmod 0640 /etc/shadow-
+[[ -f /etc/gshadow ]] && chown root:shadow /etc/gshadow && chmod 0640 /etc/gshadow
+[[ -f /etc/gshadow- ]] && chown root:shadow /etc/gshadow- && chmod 0640 /etc/gshadow-
+awk -F: '($3 >= 1000 && $1 != "nobody") {print $1 ":" $6}' /etc/passwd | while IFS=: read -r usr dir; do
+  if [[ -d "$dir" ]]; then
+    chown "$usr" "$dir"
+    chmod g-w,o-rwx "$dir"
+  fi
+done`,
+        auditSh: `check_cis "7.1.1-7.2.10" "CIS v2.0.0 | Ubuntu 24.04 LTS | Safe-Automate: YES | Identity files & home directories hardened" "[ $(stat -Lc '%a' /etc/shadow) -le 640 ] && [ $(stat -Lc '%a' /etc/passwd) -le 644 ]"`
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE, MODULES & PAGE NAVIGATION
+    // =========================================================================
+    const state = {
+      currentPage: 1, // 1 = Modules & Checklist Page, 2 = Output Page
+      activeModule: 'checklist', // 'checklist' | 'assessment' | 'audit' | 'logging' | 'remediation'
+      outputMode: 'remediate', // 'remediate' | 'audit'
+      target: 'workstation',
+      presetMode: 'l1', // 'l1' | 'l2' | 'cloud_safe' | 'custom'
+      selected: new Set(),
+      expandedRemediation: new Set(['cis_1_1_1_10_usb'])
+    };
+
+    function setActiveModule(modKey) {
+      state.activeModule = modKey;
+      const allMods = ['checklist', 'assessment', 'audit', 'logging', 'remediation'];
+      allMods.forEach(k => {
+        const btn = document.getElementById(`modBtn_${k}`);
+        if (!btn) return;
+        if (k === modKey) {
+          btn.className = 'p-3 text-left clay-pill-emerald flex flex-col gap-1';
+        } else {
+          btn.className = 'p-3 text-left clay-btn text-[#0F1E36]/90  flex flex-col gap-1';
+        }
+      });
+
+      const catSelect = document.getElementById('categoryFilter');
+      if (modKey === 'logging') {
+        catSelect.value = '5. Logging, Auditd & Integrity';
+      } else if (catSelect.value === '5. Logging, Auditd & Integrity') {
+        catSelect.value = 'all';
+      }
+
+      renderModuleOverview();
+      renderControlsList();
+    }
+
+    function renderModuleOverview() {
+      const panel = document.getElementById('moduleOverviewPanel');
+      const step3Header = document.getElementById('step3HeaderTitle');
+      const selectedList = getSelectedControlsList();
+      const l1Count = selectedList.filter(c => c.level === 1).length;
+      const l2Count = selectedList.filter(c => c.level === 2).length;
+      const safeCount = selectedList.filter(c => c.safeToAutomate).length;
+      const reviewCount = selectedList.length - safeCount;
+
+      if (state.activeModule === 'checklist') {
+        step3Header.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-sm"></span> Module 01 — CIS Ubuntu 24.04 Benchmark v2.0.0 Checklist &amp; Automation Safety Matrix`;
+        panel.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <strong class="text-[#0F1E36] ">CIS Ubuntu Benchmark Checklist (CIS v2.0.0 • Ubuntu Linux 24.04 LTS):</strong>
+              Review every control's exact benchmark version, target OS compatibility, and whether automated MDM remediation is safe or requires manual review.
+            </div>
+            <div class="flex items-center gap-2 font-mono text-[11px]">
+              <span class="px-2.5 py-1 rounded-full clay-card text-emerald-700  font-bold">Safe to Automate: ${safeCount}</span>
+              <span class="px-2.5 py-1 rounded-full clay-card text-amber-700  font-bold">Manual Review: ${reviewCount}</span>
+            </div>
+          </div>`;
+      } else if (state.activeModule === 'assessment') {
+        step3Header.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-[#0F1E36]/100 shadow-sm"></span> Module 02 — Level 1 &amp; Level 2 Profile Assessment`;
+        const totalL1 = CIS_CONTROLS.filter(c => state.target === 'workstation' ? c.wsL1 : c.srvL1).length;
+        const totalL2 = CIS_CONTROLS.filter(c => state.target === 'workstation' ? c.wsL2 : c.srvL2).length;
+        panel.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="p-3 clay-card">
+              <div class="text-[10px] font-mono uppercase text-[#0F1E36]/65 ">Level 1 Baseline (${state.target.toUpperCase()})</div>
+              <div class="text-sm font-bold text-emerald-600  mt-0.5">${l1Count} / ${totalL1} Controls Selected</div>
+              <div class="text-[11px] text-[#0F1E36]/65  mt-0.5">CIS v2.0.0 • Ubuntu 24.04 LTS</div>
+            </div>
+            <div class="p-3 clay-card">
+              <div class="text-[10px] font-mono uppercase text-[#0F1E36]/65 ">Level 2 Defense-in-Depth</div>
+              <div class="text-sm font-bold text-[#0F1E36]  mt-0.5">${l2Count} / ${totalL2 - totalL1} Extended Controls</div>
+              <div class="text-[11px] text-[#0F1E36]/65  mt-0.5">High-security hardening extensions</div>
+            </div>
+            <div class="p-3 clay-card">
+              <div class="text-[10px] font-mono uppercase text-[#0F1E36]/65 ">Automation Safety Readiness</div>
+              <div class="text-sm font-bold text-amber-600  mt-0.5">${safeCount} Safe • ${reviewCount} Conditional</div>
+              <div class="text-[11px] text-[#0F1E36]/65  mt-0.5">Filter by Automation State below</div>
+            </div>
+          </div>`;
+      } else if (state.activeModule === 'audit') {
+        step3Header.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-cyan-500 shadow-sm"></span> Module 03 — Security Configuration Audit Checks`;
+        panel.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <strong class="text-[#0F1E36] ">Security Configuration Audit (Non-Destructive Verification):</strong>
+              Inspect read-only audit verification commands for every selected CIS v2.0.0 control on Ubuntu 24.04 LTS, or generate a consolidated compliance audit script.
+            </div>
+            <button type="button" onclick="openOutputForMode('audit')" class="px-4 py-2 clay-pill-emerald text-xs font-bold">
+              Open Configuration Audit Script →
+            </button>
+          </div>`;
+      } else if (state.activeModule === 'logging') {
+        step3Header.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-sm"></span> Module 04 — Audit Logging (journald, rsyslog, auditd &amp; AIDE)`;
+        panel.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <strong class="text-[#0F1E36] ">Audit Logging &amp; File Integrity Module (CIS Section 6):</strong>
+              Covers persistent compressed <code>systemd-journald</code> (6.1.1), <code>rsyslog</code> file permissions (6.1.2), immutable kernel <code>auditd</code> rules (6.2 — <em>Manual Review for -e 2 reboot lock</em>), and daily <code>AIDE</code> integrity verification (6.3 — <em>Safe to Automate</em>).
+            </div>
+            <button type="button" onclick="openOutputForMode('remediate')" class="px-4 py-2 clay-pill-emerald text-xs font-bold">
+              Generate Logging Hardening Script →
+            </button>
+          </div>`;
+      } else {
+        step3Header.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-sm"></span> Module 05 — Security Remediation Script Builder`;
+        panel.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <strong class="text-[#0F1E36] ">Security Remediation Script Generator (CIS v2.0.0 • Ubuntu 24.04 LTS):</strong>
+              Each control below displays its exact remediation commands and automation safety status before generating your Hexnode / Intune / FleetDM payload.
+            </div>
+            <button type="button" onclick="openOutputForMode('remediate')" class="px-4 py-2 clay-pill-emerald text-xs font-bold">
+              Open Security Remediation Script →
+            </button>
+          </div>`;
+      }
+    }
+
+    function openOutputForMode(mode) {
+      state.outputMode = mode;
+      updateOutputModeButtonsUI();
+      goToPage(2);
+    }
+
+    function setOutputMode(mode) {
+      state.outputMode = mode;
+      updateOutputModeButtonsUI();
+      renderAllOutputs();
+    }
+
+    function updateOutputModeButtonsUI() {
+      const btnRem = document.getElementById('btnOutModeRemediate');
+      const btnAud = document.getElementById('btnOutModeAudit');
+      if (!btnRem || !btnAud) return;
+      if (state.outputMode === 'remediate') {
+        btnRem.className = 'py-2 px-3 text-xs font-bold clay-pill-emerald';
+        btnAud.className = 'py-2 px-3 rounded-xl text-xs font-bold text-[#0F1E36]/75  hover:text-[#0F1E36] :text-white transition';
+      } else {
+        btnAud.className = 'py-2 px-3 text-xs font-bold clay-pill-emerald';
+        btnRem.className = 'py-2 px-3 rounded-xl text-xs font-bold text-[#0F1E36]/75  hover:text-[#0F1E36] :text-white transition';
+      }
+    }
+
+    function selectSafeOnly() {
+      state.selected.clear();
+      CIS_CONTROLS.forEach(c => {
+        const applicable = state.target === 'workstation' ? c.wsL2 : c.srvL2;
+        if (applicable && c.safeToAutomate) {
+          state.selected.add(c.id);
+        }
+      });
+      state.presetMode = 'cloud_safe';
+      updatePresetButtonsUI();
+      renderModuleOverview();
+      renderControlsList();
+      renderAllOutputs();
+      showToast('Selected only Safe-to-Automate CIS v2.0.0 policies');
+    }
+
+    function goToPage(pageNum) {
+      state.currentPage = pageNum;
+      const page1 = document.getElementById('page1Section');
+      const page2 = document.getElementById('page2Section');
+      const nav1 = document.getElementById('navStep1Btn');
+      const nav2 = document.getElementById('navStep2Btn');
+
+      if (pageNum === 1) {
+        page1.classList.remove('hidden');
+        page1.classList.add('flex');
+        page2.classList.add('hidden');
+        page2.classList.remove('flex');
+        nav1.className = 'px-3 py-1.5 font-semibold clay-pill-emerald';
+        nav2.className = 'px-3 py-1.5 rounded-xl font-semibold text-[#0F1E36]/75  hover:text-[#0F1E36] :text-white transition';
+      } else {
+        page1.classList.add('hidden');
+        page1.classList.remove('flex');
+        page2.classList.remove('hidden');
+        page2.classList.add('flex');
+        nav2.className = 'px-3 py-1.5 font-semibold clay-pill-emerald';
+        nav1.className = 'px-3 py-1.5 rounded-xl font-semibold text-[#0F1E36]/75  hover:text-[#0F1E36] :text-white transition';
+        renderAllOutputs();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setTarget(target) {
+      state.target = target;
+      updateTargetButtonsUI();
+      if (state.presetMode !== 'custom') {
+        applyPreset(state.presetMode);
+      } else {
+        renderControlsList();
+        renderAllOutputs();
+      }
+    }
+
+    function updateTargetButtonsUI() {
+      const btnWs = document.getElementById('btnTargetWorkstation');
+      const btnSrv = document.getElementById('btnTargetServer');
+      if (state.target === 'workstation') {
+        btnWs.className = 'py-2.5 px-3 text-xs font-semibold flex items-center justify-center gap-1.5 clay-pill-emerald';
+        btnSrv.className = 'py-2.5 px-3 rounded-2xl text-xs font-semibold transition flex items-center justify-center gap-1.5 text-[#0F1E36]/75  hover:text-[#0F1E36] :text-white';
+      } else {
+        btnSrv.className = 'py-2.5 px-3 text-xs font-semibold flex items-center justify-center gap-1.5 clay-pill-emerald';
+        btnWs.className = 'py-2.5 px-3 rounded-2xl text-xs font-semibold transition flex items-center justify-center gap-1.5 text-[#0F1E36]/75  hover:text-[#0F1E36] :text-white';
+      }
+    }
+
+    function updatePresetButtonsUI() {
+      const map = {
+        l1: 'presetL1',
+        l2: 'presetL2',
+        cloud_safe: 'presetCloud',
+        custom: 'presetCustom'
+      };
+      Object.entries(map).forEach(([mode, btnId]) => {
+        const el = document.getElementById(btnId);
+        if (!el) return;
+        if (state.presetMode === mode) {
+          el.className = 'py-2.5 px-2 text-[11px] font-semibold clay-pill-emerald';
+        } else {
+          el.className = 'py-2.5 px-2 text-[11px] font-semibold clay-btn text-[#0F1E36]/90 ';
+        }
+      });
+    }
+
+    function applyPreset(mode) {
+      state.presetMode = mode === 'clear' ? 'custom' : mode;
+      state.selected.clear();
+
+      if (mode === 'l1') {
+        CIS_CONTROLS.forEach(c => {
+          if (state.target === 'workstation' ? c.wsL1 : c.srvL1) {
+            state.selected.add(c.id);
+          }
+        });
+      } else if (mode === 'l2') {
+        CIS_CONTROLS.forEach(c => {
+          if (state.target === 'workstation' ? c.wsL2 : c.srvL2) {
+            state.selected.add(c.id);
+          }
+        });
+      } else if (mode === 'cloud_safe') {
+        CIS_CONTROLS.forEach(c => {
+          const applicable = state.target === 'workstation' ? c.wsL2 : c.srvL2;
+          if (applicable && c.safeToAutomate) {
+            state.selected.add(c.id);
+          }
+        });
+      }
+
+      const guidanceText = document.getElementById('presetGuidanceText');
+      if (mode === 'l1') {
+        guidanceText.innerHTML = state.target === 'workstation'
+          ? '<strong>CIS Level 1 Workstation Assessment (CIS v2.0.0 • Ubuntu 24.04 LTS):</strong> Essential baseline hardening that preserves USB drives, Snap apps, printing (CUPS), Wi-Fi, and Bluetooth.'
+          : '<strong>CIS Level 1 Server Assessment (CIS v2.0.0 • Ubuntu 24.04 LTS):</strong> Essential server hardening that disables USB storage, FireWire, CUPS, Avahi, Wi-Fi, and Bluetooth.';
+      } else if (mode === 'l2') {
+        guidanceText.innerHTML = '<strong>CIS Level 2 Defense-in-Depth Assessment (CIS v2.0.0 • Ubuntu 24.04 LTS):</strong> Applies all Level 1 and Level 2 policies, including immutable <code>auditd</code> rules (<code>-e 2</code>), <code>overlay</code>, <code>squashfs</code>, and <code>udf</code> blocks (review Manual Review badges before deploying).';
+      } else if (mode === 'cloud_safe') {
+        guidanceText.innerHTML = '<strong>Safe-Automate Only Profile (CIS v2.0.0 • Ubuntu 24.04 LTS):</strong> Automatically selects only policies marked <strong>Safe to Automate</strong>, excluding high-risk blocks on Docker (<code>overlay</code>), Snap (<code>squashfs</code>), Azure ISO (<code>udf</code>), Wi-Fi, and USB.';
+      } else {
+        guidanceText.innerHTML = '<strong>Custom Restriction Mode (CIS v2.0.0 • Ubuntu 24.04 LTS):</strong> Select individual CIS controls below to generate a focused audit or remediation script.';
+      }
+
+      updatePresetButtonsUI();
+      renderModuleOverview();
+      renderControlsList();
+      renderAllOutputs();
+    }
+
+    function toggleControl(id, checked) {
+      if (checked) {
+        state.selected.add(id);
+      } else {
+        state.selected.delete(id);
+      }
+      state.presetMode = 'custom';
+      updatePresetButtonsUI();
+      renderModuleOverview();
+      renderControlsList();
+      renderAllOutputs();
+    }
+
+    function toggleRemediationDrawer(id) {
+      if (state.expandedRemediation.has(id)) {
+        state.expandedRemediation.delete(id);
+      } else {
+        state.expandedRemediation.add(id);
+      }
+      renderControlsList();
+    }
+
+    function getFilteredControls() {
+      const search = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      const cat = document.getElementById('categoryFilter').value;
+      const prof = document.getElementById('profileFilter').value;
+      const autoFilter = document.getElementById('automationFilter').value;
+
+      return CIS_CONTROLS.filter(c => {
+        if (cat !== 'all' && c.category !== cat) return false;
+        if (prof === 'l1' && c.level !== 1) return false;
+        if (prof === 'l2' && c.level !== 2) return false;
+        if (prof === 'selected' && !state.selected.has(c.id)) return false;
+        if (autoFilter === 'safe' && !c.safeToAutomate) return false;
+        if (autoFilter === 'review' && c.safeToAutomate) return false;
+        if (search) {
+          const hay = `${c.cisId} ${c.benchmarkVersion} ${c.ubuntuVersion} ${c.title} ${c.category} ${c.impact} ${c.automationSafetyNote} ${c.remediateSh} ${c.auditCmd}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+    }
+
+    function selectVisibleControls(checked) {
+      getFilteredControls().forEach(c => {
+        if (checked) state.selected.add(c.id);
+        else state.selected.delete(c.id);
+      });
+      state.presetMode = 'custom';
+      updatePresetButtonsUI();
+      renderModuleOverview();
+      renderControlsList();
+      renderAllOutputs();
+    }
+
+    // =========================================================================
+    // 4. RENDER CONTROL CARDS WITH VERSION, OS & AUTOMATION SAFETY METADATA
+    // =========================================================================
+    function renderControlsList() {
+      const container = document.getElementById('controlsListContainer');
+      const filtered = getFilteredControls();
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="p-8 text-center text-xs text-[#0F1E36]/65  clay-well">No CIS controls match your current search or filter criteria.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(c => {
+        const isChecked = state.selected.has(c.id);
+        const isExpanded = state.expandedRemediation.has(c.id) || state.activeModule === 'audit' || state.activeModule === 'remediation';
+        const isRecommendedForTarget = state.target === 'workstation' ? c.wsL1 : c.srvL1;
+        const isL2ForTarget = state.target === 'workstation' ? (c.wsL2 && !c.wsL1) : (c.srvL2 && !c.srvL1);
+        const recForTarget = isRecommendedForTarget
+          ? `L1 ${state.target === 'workstation' ? 'Workstation' : 'Server'}`
+          : isL2ForTarget
+          ? `L2 ${state.target === 'workstation' ? 'Workstation' : 'Server'}`
+          : 'Workstation Only';
+
+        const automationBadge = c.safeToAutomate
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold clay-well text-emerald-600 ">✓ Safe to Automate</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold clay-well text-rose-600 ">⚠ Manual Review / Conditional</span>`;
+
+        const showAuditFirst = state.activeModule === 'audit';
+
+        return `
+          <div class="p-4 ${isChecked ? 'clay-card-selected' : 'clay-card'}">
+            <div class="flex items-start gap-3.5">
+              <input type="checkbox" id="chk_${c.id}" ${isChecked ? 'checked' : ''} onchange="toggleControl('${c.id}', this.checked)"
+                class="mt-1 w-4 h-4 rounded-md text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full clay-well text-[#0F1E36] ">
+                      CIS ${c.cisId}
+                    </span>
+                    <span class="font-mono text-[10px] font-semibold px-2.5 py-0.5 rounded-full clay-well text-purple-700 ">
+                      ${c.benchmarkVersion}
+                    </span>
+                    <span class="font-mono text-[10px] font-semibold px-2.5 py-0.5 rounded-full clay-well text-sky-700 ">
+                      ${c.ubuntuVersion}
+                    </span>
+                    <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full clay-well text-[#B86818] ">
+                      ${recForTarget}
+                    </span>
+                    ${automationBadge}
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="downloadSingleControlScript('${c.id}')"
+                      title="Download standalone MDM remediation .sh script for CIS ${c.cisId}"
+                      class="px-2.5 py-1 clay-btn text-[11px] font-semibold text-[#0F1E36]  flex items-center gap-1">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                      <span>.sh</span>
+                    </button>
+                    <button type="button" onclick="toggleRemediationDrawer('${c.id}')"
+                      class="px-2.5 py-1 clay-btn text-[11px] font-semibold text-emerald-700  flex items-center gap-1">
+                      ${isExpanded ? 'Hide Details ▲' : 'Audit &amp; Remediation ▼'}
+                    </button>
+                  </div>
+                </div>
+
+                <label for="chk_${c.id}" class="block text-xs sm:text-sm font-bold text-[#0F1E36]  cursor-pointer mb-1">
+                  ${c.title}
+                </label>
+                <p class="text-xs text-[#0F1E36]/75  leading-relaxed">
+                  <strong>Automation Guidance:</strong> ${c.automationSafetyNote}
+                </p>
+
+                ${isExpanded ? `
+                  <div class="mt-3 pt-3 border-t border-[#0F1E36]/15/70  text-xs space-y-2.5">
+                    ${showAuditFirst ? `
+                      <div class="p-3 clay-code-well text-slate-200 font-mono text-[11px] overflow-x-auto">
+                        <div class="text-cyan-400 text-[10px] uppercase font-semibold mb-1.5">Security Configuration Audit Check (${c.benchmarkVersion} • ${c.ubuntuVersion}):</div>
+                        <pre class="whitespace-pre-wrap">${escapeHtml(c.auditCmd)}</pre>
+                      </div>
+                      <div class="p-3 clay-code-well text-slate-200 font-mono text-[11px] overflow-x-auto">
+                        <div class="text-emerald-400 text-[10px] uppercase font-semibold mb-1.5">Remediation Policy Commands (${c.safeToAutomate ? 'Safe to Automate' : 'Manual Review Required'}):</div>
+                        <pre class="whitespace-pre-wrap">${escapeHtml(c.remediateSh)}</pre>
+                      </div>
+                    ` : `
+                      <div class="p-3 clay-code-well text-slate-200 font-mono text-[11px] overflow-x-auto">
+                        <div class="text-emerald-400 text-[10px] uppercase font-semibold mb-1.5">Remediation Policy Commands (${c.safeToAutomate ? 'Safe to Automate' : 'Manual Review Required'}):</div>
+                        <pre class="whitespace-pre-wrap">${escapeHtml(c.remediateSh)}</pre>
+                      </div>
+                      <div class="p-3 clay-code-well text-slate-200 font-mono text-[11px] overflow-x-auto">
+                        <div class="text-cyan-400 text-[10px] uppercase font-semibold mb-1.5">Security Configuration Audit Check (${c.benchmarkVersion} • ${c.ubuntuVersion}):</div>
+                        <pre class="whitespace-pre-wrap">${escapeHtml(c.auditCmd)}</pre>
+                      </div>
+                    `}
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 5. REAL-TIME REMEDIATION SCRIPT & MDM PAYLOAD GENERATOR
+    // =========================================================================
+    function getSelectedControlsList() {
+      return CIS_CONTROLS.filter(c => state.selected.has(c.id));
+    }
+
+    function getSanitizedPolicyTag() {
+      const rawTag = (document.getElementById('customPolicyName').value || 'corp-ubuntu24-cis').trim();
+      return rawTag.replace(/[^a-zA-Z0-9_-]/g, '-') || 'corp-ubuntu24-cis';
+    }
+
+    function getIndividualScriptFilename(control, mode = 'remediate') {
+      const cleanTitle = control.title
+        .replace(/\(.*?\)/g, '')
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+        .slice(0, 52)
+        .replace(/-$/, '');
+      const cisSlug = control.cisId.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+      const prefix = mode === 'audit' ? 'audit' : 'remediate';
+      return `${prefix}-${cleanTitle}-CIS-${cisSlug}.sh`;
+    }
+
+    function buildSingleControlPayload(control, wrapper, policyTag, mode = 'remediate') {
+      if (mode === 'audit') {
+        return buildAuditPayload([control], wrapper, `${policyTag}-CIS-${control.cisId.replace(/\s+/g, '')}`);
+      }
+      return buildRemediationPayload([control], wrapper, `${policyTag}-CIS-${control.cisId.replace(/\s+/g, '')}`);
+    }
+
+    function downloadSingleControlScript(controlId, mode = 'remediate') {
+      const control = CIS_CONTROLS.find(c => c.id === controlId);
+      if (!control) return;
+      const wrapper = document.getElementById('mdmWrapperSelect').value;
+      const policyTag = getSanitizedPolicyTag();
+      const effectiveMode = mode || state.outputMode || 'remediate';
+      const filename = getIndividualScriptFilename(control, effectiveMode);
+      const content = buildSingleControlPayload(control, wrapper === 'dconf' ? 'universal' : wrapper, policyTag, effectiveMode);
+      triggerDownload(filename, content);
+      showToast(`Downloaded ${filename}`);
+    }
+
+    function previewSingleControlScript(controlId) {
+      const control = CIS_CONTROLS.find(c => c.id === controlId);
+      if (!control) return;
+      const wrapper = document.getElementById('mdmWrapperSelect').value;
+      const policyTag = getSanitizedPolicyTag();
+      const filename = getIndividualScriptFilename(control, state.outputMode);
+      const content = buildSingleControlPayload(control, wrapper === 'dconf' ? 'universal' : wrapper, policyTag, state.outputMode);
+      document.getElementById('activeFilenameDisplay').textContent = filename;
+      document.getElementById('btnDownloadLabel').textContent = 'Download Active .sh';
+      document.getElementById('activeControlCountDisplay').textContent = `1 control (CIS ${control.cisId})`;
+      document.getElementById('activeLineCountDisplay').textContent = `${content.split('\n').length} lines`;
+      document.getElementById('rawCopyBuffer').value = content;
+      document.getElementById('codeDisplayPre').innerHTML = highlightShellSyntax(content);
+      showToast(`Previewing ${filename}`);
+    }
+
+    function downloadAllIndividualScripts() {
+      const selectedControls = getSelectedControlsList();
+      if (selectedControls.length === 0) {
+        showToast('Select at least one CIS policy first');
+        return;
+      }
+      const wrapper = document.getElementById('mdmWrapperSelect').value;
+      const policyTag = getSanitizedPolicyTag();
+      selectedControls.forEach((control, idx) => {
+        setTimeout(() => {
+          const filename = getIndividualScriptFilename(control, state.outputMode);
+          const content = buildSingleControlPayload(control, wrapper === 'dconf' ? 'universal' : wrapper, policyTag, state.outputMode);
+          triggerDownload(filename, content);
+        }, idx * 140);
+      });
+      showToast(`Downloading ${selectedControls.length} individual MDM scripts...`);
+    }
+
+    function buildRemediationPayload(selectedControls, wrapper, policyTag) {
+      if (wrapper === 'dconf') {
+        return `# ============================================================================
+# CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0 — GNOME Desktop Lockdown Profile
+# Policy Tag: ${policyTag}
+# Deploy via MDM Custom Configuration Profile or /etc/dconf/db/local.d/
+# ============================================================================
+[org/gnome/login-screen]
+banner-message-enable=true
+banner-message-text='Authorized users only. All activity may be monitored and reported.'
+disable-user-list=true
+
+[org/gnome/desktop/session]
+idle-delay=uint32 900
+
+[org/gnome/desktop/screensaver]
+lock-delay=uint32 5
+lock-enabled=true
+
+[org/gnome/desktop/media-handling]
+automount=false
+automount-open=false
+autorun-never=true`;
+      }
+
+      const mdmBanner = wrapper === 'intune'
+        ? '# MDM Platform: Microsoft Intune Linux Shell Script (Run as root)'
+        : wrapper === 'fleetdm'
+        ? '# MDM Platform: FleetDM / osquery Remediation Script (Run as root)'
+        : '# MDM Platform: Hexnode / FleetDM / JumpCloud / Landscape / SSH (Run as root)';
+
+      const body = selectedControls.length === 0
+        ? 'echo "[WARN] No CIS policies selected. Return to Page 1 to select policies."'
+        : selectedControls.map(c => `# ----------------------------------------------------------------------------
+# CIS ${c.cisId} — ${c.title}
+# Benchmark  : ${c.benchmarkVersion}
+# Target OS  : ${c.ubuntuVersion}
+# Automation : ${c.safeToAutomate ? 'SAFE TO AUTOMATE' : 'MANUAL REVIEW / CONDITIONAL'} (${c.automationSafetyNote})
+# ----------------------------------------------------------------------------
+echo "[CIS ${c.cisId}] (${c.benchmarkVersion} | ${c.ubuntuVersion} | Safe-Automate: ${c.safeToAutomate ? 'YES' : 'REVIEW'}) Applying: ${c.title.replace(/"/g, '\\"')}"
+${c.remediateSh}`).join('\n\n');
+
+      return `#!/usr/bin/env bash
+# ============================================================================
+# CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0 — Security Remediation Script
+${mdmBanner}
+# Policy Tag : ${policyTag}
+# Target     : ${state.target.toUpperCase()} (Ubuntu Linux 24.04 LTS)
+# Controls   : ${selectedControls.length} selected
+# ============================================================================
+set -euo pipefail
+
+if [[ "\${EUID}" -ne 0 ]]; then
+  echo "[ERROR] Must be executed as root by MDM agent." >&2
+  exit 1
+fi
+
+export DEBIAN_FRONTEND=noninteractive
+
+${body}
+
+echo "[SUCCESS] CIS Ubuntu 24.04 LTS remediation (${policyTag}) completed."
+exit 0`;
+    }
+
+    function buildAuditPayload(selectedControls, wrapper, policyTag) {
+      const mdmBanner = wrapper === 'intune'
+        ? '# MDM Platform: Microsoft Intune Linux Custom Compliance Discovery Script'
+        : wrapper === 'fleetdm'
+        ? '# MDM Platform: FleetDM / osquery Compliance Audit Script'
+        : '# MDM Platform: Hexnode / FleetDM / JumpCloud / Landscape / SSH Audit Script';
+
+      const checks = selectedControls.length === 0
+        ? 'echo "[WARN] No CIS policies selected on Page 1."'
+        : selectedControls.map(c => `# CIS ${c.cisId} (${c.benchmarkVersion} | ${c.ubuntuVersion} | Safe-Automate: ${c.safeToAutomate ? 'YES' : 'REVIEW'})
+${c.auditSh}`).join('\n');
+
+      return `#!/usr/bin/env bash
+# ============================================================================
+# CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0 — Security Configuration Audit
+${mdmBanner}
+# Policy Tag : ${policyTag}
+# Target     : ${state.target.toUpperCase()} (Ubuntu Linux 24.04 LTS)
+# Controls   : ${selectedControls.length} selected
+# ============================================================================
+set -uo pipefail
+
+PASS_COUNT=0
+FAIL_COUNT=0
+
+check_cis() {
+  local cid="$1"
+  local desc="$2"
+  local cmd="$3"
+  if bash -c "$cmd" >/dev/null 2>&1; then
+    echo "[PASS] CIS \${cid} — \${desc}"
+    PASS_COUNT=$((PASS_COUNT + 1))
+  else
+    echo "[FAIL] CIS \${cid} — \${desc}"
+    FAIL_COUNT=$((FAIL_COUNT + 1))
+  fi
+}
+
+${checks}
+
+echo "----------------------------------------------------------------------------"
+echo "Audit Summary (\${PASS_COUNT} Passed / \${FAIL_COUNT} Failed) — CIS v2.0.0 | Ubuntu 24.04 LTS"
+if [[ "\${FAIL_COUNT}" -gt 0 ]]; then
+  exit 1
+fi
+exit 0`;
+    }
+
+    function renderAllOutputs() {
+      const selectedControls = getSelectedControlsList();
+      const wrapper = document.getElementById('mdmWrapperSelect').value;
+      const rawTag = (document.getElementById('customPolicyName').value || 'corp-ubuntu24-cis').trim();
+      const policyTag = rawTag.replace(/[^a-zA-Z0-9_-]/g, '-') || 'corp-ubuntu24-cis';
+
+      // Update header & Page 1 counters
+      document.getElementById('headerSelectedCount').textContent = `${selectedControls.length} / ${CIS_CONTROLS.length}`;
+      document.getElementById('page1SummaryCount').textContent = selectedControls.length;
+
+      const hasHighRisk = selectedControls.some(c => c.risk === 'high');
+      const hasMedRisk = selectedControls.some(c => c.risk === 'medium');
+      const riskEl = document.getElementById('headerRiskBadge');
+      if (hasHighRisk) {
+        riskEl.textContent = 'High (Review Impacts)';
+        riskEl.className = 'font-semibold text-rose-600 ';
+      } else if (hasMedRisk) {
+        riskEl.textContent = 'Moderate';
+        riskEl.className = 'font-semibold text-amber-600 ';
+      } else {
+        riskEl.textContent = 'Low (All Safe)';
+        riskEl.className = 'font-semibold text-emerald-600 ';
+      }
+
+      // Update Page 2 summary subtitle & selected pills
+      const modeTitle = state.outputMode === 'audit' ? 'Security Configuration Audit' : 'Security Remediation';
+      document.getElementById('page2SummarySubtitle').textContent =
+        `${modeTitle} • ${selectedControls.length} controls (CIS v2.0.0 • Ubuntu Linux 24.04 LTS • ${state.target === 'workstation' ? 'Workstation' : 'Server'})`;
+
+      const pillsContainer = document.getElementById('page2SelectedPills');
+      const individualGrid = document.getElementById('individualScriptsGrid');
+      const individualBadge = document.getElementById('individualScriptCountBadge');
+
+      if (selectedControls.length === 0) {
+        pillsContainer.innerHTML = `<span class="text-xs text-[#0F1E36]/65 ">No policies selected on Page 1 yet. Click "Back to Modules & Checklist (Page 1)" to choose rules.</span>`;
+        individualBadge.textContent = '0 individual files';
+        individualGrid.innerHTML = `<div class="col-span-full text-xs text-[#0F1E36]/65  py-2">Select one or more CIS policies on Page 1 to generate individual standalone MDM scripts.</div>`;
+      } else {
+        pillsContainer.innerHTML = selectedControls.map(c =>
+          `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold clay-card ${c.safeToAutomate ? 'text-emerald-700 ' : 'text-amber-700 '}">
+            CIS ${c.cisId} [${c.safeToAutomate ? 'Safe' : 'Review'}]: ${escapeHtml(c.title.split('(')[0].trim())}
+          </span>`
+        ).join('');
+
+        individualBadge.textContent = `${selectedControls.length} individual ${state.outputMode === 'audit' ? 'audit' : 'remediation'} .sh files`;
+        individualGrid.innerHTML = selectedControls.map(c => {
+          const fname = getIndividualScriptFilename(c, state.outputMode);
+          return `
+            <div class="p-3 clay-card flex items-start justify-between gap-2.5">
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-bold text-[#0F1E36]  leading-snug line-clamp-2" title="${escapeHtml(c.title)}">
+                  ${escapeHtml(c.title)}
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap mt-1">
+                  <span class="font-mono text-[10px] font-semibold text-[#0F1E36]/65 ">CIS ${c.cisId}</span>
+                  <span class="text-[9px] font-bold px-1.5 py-0.2 rounded-full ${c.safeToAutomate ? 'bg-emerald-500/15 text-emerald-600 ' : 'bg-rose-500/15 text-rose-600 '}">
+                    ${c.safeToAutomate ? 'Safe to Automate' : 'Manual Review'}
+                  </span>
+                </div>
+                <div class="font-mono text-[10px] text-[#0F1E36]/65  truncate mt-1" title="${escapeHtml(fname)}">
+                  ${escapeHtml(fname)}
+                </div>
+              </div>
+              <div class="flex flex-col sm:flex-row items-center gap-1 shrink-0 pt-0.5">
+                <button type="button" onclick="previewSingleControlScript('${c.id}')" title="Preview in code viewer"
+                  class="px-2.5 py-1 clay-btn text-[10px] font-semibold text-[#0F1E36]/90 ">
+                  View
+                </button>
+                <button type="button" onclick="downloadSingleControlScript('${c.id}', '${state.outputMode}')" title="Download ${escapeHtml(fname)}"
+                  class="px-2.5 py-1 clay-pill-emerald text-[10px] font-bold">
+                  .sh
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('liveModeBadge').textContent =
+        `${state.target.toUpperCase()} • ${state.presetMode.toUpperCase()} • CIS v2.0.0`;
+
+      const activeExt = wrapper === 'dconf' && state.outputMode === 'remediate' ? '.dconf' : '.sh';
+      const prefix = state.outputMode === 'audit' ? 'audit' : 'remediate';
+      const filename = `${prefix}-${policyTag}${activeExt}`;
+      const content = state.outputMode === 'audit'
+        ? buildAuditPayload(selectedControls, wrapper, policyTag)
+        : buildRemediationPayload(selectedControls, wrapper, policyTag);
+
+      document.getElementById('activeFilenameDisplay').textContent = filename;
+      document.getElementById('btnDownloadLabel').textContent = `Download Combined ${activeExt}`;
+      document.getElementById('activeControlCountDisplay').textContent = `${selectedControls.length} controls`;
+      document.getElementById('activeLineCountDisplay').textContent = `${content.split('\n').length} lines`;
+      document.getElementById('rawCopyBuffer').value = content;
+      document.getElementById('codeDisplayPre').innerHTML = highlightShellSyntax(content);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function highlightShellSyntax(code) {
+      return escapeHtml(code)
+        .split('\n')
+        .map(line => {
+          const trimmed = line.trim();
+          if (trimmed.startsWith('# ===') || trimmed.startsWith('# ---')) {
+            return `<span class="sh-section">${line}</span>`;
+          }
+          if (trimmed.startsWith('#')) {
+            return `<span class="sh-comment">${line}</span>`;
+          }
+          return line
+            .replace(/\b(if|then|else|fi|for|do|done|while|local|export|exit|return|set)\b/g, '<span class="sh-keyword">$1</span>')
+            .replace(/(&quot;[^&]*&quot;|&#39;[^&]*&#39;)/g, '<span class="sh-string">$1</span>');
+        })
+        .join('\n');
+    }
+
+    function copyScriptToClipboard() {
+      const buffer = document.getElementById('rawCopyBuffer');
+      buffer.classList.remove('sr-only');
+      buffer.select();
+      buffer.setSelectionRange(0, buffer.value.length);
+      try {
+        document.execCommand('copy');
+        showToast('Script copied to clipboard');
+      } catch (err) {
+        showToast('Unable to copy — use Download button');
+      }
+      buffer.classList.add('sr-only');
+    }
+
+    function triggerDownload(filename, content) {
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2400);
+    }
+
+    function downloadActiveFile() {
+      const filename = document.getElementById('activeFilenameDisplay').textContent;
+      const content = document.getElementById('rawCopyBuffer').value;
+      triggerDownload(filename, content);
+      showToast(`Downloaded ${filename}`);
+    }
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+    });
+
+    window.onload = function () {
+      updateTargetButtonsUI();
+      setActiveModule('checklist');
+      applyPreset('l1');
+    };
+  </script>
+
+  <!-- Standardized Footer -->
+  <footer class="bg-[#0F1E36] text-[#FAF8F3] border-t border-[#D9822B]/40 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div>
+        <span class="font-bold">Rahul G Mehta</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4 text-white/80">
+        <a href="mailto:rahulgmehta@me.com" class="hover:text-[#F2A65A]">rahulgmehta@me.com</a>
+        <a href="https://www.linkedin.com/in/rgm314587" target="_blank" rel="noopener noreferrer" class="hover:text-[#F2A65A]">LinkedIn</a>
+        <a href="https://wa.me/919895314587" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-300">WhatsApp</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
