@@ -1,0 +1,2224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>macOS Unified Logging — Rahul G Mehta</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+
+    :root {
+      --linen: #FAF8F3;
+      --card: #FFFFFF;
+      --navy: #0F1E36;
+      --navy-soft: #1B3154;
+      --amber: #D9822B;
+      --amber-dark: #B8691D;
+      --amber-tint: #FDF3E7;
+      --border: #E2DDD2;
+      --text: #1A2230;
+      --muted: #5A6475;
+      --danger: #B42318;
+      --danger-bg: #FEF3F2;
+      --success: #067647;
+      --success-bg: #ECFDF3;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background-color: var(--linen);
+      color: var(--text);
+      font-family: "Helvetica Neue", Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    header {
+      background-color: var(--navy);
+      color: #FFFFFF;
+      padding: 22px 24px 20px;
+      border-bottom: 3px solid var(--amber);
+    }
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: var(--amber);
+      color: #FFFFFF;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #FFFFFF;
+    }
+
+    /* Navigation Tabs */
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #E6ECF5;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+    }
+    .nav-btn.active {
+      background: var(--amber);
+      color: #FFFFFF;
+      border-color: var(--amber);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1240px;
+      margin: 24px auto 48px;
+      padding: 0 24px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Cards & Layout */
+    .hub-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(15, 30, 54, 0.04);
+    }
+    .hub-card h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      color: var(--navy);
+    }
+    .hub-card h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      color: var(--navy);
+    }
+    .subtext {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 900px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    /* Form Controls */
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 5px;
+    }
+    input[type="text"], input[type="datetime-local"], select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #FFFFFF;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(217, 130, 43, 0.16);
+    }
+    textarea {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      resize: vertical;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 12px;
+    }
+    .btn-navy, .btn-amber, .btn-outline {
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .btn-navy {
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+    .btn-navy:hover { background: var(--navy-soft); }
+    .btn-amber {
+      background: var(--amber);
+      color: #FFFFFF;
+    }
+    .btn-amber:hover { background: var(--amber-dark); }
+    .btn-outline {
+      background: #FFFFFF;
+      color: var(--navy);
+      border-color: var(--border);
+    }
+    .btn-outline:hover {
+      border-color: var(--navy);
+      background: var(--linen);
+    }
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    /* Code Wells */
+    .code-well {
+      background: var(--navy);
+      color: #F8FAFC;
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border: 1px solid #243A5E;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed #C7BFB0;
+      border-radius: 10px;
+      background: var(--linen);
+      padding: 22px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--amber);
+      background: var(--amber-tint);
+    }
+
+    /* Badges & Stats */
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .pill-amber { background: var(--amber-tint); color: var(--amber-dark); border: 1px solid #F2CFA5; }
+    .pill-navy { background: #E9EEF6; color: var(--navy); }
+    .pill-danger { background: var(--danger-bg); color: var(--danger); }
+    .pill-success { background: var(--success-bg); color: var(--success); }
+
+    .stat-box {
+      background: var(--linen);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 22px; font-weight: 700; color: var(--navy); margin-top: 2px; }
+
+    /* Findings & Tables */
+    .finding-card {
+      border-left: 4px solid var(--amber);
+      background: var(--linen);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .finding-card.critical { border-left-color: var(--danger); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--linen);
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+    }
+    .check-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 8px;
+    }
+    .check-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--navy);
+      color: #FFFFFF;
+      border-left: 4px solid var(--amber);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(15, 30, 54, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 9999;
+    }
+    #toast.show { opacity: 1; }
+
+    /* Footer */
+    footer {
+      background: var(--navy);
+      color: #CBD5E1;
+      padding: 16px 24px;
+      font-size: 12.5px;
+      border-top: 2px solid var(--amber);
+    }
+    .footer-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  
+
+    .nav-pill-active {
+      background-color: #0F1E36;
+      color: #FAF8F3;
+      border-color: #D9822B;
+    }
+    .nav-pill-inactive {
+      background-color: rgba(255, 255, 255, 0.82);
+      color: #0F1E36;
+      border-color: rgba(15, 30, 54, 0.14);
+    }
+    .nav-pill-inactive:hover {
+      background-color: #FFFFFF;
+      border-color: #D9822B;
+    }
+    .btn-navy {
+      background: linear-gradient(180deg, #1B3358 0%, #0F1E36 100%);
+      color: #FAF8F3;
+      border: 1px solid rgba(217, 130, 43, 0.45);
+    }
+
+  
+    main ul { list-style-type: disc; padding-left: 1.25rem; }
+    main ol { list-style-type: decimal; padding-left: 1.25rem; }
+
+  
+    #unified-subpage-bar .nav-btn {
+      background: #FFFFFF;
+      color: #0F1E36;
+      border: 1px solid rgba(15, 30, 54, 0.2);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    #unified-subpage-bar .nav-btn:hover {
+      border-color: #D9822B;
+      background: #FDF3E7;
+    }
+    #unified-subpage-bar .nav-btn.active {
+      background: #0F1E36;
+      color: #FAF8F3;
+      border-color: #D9822B;
+      font-weight: 700;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Standardized Top Navigation Header (60% Linen / 30% Navy / 10% Amber) -->
+  <header class="sticky top-0 z-40 bg-[#FAF8F3]/95 backdrop-blur-md border-b border-[#0F1E36]/15 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col gap-2.5">
+      <div class="flex items-center justify-between gap-3">
+        <a href="index.html" class="flex items-center gap-3 text-left group">
+          <div class="w-10 h-10 rounded-xl bg-[#0F1E36] text-[#FAF8F3] border border-[#D9822B] flex items-center justify-center font-bold text-sm tracking-tight shadow-sm">
+            RGM
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm sm:text-base font-bold text-[#0F1E36] tracking-tight">Rahul G Mehta</span>
+            </div>
+            <p class="text-[11px] text-[#0F1E36]/70">Enterprise Endpoint Engineering · Apple &amp; Windows Security · IT Automation</p>
+          </div>
+        </a>
+        <div class="flex items-center gap-2">
+          <a href="https://wa.me/919895314587?text=Hi%20Rahul%2C%20I%20would%20like%20to%20connect%20regarding%20an%20endpoint%20management%20%2F%20security%20requirement.%20Here%20are%20our%20details%3A%0A%0A%E2%80%A2%20%2ACompany%20Name%3A%2A%20%0A%E2%80%A2%20%2ALocation%3A%2A%20%0A%E2%80%A2%20%2AName%3A%2A%20%0A%E2%80%A2%20%2AEmail%20ID%3A%2A%20%0A%E2%80%A2%20%2AMobile%20No%3A%2A%20%0A%E2%80%A2%20%2ANo.%20of%20Devices%20to%20be%20Managed%3A%2A%20%0A%E2%80%A2%20%2AType%20of%20Service%3A%2A%20Device%20Management%20%2F%20Security%20Software%20License%2C%20Implementation%20Support%2C%20MSP%20Service%2C%20or%20All%20of%20the%20Above%0A%E2%80%A2%20%2AExpected%20Timeline%20for%20Closure%3A%2A%20" target="_blank" rel="noopener noreferrer"
+             class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white flex items-center gap-1.5 shadow-xs transition">
+            <span>WhatsApp</span>
+          </a>
+          <a href="index.html#contact" class="btn-navy px-3.5 py-1.5 rounded-xl text-xs font-bold inline-block">
+            Enquiry &amp; Contact
+          </a>
+        </div>
+      </div>
+      <nav aria-label="Main Navigation" class="flex items-center gap-1.5 overflow-x-auto pb-1">
+        <a href="index.html" class="nav-tab nav-pill-inactive px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap cursor-pointer inline-block">HOME / ABOUT ME</a>
+        <a href="apple-policy-builder.html" class="nav-tab nav-pill-inactive px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap cursor-pointer inline-block">Apple Policy Builder</a>
+        <a href="profile-unsigner.html" class="nav-tab nav-pill-inactive px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap cursor-pointer inline-block">Profile Unsigner</a>
+        <a href="microsoft-csp-builder.html" class="nav-tab nav-pill-inactive px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap cursor-pointer inline-block">Microsoft CSP Builder</a>
+        <a href="cis-ubuntu.html" class="nav-tab nav-pill-inactive px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap cursor-pointer inline-block">CIS Ubuntu</a>
+        <a href="macos-unified-logging.html" class="nav-tab nav-pill-active px-3 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap cursor-pointer inline-block">Unified Logging</a>
+        <a href="index.html#projects" class="nav-tab nav-pill-inactive px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap cursor-pointer inline-block">Projects &amp; Case Studies</a>
+        <a href="index.html#knowledge" class="nav-tab nav-pill-inactive px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap cursor-pointer inline-block">Knowledge Hub</a>
+        <a href="index.html#contact" class="nav-tab nav-pill-inactive px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap cursor-pointer inline-block">ENQUIRY &amp; CONTACT</a>
+      </nav>
+    </div>
+  </header>
+
+  
+  <!-- Unified Logging Sub-Pages / Tool Views Bar -->
+  <div id="unified-subpage-bar" style="background:#F1EBE0;border-bottom:1px solid rgba(15,30,54,0.16);padding:10px 20px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;">
+    <div style="max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+      <div style="font-size:12px;font-weight:700;color:#0F1E36;">
+        Unified Logging Sub-Pages:
+      </div>
+      <div class="nav-bar" role="tablist" style="margin:0;">
+        <button type="button" class="nav-btn active" data-tab="tab-analyzer" onclick="switchTab('tab-analyzer')">1. Upload &amp; Issue Analyzer</button>
+        <button type="button" class="nav-btn" data-tab="tab-builder" onclick="switchTab('tab-builder')">2. Guided Command Builder</button>
+        <button type="button" class="nav-btn" data-tab="tab-bundles" onclick="switchTab('tab-bundles')">3. Bundle ID &amp; Subsystems</button>
+        <button type="button" class="nav-btn" data-tab="tab-profiles" onclick="switchTab('tab-profiles')">4. .mobileconfig &amp; Compliance</button>
+        <button type="button" class="nav-btn" data-tab="tab-cheatsheet" onclick="switchTab('tab-cheatsheet')">5. Cheat Sheet &amp; Predicate Lab</button>
+        <button type="button" class="nav-btn" data-tab="tab-collector" onclick="switchTab('tab-collector')">6. MDM Remote Log Collector</button>
+      </div>
+    </div>
+  </div>
+
+<main>
+
+    <!-- TAB 1: UPLOAD & ISSUE ANALYZER -->
+    <section id="tab-analyzer" class="tab-panel active">
+      <div class="hub-card">
+        <h2>Step 0: Export Logs from Your Mac</h2>
+        <p class="subtext">Select what is failing on the Mac and a timeframe to generate a single Terminal command that exports logs to your Desktop for upload below.</p>
+        <div class="grid-3">
+          <div>
+            <label for="step0-symptom">Issue Category</label>
+            <select id="step0-symptom" onchange="updateStep0Cmd()">
+              <option value="all">All Errors &amp; Faults (General Triage)</option>
+              <option value="mdm">MDM Enrollment, Profiles &amp; APNs Push</option>
+              <option value="install">App / PKG Installation &amp; Gatekeeper</option>
+              <option value="tcc">Privacy / TCC (Camera, Mic, Screen, FDA)</option>
+              <option value="network">DNS, Wi-Fi, VPN &amp; Proxy</option>
+              <option value="auth">Login, Sudo, Kerberos &amp; FileVault</option>
+            </select>
+          </div>
+          <div>
+            <label for="step0-time">Timeframe</label>
+            <select id="step0-time" onchange="updateStep0Cmd()">
+              <option value="15m">Last 15 minutes (--last 15m)</option>
+              <option value="1h" selected>Last 1 hour (--last 1h)</option>
+              <option value="6h">Last 6 hours (--last 6h)</option>
+              <option value="24h">Last 24 hours (--last 24h)</option>
+              <option value="boot">Since Last Reboot (--boot)</option>
+            </select>
+          </div>
+          <div>
+            <label for="step0-style">Output Format</label>
+            <select id="step0-style" onchange="updateStep0Cmd()">
+              <option value="default" selected>Default (--style default)</option>
+              <option value="compact">Compact (--style compact)</option>
+              <option value="ndjson">NDJSON (--style ndjson)</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <div class="code-well" id="step0-cmd"></div>
+          <div class="btn-row">
+            <button type="button" class="btn-navy" onclick="copyTextById('step0-cmd')">Copy Export Command</button>
+            <button type="button" class="btn-outline" onclick="sendStep0ToBuilder()">Open in Command Builder</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hub-card">
+        <h2>Step 1: Upload Log File, sysdiagnose Folder, or Paste Output</h2>
+        <p class="subtext">Upload exported <span class="mono">.txt</span>, <span class="mono">.log</span>, <span class="mono">.json</span>, <span class="mono">.ndjson</span>, or <span class="mono">.ips</span> files, select an expanded <span class="mono">sysdiagnose</span> folder, or test with one of the built-in diagnostic scenarios.</p>
+
+        <div class="grid-2">
+          <div class="dropzone" id="dropzone" onclick="document.getElementById('file-input').click()">
+            <strong style="color:var(--navy);font-size:14px;">Drop log files here or click to browse</strong>
+            <p class="subtext" style="margin:6px 0 12px;">Supports .txt, .log, .json, .ndjson, .out, .ips</p>
+            <div class="btn-row" style="justify-content:center;margin-top:0;">
+              <button type="button" class="btn-navy btn-sm" onclick="event.stopPropagation();document.getElementById('file-input').click()">Select File(s)</button>
+              <button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation();document.getElementById('folder-input').click()">Select sysdiagnose Folder</button>
+            </div>
+            <input type="file" id="file-input" multiple accept=".txt,.log,.json,.ndjson,.out,.ips,.crash" style="display:none" onchange="handleFiles(this.files)" />
+            <input type="file" id="folder-input" webkitdirectory directory multiple style="display:none" onchange="handleFiles(this.files)" />
+          </div>
+
+          <div>
+            <label for="raw-log-input">Or Paste Terminal Output Directly</label>
+            <textarea id="raw-log-input" rows="6" placeholder="Paste log show / log stream output here..."></textarea>
+            <div class="btn-row">
+              <button type="button" class="btn-amber" onclick="analyzeRawInput()">Analyze Logs</button>
+              <button type="button" class="btn-outline" onclick="clearAnalyzer()">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <label>Load Built-In Diagnostic Sample Scenarios</label>
+          <div class="btn-row" style="margin-top:4px;">
+            <button type="button" class="btn-outline btn-sm" onclick="loadSample('mdm')">Sample 1: MDM Profile &amp; APNs Failure</button>
+            <button type="button" class="btn-outline btn-sm" onclick="loadSample('install')">Sample 2: PKG &amp; App Install Failure</button>
+            <button type="button" class="btn-outline btn-sm" onclick="loadSample('tcc')">Sample 3: TCC Privacy &amp; Screen Recording Block</button>
+            <button type="button" class="btn-outline btn-sm" onclick="loadSample('dns')">Sample 4: DNS &amp; Split-Tunnel VPN Drop</button>
+            <button type="button" class="btn-outline btn-sm" onclick="loadSample('sudo')">Sample 5: Sudo &amp; Auth Failure</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="analyzer-results" style="display:none;">
+        <div class="hub-card">
+          <h2>Diagnostic Summary</h2>
+          <div class="grid-4" style="margin-top:12px;">
+            <div class="stat-box"><div class="stat-label">Parsed Events</div><div class="stat-val" id="stat-total">0</div></div>
+            <div class="stat-box"><div class="stat-label">Faults</div><div class="stat-val" style="color:var(--danger);" id="stat-fault">0</div></div>
+            <div class="stat-box"><div class="stat-label">Errors</div><div class="stat-val" style="color:var(--amber-dark);" id="stat-error">0</div></div>
+            <div class="stat-box"><div class="stat-label">&lt;private&gt; Redacted Lines</div><div class="stat-val" id="stat-private">0</div></div>
+          </div>
+        </div>
+
+        <div class="hub-card">
+          <h2>Detected Issues &amp; Recommended Next Commands</h2>
+          <div id="findings-list"></div>
+        </div>
+
+        <div class="hub-card">
+          <h2>Parsed Log Explorer</h2>
+          <div class="grid-3" style="margin-bottom:12px;">
+            <div>
+              <label for="log-filter-level">Filter by Level</label>
+              <select id="log-filter-level" onchange="renderLogTable()">
+                <option value="ALL">All Levels</option>
+                <option value="Fault">Fault Only</option>
+                <option value="Error">Error Only</option>
+                <option value="Default">Default Only</option>
+                <option value="Info">Info Only</option>
+                <option value="Debug">Debug Only</option>
+              </select>
+            </div>
+            <div>
+              <label for="log-filter-text">Search Process, Subsystem, or Message</label>
+              <input type="text" id="log-filter-text" placeholder="e.g., installd, mdmclient, TCC, PKInstallErrorDomain" oninput="renderLogTable()" />
+            </div>
+            <div>
+              <label>Quick Filter</label>
+              <div class="btn-row" style="margin-top:0;">
+                <button type="button" class="btn-outline btn-sm" onclick="document.getElementById('log-filter-level').value='Error';renderLogTable()">Errors</button>
+                <button type="button" class="btn-outline btn-sm" onclick="document.getElementById('log-filter-level').value='Fault';renderLogTable()">Faults</button>
+                <button type="button" class="btn-outline btn-sm" onclick="document.getElementById('log-filter-level').value='ALL';document.getElementById('log-filter-text').value='';renderLogTable()">Reset</button>
+              </div>
+            </div>
+          </div>
+          <div style="overflow-x:auto;max-height:420px;border:1px solid var(--border);border-radius:8px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Level</th>
+                  <th>Process</th>
+                  <th>Subsystem / Category</th>
+                  <th>Message</th>
+                </tr>
+              </thead>
+              <tbody id="parsed-log-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: GUIDED COMMAND BUILDER -->
+    <section id="tab-builder" class="tab-panel">
+      <div class="hub-card">
+        <h2>Guided Unified Log Command Builder</h2>
+        <p class="subtext">Construct accurate <span class="mono">log show</span>, <span class="mono">log stream</span>, <span class="mono">log collect</span>, <span class="mono">log stats</span>, or <span class="mono">sysdiagnose</span> commands with plain-English flag explanations.</p>
+
+        <div class="grid-3">
+          <div>
+            <label for="cb-preset">Quick Troubleshooting Preset</label>
+            <select id="cb-preset" onchange="applyBuilderPreset()">
+              <option value="custom">-- Select a Preset --</option>
+              <option value="install">App / PKG Installation Failure (installer, installd, syspolicyd)</option>
+              <option value="mdm">MDM Profile &amp; DDM Sync (mdmclient, ManagedClient)</option>
+              <option value="tcc">TCC Privacy Permissions (tccd, com.apple.TCC)</option>
+              <option value="apns">Apple Push Notification Service (apsd)</option>
+              <option value="dns">DNS &amp; Network Resolution (mDNSResponder)</option>
+              <option value="sudo">Sudo &amp; Privilege Escalation (sudo)</option>
+              <option value="boot">Kernel &amp; Boot Diagnostics (kernel)</option>
+            </select>
+          </div>
+          <div>
+            <label for="cb-mode">Command Mode</label>
+            <select id="cb-mode" onchange="buildCliCommand()">
+              <option value="show">log show (Search historical logs)</option>
+              <option value="stream">log stream (Live real-time tail)</option>
+              <option value="collect">sudo log collect (Export .logarchive bundle)</option>
+              <option value="stats">log stats (Inspect .logarchive summary)</option>
+              <option value="sysdiagnose">sudo sysdiagnose (Full system diagnostic)</option>
+            </select>
+          </div>
+          <div>
+            <label for="cb-style">Output Style (--style)</label>
+            <select id="cb-style" onchange="buildCliCommand()">
+              <option value="default">default (All 10 columns)</option>
+              <option value="compact">compact (Dense terminal view)</option>
+              <option value="syslog">syslog (Classic single-line BSD)</option>
+              <option value="ndjson">ndjson (Line-delimited JSON)</option>
+              <option value="json">json (Structured JSON array)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:14px;">
+          <div>
+            <label for="cb-time-mode">Time Selection</label>
+            <select id="cb-time-mode" onchange="toggleTimeInputs();buildCliCommand()">
+              <option value="last">Relative (--last)</option>
+              <option value="range">Specific Window (--start / --end)</option>
+              <option value="boot">Since Last Boot (--boot)</option>
+            </select>
+          </div>
+          <div id="cb-last-wrap">
+            <label for="cb-last">Relative Duration</label>
+            <select id="cb-last" onchange="buildCliCommand()">
+              <option value="5m">5m (5 minutes)</option>
+              <option value="15m">15m (15 minutes)</option>
+              <option value="30m">30m (30 minutes)</option>
+              <option value="1h" selected>1h (1 hour)</option>
+              <option value="6h">6h (6 hours)</option>
+              <option value="24h">24h (24 hours)</option>
+              <option value="7d">7d (7 days)</option>
+            </select>
+          </div>
+          <div id="cb-range-wrap" style="display:none;">
+            <label for="cb-start">Start &amp; End (YYYY-MM-DD HH:MM:SS)</label>
+            <div style="display:flex;gap:6px;">
+              <input type="text" id="cb-start" placeholder="2026-12-09 09:00:00" oninput="buildCliCommand()" />
+              <input type="text" id="cb-end" placeholder="2026-12-09 10:00:00" oninput="buildCliCommand()" />
+            </div>
+          </div>
+          <div>
+            <label for="cb-archive">Archive Path (Optional --archive)</label>
+            <input type="text" id="cb-archive" placeholder="e.g., ~/Desktop/system_logs.logarchive" oninput="buildCliCommand()" />
+          </div>
+        </div>
+
+        <div class="grid-4" style="margin-top:14px;">
+          <div>
+            <label for="cb-process">Process Name</label>
+            <input type="text" id="cb-process" placeholder="e.g., installd, mdmclient" oninput="buildCliCommand()" />
+          </div>
+          <div>
+            <label for="cb-subsystem">Subsystem</label>
+            <input type="text" id="cb-subsystem" placeholder="e.g., com.apple.PackageKit" oninput="buildCliCommand()" />
+          </div>
+          <div>
+            <label for="cb-category">Category</label>
+            <input type="text" id="cb-category" placeholder="e.g., dnd, device" oninput="buildCliCommand()" />
+          </div>
+          <div>
+            <label for="cb-message">Message Contains</label>
+            <input type="text" id="cb-message" placeholder="e.g., error, failed, denied" oninput="buildCliCommand()" />
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:14px;">
+          <div>
+            <label>Message Severity Levels</label>
+            <div class="check-row">
+              <label class="check-item"><input type="checkbox" id="lvl-default" checked onchange="buildCliCommand()" /> Default</label>
+              <label class="check-item"><input type="checkbox" id="lvl-error" checked onchange="buildCliCommand()" /> Error</label>
+              <label class="check-item"><input type="checkbox" id="lvl-fault" checked onchange="buildCliCommand()" /> Fault</label>
+              <label class="check-item"><input type="checkbox" id="lvl-info" onchange="buildCliCommand()" /> Info (<span class="mono">--info</span>)</label>
+              <label class="check-item"><input type="checkbox" id="lvl-debug" onchange="buildCliCommand()" /> Debug (<span class="mono">--debug</span>)</label>
+            </div>
+          </div>
+          <div>
+            <label>Console.app &amp; Export Options</label>
+            <div class="check-row">
+              <label class="check-item"><input type="checkbox" id="cb-source" onchange="buildCliCommand()" /> Include Source (<span class="mono">--source</span>)</label>
+              <label class="check-item"><input type="checkbox" id="cb-loss" onchange="buildCliCommand()" /> Show Buffer Loss (<span class="mono">--loss</span>)</label>
+              <label class="check-item"><input type="checkbox" id="cb-tee" onchange="buildCliCommand()" /> Save Copy to Desktop File</label>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;">
+          <label>Generated Terminal Command</label>
+          <div class="code-well" id="cb-output"></div>
+          <div class="btn-row">
+            <button type="button" class="btn-navy" onclick="copyTextById('cb-output')">Copy Command</button>
+            <button type="button" class="btn-amber" onclick="downloadBuilderScript()">Download .sh Triage Script</button>
+            <button type="button" class="btn-outline" onclick="resetBuilder()">Reset Fields</button>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;">
+          <h3>Plain-English Flag Breakdown</h3>
+          <ul id="cb-explain" style="margin:6px 0 0 18px;font-size:13.5px;color:var(--text);"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BUNDLE ID & SUBSYSTEMS -->
+    <section id="tab-bundles" class="tab-panel">
+      <div class="hub-card">
+        <h2>App Bundle Identifier &amp; Subsystem Finder</h2>
+        <p class="subtext">Look up any installed macOS application's <span class="mono">CFBundleIdentifier</span> via Terminal or search common Apple &amp; enterprise subsystems below.</p>
+        <div class="grid-2">
+          <div>
+            <label for="app-path-input">Application Name or Path</label>
+            <input type="text" id="app-path-input" value="/Applications/Safari.app" oninput="updateBundleCommands()" />
+          </div>
+          <div>
+            <label>Terminal Bundle ID Lookup Commands</label>
+            <div class="code-well" id="bundle-lookup-cmd"></div>
+            <div class="btn-row">
+              <button type="button" class="btn-navy btn-sm" onclick="copyTextById('bundle-lookup-cmd')">Copy Lookup Commands</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hub-card">
+        <h2>macOS Process, Bundle ID &amp; Subsystem Directory</h2>
+        <div style="margin-bottom:12px;">
+          <input type="text" id="dir-search" placeholder="Search by app name, process (installd, mdmclient, tccd), subsystem, or category..." oninput="renderDirectory()" />
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Component / App</th>
+                <th>Process</th>
+                <th>Bundle ID / Subsystem</th>
+                <th>Troubleshooting Area</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="dir-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: .MOBILECONFIG & COMPLIANCE -->
+    <section id="tab-profiles" class="tab-panel">
+      <div class="hub-card">
+        <h2>Custom Logging &amp; Compliance Retention Profile Builder (<span class="mono">.mobileconfig</span>)</h2>
+        <p class="subtext">Generate valid <span class="mono">com.apple.system.logging</span> MDM configuration profiles to unlock <span class="mono">Info</span>/<span class="mono">Debug</span> persistence, reveal <span class="mono">&lt;private&gt;</span> data, or enforce security retention policies.</p>
+
+        <div class="btn-row" style="margin-bottom:14px;">
+          <button type="button" class="btn-outline btn-sm" onclick="applyProfileTemplate('mdm')">Template: MDM, DDM &amp; Installer Debug</button>
+          <button type="button" class="btn-outline btn-sm" onclick="applyProfileTemplate('dns')">Template: DNS &amp; Network Unredacted</button>
+          <button type="button" class="btn-outline btn-sm" onclick="applyProfileTemplate('compliance')">Template: 30-Day Security &amp; Compliance Retention</button>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label for="prof-name">Profile Display Name</label>
+            <input type="text" id="prof-name" value="macOS Unified Logging Diagnostic Profile" oninput="renderProfileXml()" />
+          </div>
+          <div>
+            <label for="prof-id">Payload Identifier</label>
+            <input type="text" id="prof-id" value="com.enterprise.logging.diagnostics" oninput="renderProfileXml()" />
+          </div>
+          <div>
+            <label for="prof-org">Organization</label>
+            <input type="text" id="prof-org" value="IT Endpoint Engineering" oninput="renderProfileXml()" />
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:14px;">
+          <div>
+            <label for="prof-default-persist">System-Wide Default Persist Level</label>
+            <select id="prof-default-persist" onchange="renderProfileXml()">
+              <option value="Inherit" selected>Inherit (macOS Default)</option>
+              <option value="Default">Default</option>
+              <option value="Info">Info</option>
+              <option value="Debug">Debug</option>
+            </select>
+          </div>
+          <div>
+            <label for="prof-private">System-Wide Enable-Private-Data</label>
+            <select id="prof-private" onchange="renderProfileXml()">
+              <option value="false" selected>False (Keep &lt;private&gt; redacted globally)</option>
+              <option value="true">True (Unredact dynamic values)</option>
+            </select>
+          </div>
+          <div>
+            <label for="prof-ttl">Compliance TTL Retention (Days)</label>
+            <select id="prof-ttl" onchange="renderProfileXml()">
+              <option value="0" selected>Standard macOS Rotation</option>
+              <option value="7">7 Days</option>
+              <option value="14">14 Days</option>
+              <option value="30">30 Days (Security / Audit)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 style="margin:0;">Target Subsystem Overrides</h3>
+            <button type="button" class="btn-navy btn-sm" onclick="addSubsystemRule()">+ Add Subsystem Rule</button>
+          </div>
+          <div id="subsystem-rules-container"></div>
+        </div>
+
+        <div style="margin-top:16px;">
+          <label>Generated <span class="mono">.mobileconfig</span> XML Payload</label>
+          <div class="code-well" id="prof-xml-output" style="max-height:360px;"></div>
+          <div class="btn-row">
+            <button type="button" class="btn-amber" onclick="downloadMobileconfig()">Download .mobileconfig</button>
+            <button type="button" class="btn-navy" onclick="copyTextById('prof-xml-output')">Copy XML</button>
+            <button type="button" class="btn-outline" onclick="regenerateUuids()">Regenerate UUIDs</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: CHEAT SHEET & PREDICATE LAB -->
+    <section id="tab-cheatsheet" class="tab-panel">
+      <div class="hub-card">
+        <h2>MDM, TCC, Installer &amp; Security Troubleshooting Cheat Sheet</h2>
+        <p class="subtext">One-click terminal recipes for high-frequency macOS endpoint engineering investigations.</p>
+        <div style="margin-bottom:14px;">
+          <input type="text" id="cheat-search" placeholder="Filter recipes (e.g., MDM, TCC, Installer, PKG, Gatekeeper, Sudo, APNs, DNS)..." oninput="renderCheatSheet()" />
+        </div>
+        <div class="grid-2" id="cheat-grid"></div>
+      </div>
+
+      <div class="hub-card">
+        <h2>NSPredicate Validator &amp; Output Style Inspector</h2>
+        <div class="grid-2">
+          <div>
+            <label for="pred-input">Test or Fix an NSPredicate Expression</label>
+            <textarea id="pred-input" rows="4" oninput="validatePredicate()">subsystem == "com.apple.PackageKit" AND (messageType == error OR messageType == fault)</textarea>
+            <div class="btn-row">
+              <button type="button" class="btn-navy btn-sm" onclick="fixSmartQuotes()">Fix Smart Quotes</button>
+              <button type="button" class="btn-outline btn-sm" onclick="copyPredicateCmd()">Copy Full log show Command</button>
+            </div>
+            <div id="pred-feedback" style="margin-top:10px;font-size:13px;"></div>
+          </div>
+          <div>
+            <label for="style-preview-select">Preview Output Styles on Sample Entry</label>
+            <select id="style-preview-select" onchange="renderStylePreview()">
+              <option value="default">--style default (All 10 columns)</option>
+              <option value="compact">--style compact</option>
+              <option value="syslog">--style syslog</option>
+              <option value="ndjson">--style ndjson</option>
+            </select>
+            <div class="code-well" id="style-preview-well" style="margin-top:10px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: MDM REMOTE LOG COLLECTOR -->
+    <section id="tab-collector" class="tab-panel">
+      <div class="hub-card">
+        <h2>MDM Remote Log Collector (GitHub REST API)</h2>
+        <p class="subtext">Generate an MDM-agnostic script (Hexnode UEM, Jamf Pro, Intune, Kandji) that collects macOS or Windows device logs, compresses them into a timestamped <span class="mono">.zip</span> archive, and uploads directly to a private GitHub repository.</p>
+
+        <div class="grid-3">
+          <div>
+            <label for="gh-platform">Target OS Script</label>
+            <select id="gh-platform" onchange="buildCollectorScript()">
+              <option value="macos" selected>macOS Bash Script (collect_macos_logs.sh)</option>
+              <option value="windows">Windows PowerShell Script (Collect-WindowsLogs.ps1)</option>
+            </select>
+          </div>
+          <div>
+            <label for="gh-owner">GitHub Owner (GH_OWNER)</label>
+            <input type="text" id="gh-owner" value="username" oninput="buildCollectorScript()" />
+          </div>
+          <div>
+            <label for="gh-repo">Private Repository Name (GH_REPO)</label>
+            <input type="text" id="gh-repo" value="logfolder" oninput="buildCollectorScript()" />
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:14px;">
+          <div>
+            <label for="gh-folder">Target Subfolder (GH_FOLDER)</label>
+            <input type="text" id="gh-folder" value="device-logs" oninput="buildCollectorScript()" />
+          </div>
+          <div>
+            <label for="gh-token">Fine-Grained PAT (GH_TOKEN)</label>
+            <input type="text" id="gh-token" value="github_pat_PASTE_YOUR_TOKEN_HERE" oninput="buildCollectorScript()" />
+          </div>
+          <div>
+            <label for="gh-last">Unified Log Window (--last)</label>
+            <select id="gh-last" onchange="buildCollectorScript()">
+              <option value="15m">15m</option>
+              <option value="30m">30m</option>
+              <option value="1h" selected>1h</option>
+              <option value="6h">6h</option>
+              <option value="24h">24h</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <label for="gh-paths">Log Paths to Collect (comma-separated)</label>
+          <input type="text" id="gh-paths" value="/var/log/install.log,/var/log/system.log,/Library/Logs/Hexnode,/var/log/hexnode" oninput="buildCollectorScript()" />
+        </div>
+
+        <div id="macos-collector-opts" class="check-row" style="margin-top:12px;">
+          <label class="check-item"><input type="checkbox" id="gh-inc-txt" checked onchange="buildCollectorScript()" /> Export Unified Logs (.txt for Tab 1 Analyzer)</label>
+          <label class="check-item"><input type="checkbox" id="gh-inc-archive" onchange="buildCollectorScript()" /> Include .logarchive bundle (log collect)</label>
+          <label class="check-item"><input type="checkbox" id="gh-inc-profiles" checked onchange="buildCollectorScript()" /> Export Installed MDM Profiles (profiles -P -v)</label>
+        </div>
+
+        <div style="margin-top:16px;">
+          <label>Generated MDM Deployment Script</label>
+          <div class="code-well" id="gh-script-output" style="max-height:420px;"></div>
+          <div class="btn-row">
+            <button type="button" class="btn-amber" onclick="downloadCollectorScript()">Download Script</button>
+            <button type="button" class="btn-navy" onclick="copyTextById('gh-script-output')">Copy Script</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hub-card">
+        <h3>GitHub Fine-Grained Token &amp; MDM Deployment Prerequisites</h3>
+        <ol style="margin:8px 0 0 20px;font-size:13.5px;color:var(--text);">
+          <li>Create a <strong>Private</strong> repository (e.g., <span class="mono">https://github.com/username/logfolder</span>) so serial numbers, hostnames, and diagnostic logs stay confidential.</li>
+          <li>Go to <strong>GitHub &rarr; Settings &rarr; Developer settings &rarr; Personal access tokens &rarr; Fine-grained tokens</strong> and generate a token scoped strictly to <strong>Only select repositories</strong> (<span class="mono">username/logfolder</span>).</li>
+          <li>Under <strong>Repository permissions</strong>, set <strong>Contents</strong> to <strong>Read and write</strong> (leave all other permissions as <em>No access</em>).</li>
+          <li>Deploy via <strong>Hexnode UEM</strong> (<em>Manage &rarr; Actions &rarr; Execute Custom Script</em>) or any MDM executing as <span class="mono">root</span> (macOS) or <span class="mono">SYSTEM</span> (Windows).</li>
+        </ol>
+      </div>
+    </section>
+  
+
+      <div class="hub-card">
+        <h2>macOS Unified Logging Architecture &amp; CLI Reference</h2>
+        <p class="subtext">Core daemons, storage paths, privacy redaction, and CLI commands for diagnosing macOS endpoints.</p>
+        <div class="grid-2">
+          <div class="stat-box">
+            <h3>Architecture &amp; Storage</h3>
+            <p style="margin:4px 0 0;font-size:13px;">
+              <strong>logd &amp; diagnosticd:</strong> Collect log messages from apps, frameworks, and the kernel, routing them to in-memory buffers or disk.<br/>
+              <strong>Storage Paths:</strong> <span class="mono">/var/db/diagnostics/</span> (<span class="mono">Persist/</span> and <span class="mono">Special/</span>) and <span class="mono">/var/db/uuidtext/</span> for type/format strings.<br/>
+              <strong>&lt;private&gt; Redaction:</strong> Dynamic string/object arguments are redacted as <span class="mono">&lt;private&gt;</span> unless unredacted via a <span class="mono">com.apple.system.logging</span> profile or <span class="mono">log config</span>.
+            </p>
+          </div>
+          <div class="stat-box">
+            <h3>Core CLI Commands</h3>
+            <p style="margin:4px 0 0;font-size:13px;">
+              <strong>log stream:</strong> Live real-time log tailing.<br/>
+              <strong>log show:</strong> Query historical logs or offline <span class="mono">.logarchive</span> bundles.<br/>
+              <strong>log collect:</strong> Export <span class="mono">.logarchive</span> bundles (<span class="mono">sudo log collect</span>).<br/>
+              <strong>log stats &amp; log config:</strong> Inspect archive health/buffer loss and adjust log levels/persistence.<br/>
+              <strong>sysdiagnose:</strong> Capture full system diagnostic bundle (<span class="mono">sudo sysdiagnose</span>).
+            </p>
+          </div>
+        </div>
+      </div>
+
+  </main>
+
+  <div id="toast">Copied to clipboard</div>
+
+  <!-- Standardized Footer -->
+  <footer class="bg-[#0F1E36] text-[#FAF8F3] border-t border-[#D9822B]/40 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div>
+        <span class="font-bold">Rahul G Mehta</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4 text-white/80">
+        <a href="mailto:rahulgmehta@me.com" class="hover:text-[#F2A65A]">rahulgmehta@me.com</a>
+        <a href="https://www.linkedin.com/in/rgm314587" target="_blank" rel="noopener noreferrer" class="hover:text-[#F2A65A]">LinkedIn</a>
+        <a href="https://wa.me/919895314587" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-300">WhatsApp</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+/* Global Navigation */
+    window.switchTab = function(tabId) {
+      var panels = document.querySelectorAll('.tab-panel');
+      var btns = document.querySelectorAll('.nav-btn');
+      for (var i = 0; i < panels.length; i++) {
+        panels[i].classList.toggle('active', panels[i].id === tabId);
+      }
+      for (var j = 0; j < btns.length; j++) {
+        btns[j].classList.toggle('active', btns[j].getAttribute('data-tab') === tabId);
+      }
+    };
+
+    function showToast(msg) {
+      var el = document.getElementById('toast');
+      el.textContent = msg || 'Done';
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2200);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          showToast('Copied to clipboard');
+        }).catch(function() {
+          fallbackCopy(text);
+        });
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied to clipboard');
+      } catch (e) {
+        showToast('Press Cmd+C to copy');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyTextById(id) {
+      var el = document.getElementById(id);
+      if (el) copyText(el.textContent || el.value || '');
+    }
+
+    function downloadFile(filename, content, mime) {
+      var blob = new Blob([content], { type: mime || 'text/plain;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 500);
+      showToast('Downloaded ' + filename);
+    }
+
+    /* TAB 1: STEP 0 & ANALYZER */
+    var STEP0_PREDICATES = {
+      all: 'messageType == error OR messageType == fault',
+      mdm: 'subsystem == "com.apple.ManagedClient" OR process == "mdmclient" OR process == "apsd"',
+      install: 'process == "installer" OR process == "installd" OR process == "appinstalld" OR process == "syspolicyd" OR subsystem == "com.apple.PackageKit"',
+      tcc: 'subsystem == "com.apple.TCC" OR process == "tccd"',
+      network: 'process == "mDNSResponder" OR subsystem == "com.apple.network" OR process == "nesessionmanager"',
+      auth: 'process == "sudo" OR subsystem == "com.apple.Authorization" OR process == "opendirectoryd"'
+    };
+
+    function updateStep0Cmd() {
+      var sym = document.getElementById('step0-symptom').value;
+      var time = document.getElementById('step0-time').value;
+      var style = document.getElementById('step0-style').value;
+      var timeFlag = (time === 'boot') ? '--boot' : ('--last ' + time);
+      var pred = STEP0_PREDICATES[sym] || STEP0_PREDICATES.all;
+      var cmd = 'log show ' + timeFlag + ' --predicate \'' + pred + '\' --info --style ' + style + ' > ~/Desktop/mac_log_export.txt';
+      document.getElementById('step0-cmd').textContent = cmd;
+    }
+
+    function sendStep0ToBuilder() {
+      var sym = document.getElementById('step0-symptom').value;
+      var map = { all: 'custom', mdm: 'mdm', install: 'install', tcc: 'tcc', network: 'dns', auth: 'sudo' };
+      document.getElementById('cb-preset').value = map[sym] || 'custom';
+      applyBuilderPreset();
+      switchTab('tab-builder');
+    }
+
+    var SAMPLES = {
+      mdm: [
+        '2026-12-09 09:14:11.102341+0530 0x1a42    Default     0x0                  412    0    mdmclient: [com.apple.ManagedClient:MDM] Processing InstallProfile command UUID: 8F14A2-991C',
+        '2026-12-09 09:14:12.440192+0530 0x1a42    Error       0x0                  412    0    mdmclient: [com.apple.ManagedClient:MDM] Profile installation failed: NSError Desc: The profile "Wi-Fi Enterprise" could not be installed. SCEP server returned HTTP 401 Unauthorized.',
+        '2026-12-09 09:14:13.009120+0530 0x892     Error       0x0                  118    0    apsd: [com.apple.apsd:connection] Failed to connect to push.apple.com:5223 - Connection timed out (Network firewall blocking APNs)'
+      ].join('\n'),
+      install: [
+        '2026-12-09 10:02:18.210455+0530 0x2c11    Default     0x0                  1890   0    installer: [com.apple.installer:Install] Starting installation of EnterpriseAgent-4.2.pkg onto /',
+        '2026-12-09 10:02:19.882104+0530 0x2c45    Error       0x0                  645    0    syspolicyd: [com.apple.syspolicy:default] GK evaluateScanResult: Assessment failed for /tmp/EnterpriseAgent-4.2.pkg (unnotarized developer ID signature)',
+        '2026-12-09 10:02:21.551902+0530 0x2c80    Fault       0x0                  712    0    installd: [com.apple.PackageKit:install] PackageKit: Install Failed: Error Domain=PKInstallErrorDomain Code=112 "An error occurred while running scripts from the package EnterpriseAgent-4.2.pkg." UserInfo={NSFilePath=./postinstall, NSURL=file:///tmp/EnterpriseAgent-4.2.pkg}'
+      ].join('\n'),
+      tcc: [
+        '2026-12-09 10:15:04.112890+0530 0x1104    Default     0x0                  388    0    tccd: [com.apple.TCC:access] Prompting policy for kTCCServiceScreenCapture from /Applications/Microsoft Teams.app (com.microsoft.teams2)',
+        '2026-12-09 10:15:04.115422+0530 0x1104    Error       0x0                  388    0    tccd: [com.apple.TCC:access] Refusing TCCAccessRequest for kTCCServiceScreenCapture: non-admin standard user cannot approve Screen Recording without MDM PPPC AllowStandardUserToSetSystemService'
+      ].join('\n'),
+      dns: [
+        '2026-12-09 10:30:44.510293+0530 0x910     Default     0x0                  204    0    mDNSResponder: [com.apple.mDNSResponder:Default] [R2196] DNSServiceGetAddrInfo(C000D000, 0, 0, <private>) START PID[919](Safari)',
+        '2026-12-09 10:30:49.512004+0530 0x910     Error       0x0                  204    0    mDNSResponder: [com.apple.mDNSResponder:Default] [Q2136] UDP DNS Query timeout after 5000ms to <private>:53 via utun3 (VPN split-DNS unreachable)'
+      ].join('\n'),
+      sudo: [
+        '2026-12-09 10:45:12.883102+0530 0x3b12    Error       0x0                  4102   0    sudo: [com.apple.sudo:auth] rahul : user NOT in sudoers ; TTY=ttys002 ; PWD=/Users/rahul ; USER=root ; COMMAND=/usr/bin/profiles renew -type enrollment'
+      ].join('\n')
+    };
+
+    var PARSED_ENTRIES = [];
+
+    function loadSample(key) {
+      document.getElementById('raw-log-input').value = SAMPLES[key] || '';
+      analyzeRawInput();
+    }
+
+    function handleFiles(fileList) {
+      if (!fileList || !fileList.length) return;
+      var readers = [];
+      var maxFiles = Math.min(fileList.length, 15);
+      for (var i = 0; i < maxFiles; i++) {
+        (function(file) {
+          if (file.size > 8 * 1024 * 1024) return;
+          readers.push(new Promise(function(resolve) {
+            var fr = new FileReader();
+            fr.onload = function() { resolve('=== FILE: ' + file.name + ' ===\n' + (fr.result || '')); };
+            fr.onerror = function() { resolve(''); };
+            fr.readAsText(file);
+          }));
+        })(fileList[i]);
+      }
+      Promise.all(readers).then(function(parts) {
+        document.getElementById('raw-log-input').value = parts.join('\n\n');
+        analyzeRawInput();
+        showToast('Loaded ' + readers.length + ' file(s)');
+      });
+    }
+
+    function parseUnifiedLogLine(line) {
+      var trimmed = line.trim();
+      if (!trimmed || trimmed.indexOf('Filtering the log data') === 0 || trimmed.indexOf('Timestamp') === 0) return null;
+
+      if (trimmed.charAt(0) === '{' && trimmed.charAt(trimmed.length - 1) === '}') {
+        try {
+          var obj = JSON.parse(trimmed);
+          return {
+            timestamp: obj.timestamp || '-',
+            level: obj.messageType || 'Default',
+            process: (obj.processImagePath || '').split('/').pop() || 'unknown',
+            subsystem: (obj.subsystem || '-') + (obj.category ? ':' + obj.category : ''),
+            message: obj.eventMessage || JSON.stringify(obj)
+          };
+        } catch (e) {}
+      }
+
+      var defRe = /^(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}\.\d+[+-]\d{4})\s+0x[0-9a-fA-F]+\s+(Default|Info|Debug|Error|Fault)\s+0x[0-9a-fA-F]+\s+\d+\s+\d+\s+([^:]+):\s*(?:\[([^\]]+)\]\s*)?(.*)$/;
+      var m = trimmed.match(defRe);
+      if (m) {
+        return {
+          timestamp: m[1],
+          level: m[2],
+          process: m[3].trim(),
+          subsystem: m[4] || '-',
+          message: m[5]
+        };
+      }
+
+      var compRe = /^(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}\.\d+)\s+(Df|In|Db|Er|Ft)\s+([^\[\s]+)(?:\[\d+:[^\]]+\])?:\s*(?:\[([^\]]+)\]\s*)?(.*)$/;
+      var cm = trimmed.match(compRe);
+      if (cm) {
+        var lvlMap = { Df: 'Default', In: 'Info', Db: 'Debug', Er: 'Error', Ft: 'Fault' };
+        return {
+          timestamp: cm[1],
+          level: lvlMap[cm[2]] || 'Default',
+          process: cm[3],
+          subsystem: cm[4] || '-',
+          message: cm[5]
+        };
+      }
+
+      var inferredLvl = /fault/i.test(trimmed) ? 'Fault' : (/error|failed|denied|timeout|refusing/i.test(trimmed) ? 'Error' : 'Default');
+      return {
+        timestamp: '-',
+        level: inferredLvl,
+        process: '-',
+        subsystem: '-',
+        message: trimmed
+      };
+    }
+
+    var DIAGNOSTIC_RULES = [
+      {
+        id: 'pkg-install',
+        severity: 'critical',
+        title: 'PKG Installer Script Failure (PKInstallErrorDomain / installd)',
+        pattern: /PKInstallErrorDomain|installd.*Install Failed|postinstall|preinstall/i,
+        summary: 'macOS installd aborted package installation because a preinstall/postinstall script exited non-zero or lacked permissions.',
+        remediation: 'Inspect /var/log/install.log around the timestamp, verify script executable permissions (+x), and test the .pkg manually via sudo installer -pkg <path> -target / -verboseR.',
+        cmd: 'log show --last 1h --predicate \'process == "installd" OR process == "installer" OR subsystem == "com.apple.PackageKit"\' --info --style compact'
+      },
+      {
+        id: 'gatekeeper',
+        severity: 'critical',
+        title: 'Gatekeeper / Notarization Assessment Block (syspolicyd)',
+        pattern: /syspolicyd|Assessment failed|unnotarized|quarantine/i,
+        summary: 'macOS Gatekeeper blocked execution or installation because the binary or .pkg is unsigned or missing Apple notarization.',
+        remediation: 'Verify signature and notarization with spctl -a -vvv -t install <file.pkg>. For enterprise-signed packages, ensure the signing certificate is trusted via MDM.',
+        cmd: 'log show --last 1h --predicate \'process == "syspolicyd" OR subsystem == "com.apple.syspolicy"\' --info'
+      },
+      {
+        id: 'mdm-profile',
+        severity: 'critical',
+        title: 'MDM Profile Installation or SCEP Certificate Error (mdmclient)',
+        pattern: /mdmclient.*failed|SCEP|ManagedClient.*Error/i,
+        summary: 'The MDM client encountered an error applying a configuration profile or retrieving a SCEP identity certificate.',
+        remediation: 'Verify SCEP server reachability and challenge credentials, then check profile payload syntax and device scope.',
+        cmd: 'log show --last 1h --predicate \'subsystem == "com.apple.ManagedClient" OR process == "mdmclient"\' --info --debug'
+      },
+      {
+        id: 'apns',
+        severity: 'warning',
+        title: 'Apple Push Notification Service (APNs) Connectivity Timeout (apsd)',
+        pattern: /apsd.*(timed out|Failed to connect|5223)/i,
+        summary: 'apsd cannot reach Apple Push Notification servers (TCP 5223 / 443), preventing MDM commands from reaching the Mac.',
+        remediation: 'Confirm outbound TCP ports 5223 and 443 are allowed to 17.0.0.0/8 without TLS SSL inspection.',
+        cmd: 'log show --last 1h --predicate \'process == "apsd" OR subsystem == "com.apple.apsd"\' --info'
+      },
+      {
+        id: 'tcc-screen',
+        severity: 'warning',
+        title: 'TCC Privacy Denial / Standard User Restriction (tccd)',
+        pattern: /tccd.*Refusing|kTCCService/i,
+        summary: 'Transparency, Consent, and Control (TCC) blocked access to a protected privacy service (such as Screen Recording, Camera, or Full Disk Access).',
+        remediation: 'Deploy a PPPC (Privacy Preferences Policy Control) MDM payload allowing standard users to approve Screen Recording (AllowStandardUserToSetSystemService) or pre-approving Full Disk Access.',
+        cmd: 'log show --last 1h --predicate \'subsystem == "com.apple.TCC" OR process == "tccd"\' --info'
+      },
+      {
+        id: 'dns-vpn',
+        severity: 'warning',
+        title: 'DNS Query Timeout / Split-Tunnel VPN Resolver Failure (mDNSResponder)',
+        pattern: /mDNSResponder.*(timeout|SERVFAIL|NXDOMAIN)/i,
+        summary: 'mDNSResponder timed out querying the configured DNS resolver on the active network or VPN tunnel interface.',
+        remediation: 'Run scutil --dns to inspect scoped resolvers and deploy a SystemLogging profile with Enable-Private-Data: true for com.apple.mDNSResponder to view redacted hostnames.',
+        cmd: 'log show --last 30m --predicate \'process == "mDNSResponder"\' --info'
+      },
+      {
+        id: 'sudo-auth',
+        severity: 'warning',
+        title: 'Sudo Authorization / Privilege Escalation Failure',
+        pattern: /sudo.*(NOT in sudoers|authentication failure|incorrect password)/i,
+        summary: 'A user attempted to run an elevated command with sudo without sudoers authorization or failed authentication.',
+        remediation: 'Verify local admin group membership (dseditgroup -o checkmember -m <user> admin) or deploy commands via MDM root context.',
+        cmd: 'log show --last 24h --predicate \'process == "sudo"\' --info'
+      }
+    ];
+
+    function analyzeRawInput() {
+      var raw = document.getElementById('raw-log-input').value;
+      if (!raw.trim()) {
+        showToast('Paste log text or select a sample first');
+        return;
+      }
+      var lines = raw.split(/\r?\n/);
+      PARSED_ENTRIES = [];
+      var faultCount = 0, errorCount = 0, privateCount = 0;
+
+      for (var i = 0; i < lines.length; i++) {
+        var entry = parseUnifiedLogLine(lines[i]);
+        if (!entry) continue;
+        PARSED_ENTRIES.push(entry);
+        if (entry.level === 'Fault') faultCount++;
+        if (entry.level === 'Error') errorCount++;
+        if (entry.message.indexOf('<private>') !== -1) privateCount++;
+      }
+
+      document.getElementById('stat-total').textContent = PARSED_ENTRIES.length;
+      document.getElementById('stat-fault').textContent = faultCount;
+      document.getElementById('stat-error').textContent = errorCount;
+      document.getElementById('stat-private').textContent = privateCount;
+
+      var matched = [];
+      for (var r = 0; r < DIAGNOSTIC_RULES.length; r++) {
+        if (DIAGNOSTIC_RULES[r].pattern.test(raw)) {
+          matched.push(DIAGNOSTIC_RULES[r]);
+        }
+      }
+
+      var findingsEl = document.getElementById('findings-list');
+      if (!matched.length) {
+        findingsEl.innerHTML = '<div class="finding-card"><strong>No known critical signature matched automatically.</strong><p class="subtext" style="margin:6px 0 0;">Use the Parsed Log Explorer below to filter by Error/Fault levels, or run a targeted <span class="mono">log show</span> query from Tab 2.</p></div>';
+      } else {
+        var html = '';
+        for (var m = 0; m < matched.length; m++) {
+          var rule = matched[m];
+          html += '<div class="finding-card ' + (rule.severity === 'critical' ? 'critical' : '') + '">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+            '<strong style="color:var(--navy);font-size:14.5px;">' + rule.title + '</strong>' +
+            '<span class="pill ' + (rule.severity === 'critical' ? 'pill-danger' : 'pill-amber') + '">' + rule.severity.toUpperCase() + '</span></div>' +
+            '<p style="margin:8px 0 6px;font-size:13.5px;">' + rule.summary + '</p>' +
+            '<p style="margin:0 0 10px;font-size:13px;color:var(--muted);"><strong>Remediation:</strong> ' + rule.remediation + '</p>' +
+            '<div class="code-well" style="padding:10px 12px;font-size:12px;">' + escapeHtml(rule.cmd) + '</div>' +
+            '<div class="btn-row"><button type="button" class="btn-navy btn-sm" data-cmd="' + escapeAttr(rule.cmd) + '" onclick="copyText(this.getAttribute(\'data-cmd\'))">Copy Follow-Up Command</button></div>' +
+            '</div>';
+        }
+        findingsEl.innerHTML = html;
+      }
+
+      document.getElementById('analyzer-results').style.display = 'block';
+      renderLogTable();
+    }
+
+    function renderLogTable() {
+      var lvl = document.getElementById('log-filter-level').value;
+      var q = document.getElementById('log-filter-text').value.toLowerCase().trim();
+      var tbody = document.getElementById('parsed-log-tbody');
+      var rows = '';
+      var shown = 0;
+      for (var i = 0; i < PARSED_ENTRIES.length; i++) {
+        var e = PARSED_ENTRIES[i];
+        if (lvl !== 'ALL' && e.level !== lvl) continue;
+        if (q && (e.process + ' ' + e.subsystem + ' ' + e.message).toLowerCase().indexOf(q) === -1) continue;
+        var pillCls = e.level === 'Fault' ? 'pill-danger' : (e.level === 'Error' ? 'pill-amber' : 'pill-navy');
+        rows += '<tr>' +
+          '<td class="mono" style="white-space:nowrap;">' + escapeHtml(e.timestamp) + '</td>' +
+          '<td><span class="pill ' + pillCls + '">' + escapeHtml(e.level) + '</span></td>' +
+          '<td class="mono">' + escapeHtml(e.process) + '</td>' +
+          '<td class="mono">' + escapeHtml(e.subsystem) + '</td>' +
+          '<td class="mono">' + escapeHtml(e.message) + '</td>' +
+          '</tr>';
+        shown++;
+        if (shown >= 300) break;
+      }
+      tbody.innerHTML = rows || '<tr><td colspan="5" style="text-align:center;color:var(--muted);">No matching log lines.</td></tr>';
+    }
+
+    function clearAnalyzer() {
+      document.getElementById('raw-log-input').value = '';
+      document.getElementById('analyzer-results').style.display = 'none';
+      PARSED_ENTRIES = [];
+    }
+
+    /* TAB 2: GUIDED COMMAND BUILDER */
+    function toggleTimeInputs() {
+      var mode = document.getElementById('cb-time-mode').value;
+      document.getElementById('cb-last-wrap').style.display = (mode === 'last') ? 'block' : 'none';
+      document.getElementById('cb-range-wrap').style.display = (mode === 'range') ? 'block' : 'none';
+    }
+
+    function applyBuilderPreset() {
+      var p = document.getElementById('cb-preset').value;
+      document.getElementById('cb-process').value = '';
+      document.getElementById('cb-subsystem').value = '';
+      document.getElementById('cb-category').value = '';
+      document.getElementById('cb-message').value = '';
+
+      if (p === 'install') {
+        document.getElementById('cb-subsystem').value = 'com.apple.PackageKit';
+        document.getElementById('cb-message').value = '';
+        document.getElementById('lvl-info').checked = true;
+      } else if (p === 'mdm') {
+        document.getElementById('cb-subsystem').value = 'com.apple.ManagedClient';
+        document.getElementById('lvl-info').checked = true;
+      } else if (p === 'tcc') {
+        document.getElementById('cb-subsystem').value = 'com.apple.TCC';
+        document.getElementById('lvl-info').checked = true;
+      } else if (p === 'apns') {
+        document.getElementById('cb-process').value = 'apsd';
+        document.getElementById('lvl-info').checked = true;
+      } else if (p === 'dns') {
+        document.getElementById('cb-process').value = 'mDNSResponder';
+        document.getElementById('lvl-info').checked = true;
+      } else if (p === 'sudo') {
+        document.getElementById('cb-process').value = 'sudo';
+      } else if (p === 'boot') {
+        document.getElementById('cb-process').value = 'kernel';
+        document.getElementById('cb-time-mode').value = 'boot';
+        toggleTimeInputs();
+      }
+      buildCliCommand();
+    }
+
+    function buildCliCommand() {
+      var mode = document.getElementById('cb-mode').value;
+      var style = document.getElementById('cb-style').value;
+      var timeMode = document.getElementById('cb-time-mode').value;
+      var lastVal = document.getElementById('cb-last').value;
+      var startVal = document.getElementById('cb-start').value.trim();
+      var endVal = document.getElementById('cb-end').value.trim();
+      var archive = document.getElementById('cb-archive').value.trim();
+
+      var proc = document.getElementById('cb-process').value.trim();
+      var sub = document.getElementById('cb-subsystem').value.trim();
+      var cat = document.getElementById('cb-category').value.trim();
+      var msg = document.getElementById('cb-message').value.trim();
+
+      var wantDefault = document.getElementById('lvl-default').checked;
+      var wantError = document.getElementById('lvl-error').checked;
+      var wantFault = document.getElementById('lvl-fault').checked;
+      var wantInfo = document.getElementById('lvl-info').checked;
+      var wantDebug = document.getElementById('lvl-debug').checked;
+      var wantSource = document.getElementById('cb-source').checked;
+      var wantLoss = document.getElementById('cb-loss').checked;
+      var wantTee = document.getElementById('cb-tee').checked;
+
+      var explain = [];
+
+      if (mode === 'sysdiagnose') {
+        var sdCmd = 'sudo sysdiagnose -f ~/Desktop/';
+        explain.push('<strong>sudo sysdiagnose:</strong> Captures a comprehensive archive including system_logs.logarchive, installed profiles, crash reports, and network state into ~/Desktop/.');
+        document.getElementById('cb-output').textContent = sdCmd;
+        document.getElementById('cb-explain').innerHTML = explain.map(function(x) { return '<li>' + x + '</li>'; }).join('');
+        return;
+      }
+
+      if (mode === 'collect') {
+        var colCmd = 'sudo log collect --last ' + lastVal + ' --output ~/Desktop/system_logs.logarchive';
+        explain.push('<strong>sudo log collect:</strong> Collects binary .tracev3 log buffers into a portable .logarchive bundle.');
+        explain.push('<strong>--last ' + lastVal + ':</strong> Bounds the archive size to the past ' + lastVal + '.');
+        document.getElementById('cb-output').textContent = colCmd;
+        document.getElementById('cb-explain').innerHTML = explain.map(function(x) { return '<li>' + x + '</li>'; }).join('');
+        return;
+      }
+
+      if (mode === 'stats') {
+        var targetArch = archive || '~/Desktop/system_logs.logarchive';
+        var stCmd = 'log stats --archive ' + targetArch + ' --overview';
+        if (proc) stCmd += ' --process ' + proc;
+        explain.push('<strong>log stats --overview:</strong> Verifies start/end timestamps, compression ratio, TTL distribution, top processes, and ring-buffer loss count.');
+        document.getElementById('cb-output').textContent = stCmd;
+        document.getElementById('cb-explain').innerHTML = explain.map(function(x) { return '<li>' + x + '</li>'; }).join('');
+        return;
+      }
+
+      var parts = ['log', mode];
+      explain.push(mode === 'show'
+        ? '<strong>log show:</strong> Searches historical Unified Logs stored in /var/db/diagnostics/ or an offline .logarchive.'
+        : '<strong>log stream:</strong> Streams live Unified Log events in real time (press Ctrl+C to stop).');
+
+      if (archive && mode === 'show') {
+        parts.push('--archive ' + archive);
+        explain.push('<strong>--archive:</strong> Reads offline logs from ' + archive + ' instead of the local Mac.');
+      }
+
+      if (mode === 'show') {
+        if (timeMode === 'last') {
+          parts.push('--last ' + lastVal);
+          explain.push('<strong>--last ' + lastVal + ':</strong> Limits results to the past ' + lastVal + '.');
+        } else if (timeMode === 'boot') {
+          parts.push('--boot');
+          explain.push('<strong>--boot:</strong> Shows events recorded since the most recent macOS startup.');
+        } else if (timeMode === 'range') {
+          if (startVal) parts.push('--start "' + startVal + '"');
+          if (endVal) parts.push('--end "' + endVal + '"');
+          explain.push('<strong>--start / --end:</strong> Filters logs strictly within the specified date/time window.');
+        }
+      }
+
+      var preds = [];
+      if (proc) {
+        if (proc === 'installd' || proc === 'installer') {
+          preds.push('(process == "installer" OR process == "installd" OR process == "appinstalld" OR process == "syspolicyd")');
+        } else {
+          preds.push('process == "' + proc + '"');
+        }
+      }
+      if (sub) {
+        if (sub === 'com.apple.PackageKit') {
+          preds.push('(subsystem == "com.apple.PackageKit" OR subsystem == "com.apple.installer" OR subsystem == "com.apple.syspolicy" OR process == "installd" OR process == "installer")');
+        } else {
+          preds.push('subsystem == "' + sub + '"');
+        }
+      }
+      if (cat) preds.push('category == "' + cat + '"');
+      if (msg) preds.push('eventMessage CONTAINS[c] "' + msg + '"');
+
+      var allFive = wantDefault && wantError && wantFault && wantInfo && wantDebug;
+      if (!allFive) {
+        var lvlClauses = [];
+        if (wantDefault) lvlClauses.push('messageType == default');
+        if (wantError) lvlClauses.push('messageType == error');
+        if (wantFault) lvlClauses.push('messageType == fault');
+        if (wantInfo) lvlClauses.push('messageType == info');
+        if (wantDebug) lvlClauses.push('messageType == debug');
+        if (lvlClauses.length && lvlClauses.length < 5) {
+          preds.push('(' + lvlClauses.join(' OR ') + ')');
+        }
+      }
+
+      if (preds.length) {
+        var fullPred = preds.join(' AND ');
+        parts.push("--predicate '" + fullPred + "'");
+        explain.push('<strong>--predicate:</strong> Filters in-kernel/logd using NSPredicate: <span class="mono">' + escapeHtml(fullPred) + '</span>.');
+      }
+
+      if (wantInfo) {
+        parts.push('--info');
+        explain.push('<strong>--info:</strong> Enables retrieval of Info-level messages (hidden by default in log show/stream).');
+      }
+      if (wantDebug) {
+        parts.push('--debug');
+        explain.push('<strong>--debug:</strong> Enables retrieval of Debug-level messages when persisted by a SystemLogging profile or log config.');
+      }
+      if (wantSource) parts.push('--source');
+      if (wantLoss) parts.push('--loss');
+      parts.push('--style ' + style);
+      explain.push('<strong>--style ' + style + ':</strong> Formats each entry using the ' + style + ' layout.');
+
+      var cmdStr = parts.join(' ');
+      if (wantTee) {
+        cmdStr += ' > ~/Desktop/unified_log_capture.txt';
+        explain.push('<strong>&gt; ~/Desktop/unified_log_capture.txt:</strong> Redirects output to a Desktop file ready for Tab 1 upload.');
+      }
+
+      document.getElementById('cb-output').textContent = cmdStr;
+      document.getElementById('cb-explain').innerHTML = explain.map(function(x) { return '<li>' + x + '</li>'; }).join('');
+    }
+
+    function downloadBuilderScript() {
+      var cmd = document.getElementById('cb-output').textContent;
+      var script = '#!/bin/bash\n# Generated by macOS Unified Logging Workbench\nset -e\necho "Running Unified Log Query..."\n' + cmd + '\n';
+      downloadFile('macos_log_triage.sh', script, 'application/x-sh');
+    }
+
+    function resetBuilder() {
+      document.getElementById('cb-preset').value = 'custom';
+      document.getElementById('cb-mode').value = 'show';
+      document.getElementById('cb-style').value = 'default';
+      document.getElementById('cb-time-mode').value = 'last';
+      document.getElementById('cb-last').value = '1h';
+      document.getElementById('cb-archive').value = '';
+      document.getElementById('cb-process').value = '';
+      document.getElementById('cb-subsystem').value = '';
+      document.getElementById('cb-category').value = '';
+      document.getElementById('cb-message').value = '';
+      document.getElementById('lvl-default').checked = true;
+      document.getElementById('lvl-error').checked = true;
+      document.getElementById('lvl-fault').checked = true;
+      document.getElementById('lvl-info').checked = false;
+      document.getElementById('lvl-debug').checked = false;
+      document.getElementById('cb-source').checked = false;
+      document.getElementById('cb-loss').checked = false;
+      document.getElementById('cb-tee').checked = false;
+      toggleTimeInputs();
+      buildCliCommand();
+    }
+
+    /* TAB 3: BUNDLE ID & DIRECTORY */
+    var DIRECTORY_DATA = [
+      { app: 'macOS PKG Installer Engine', proc: 'installd', sub: 'com.apple.PackageKit', area: 'PKG script execution, receipts, permissions' },
+      { app: 'Installer CLI / GUI', proc: 'installer', sub: 'com.apple.installer', area: 'Manual & MDM .pkg installation lifecycle' },
+      { app: 'App Store & MDM App Install', proc: 'appinstalld', sub: 'com.apple.appinstalld', area: 'VPP / InstallEnterpriseApplication manifests' },
+      { app: 'Gatekeeper & Notarization', proc: 'syspolicyd', sub: 'com.apple.syspolicy', area: 'Code signature, quarantine & notarization checks' },
+      { app: 'macOS Software Update', proc: 'softwareupdated', sub: 'com.apple.SoftwareUpdate', area: 'macOS OS updates & DDM software update enforcement' },
+      { app: 'MDM Client & Profiles', proc: 'mdmclient', sub: 'com.apple.ManagedClient', area: 'Profile installs, SCEP, ADE/DEP, DDM declarations' },
+      { app: 'Apple Push Notification Service', proc: 'apsd', sub: 'com.apple.apsd', area: 'MDM push wake-ups on TCP 5223/443' },
+      { app: 'TCC Privacy Framework', proc: 'tccd', sub: 'com.apple.TCC', area: 'Camera, Mic, Screen Recording, Full Disk Access' },
+      { app: 'DNS & Bonjour Resolver', proc: 'mDNSResponder', sub: 'com.apple.mDNSResponder', area: 'DNS queries, split-tunnel VPN DNS, mDNS' },
+      { app: 'Network Extension / VPN', proc: 'nesessionmanager', sub: 'com.apple.networkextension', area: 'Always-On VPN, Per-App VPN, Content Filters' },
+      { app: 'Wi-Fi Daemon', proc: 'airportd', sub: 'com.apple.wifi', area: '802.1X EAP-TLS authentication & roaming' },
+      { app: 'Directory Services / AD / SSO', proc: 'opendirectoryd', sub: 'com.apple.opendirectoryd', area: 'Local accounts, Mobile Accounts, Platform SSO' },
+      { app: 'Platform SSO / Kerberos', proc: 'AppSSOAgent', sub: 'com.apple.AppSSO', area: 'Entra ID / Okta / Kerberos SSO extensions' },
+      { app: 'FileVault & Disk Arbitration', proc: 'fdesetup', sub: 'com.apple.security.fde', area: 'FileVault encryption & institutional recovery key escrow' },
+      { app: 'Sudo Elevation', proc: 'sudo', sub: 'com.apple.sudo', area: 'Privilege escalation & sudoers audit' },
+      { app: 'Notification Center / DND', proc: 'NotificationCenter', sub: 'com.apple.unc', area: 'Push notifications, Focus & Do Not Disturb' },
+      { app: 'Safari Browser', proc: 'Safari', sub: 'com.apple.Safari', area: 'WebKit, extensions, enterprise proxy & certs' },
+      { app: 'Google Chrome', proc: 'Google Chrome', sub: 'com.google.Chrome', area: 'CBCM cloud policy, extensions & Kerberos' },
+      { app: 'Microsoft Edge', proc: 'Microsoft Edge', sub: 'com.microsoft.edgemac', area: 'Managed browser policies & Conditional Access' },
+      { app: 'Microsoft Teams', proc: 'MSTeams', sub: 'com.microsoft.teams2', area: 'Screen sharing TCC, audio/video devices' },
+      { app: 'Zoom Workplace', proc: 'zoom.us', sub: 'us.zoom.xos', area: 'Camera/Mic/Screen Recording permissions & updates' },
+      { app: 'CrowdStrike Falcon', proc: 'falcond', sub: 'com.crowdstrike.falcon.Agent', area: 'System Extension, Endpoint Security & sensor health' },
+      { app: 'Hexnode UEM Agent', proc: 'HexnodeAgent', sub: 'com.hexnode.mac.agent', area: 'Hexnode check-in, scripts & remote actions' },
+      { app: 'Jamf Pro Daemon', proc: 'jamf', sub: 'com.jamf.management.daemon', area: 'Jamf policies, recon inventory & enrollment' }
+    ];
+
+    function updateBundleCommands() {
+      var p = document.getElementById('app-path-input').value.trim() || '/Applications/Safari.app';
+      var cmds = [
+        'defaults read "' + p + '/Contents/Info.plist" CFBundleIdentifier',
+        'mdls -name kMDItemCFBundleIdentifier -r "' + p + '"',
+        'osascript -e \'id of app "' + p.replace(/^\/Applications\//, '').replace(/\.app$/, '') + '"\''
+      ].join('\n');
+      document.getElementById('bundle-lookup-cmd').textContent = cmds;
+    }
+
+    function renderDirectory() {
+      var q = document.getElementById('dir-search').value.toLowerCase().trim();
+      var tbody = document.getElementById('dir-tbody');
+      var html = '';
+      for (var i = 0; i < DIRECTORY_DATA.length; i++) {
+        var row = DIRECTORY_DATA[i];
+        var hay = (row.app + ' ' + row.proc + ' ' + row.sub + ' ' + row.area).toLowerCase();
+        if (q && hay.indexOf(q) === -1) continue;
+        var qCmd = 'log show --last 1h --predicate \'subsystem == "' + row.sub + '" OR process == "' + row.proc + '"\' --info --style compact';
+        html += '<tr>' +
+          '<td><strong>' + escapeHtml(row.app) + '</strong></td>' +
+          '<td class="mono">' + escapeHtml(row.proc) + '</td>' +
+          '<td class="mono">' + escapeHtml(row.sub) + '</td>' +
+          '<td>' + escapeHtml(row.area) + '</td>' +
+          '<td style="white-space:nowrap;">' +
+          '<button type="button" class="btn-navy btn-sm" data-cmd="' + escapeAttr(qCmd) + '" onclick="copyText(this.getAttribute(\'data-cmd\'))">Copy Query</button> ' +
+          '<button type="button" class="btn-outline btn-sm" data-sub="' + escapeAttr(row.sub) + '" data-proc="' + escapeAttr(row.proc) + '" onclick="loadIntoBuilder(this.getAttribute(\'data-sub\'), this.getAttribute(\'data-proc\'))">Builder</button> ' +
+          '<button type="button" class="btn-amber btn-sm" data-sub="' + escapeAttr(row.sub) + '" onclick="addSubToProfile(this.getAttribute(\'data-sub\'))">+ .mobileconfig</button>' +
+          '</td></tr>';
+      }
+      tbody.innerHTML = html || '<tr><td colspan="5" style="text-align:center;color:var(--muted);">No matching components found.</td></tr>';
+    }
+
+    function loadIntoBuilder(sub, proc) {
+      document.getElementById('cb-preset').value = 'custom';
+      document.getElementById('cb-subsystem').value = sub;
+      document.getElementById('cb-process').value = proc;
+      document.getElementById('lvl-info').checked = true;
+      buildCliCommand();
+      switchTab('tab-builder');
+      showToast('Loaded ' + sub + ' into Command Builder');
+    }
+
+    function addSubToProfile(sub) {
+      PROFILE_RULES.push({ subsystem: sub, persist: 'Debug', enablePrivate: true, ttl: 14 });
+      renderSubsystemRules();
+      renderProfileXml();
+      switchTab('tab-profiles');
+      showToast('Added ' + sub + ' to .mobileconfig');
+    }
+
+    /* TAB 4: .MOBILECONFIG & COMPLIANCE */
+    function uuidv4() {
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+        var r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16).toUpperCase();
+      });
+    }
+
+    var PROF_TOP_UUID = uuidv4();
+    var PROF_PAYLOAD_UUID = uuidv4();
+    var PROFILE_RULES = [
+      { subsystem: 'com.apple.ManagedClient', persist: 'Debug', enablePrivate: true, ttl: 14 },
+      { subsystem: 'com.apple.PackageKit', persist: 'Debug', enablePrivate: true, ttl: 14 }
+    ];
+
+    function applyProfileTemplate(tpl) {
+      if (tpl === 'mdm') {
+        document.getElementById('prof-name').value = 'MDM, DDM & Installer Diagnostic Logging';
+        document.getElementById('prof-id').value = 'com.enterprise.logging.mdm-installer';
+        document.getElementById('prof-default-persist').value = 'Inherit';
+        document.getElementById('prof-private').value = 'false';
+        document.getElementById('prof-ttl').value = '14';
+        PROFILE_RULES = [
+          { subsystem: 'com.apple.ManagedClient', persist: 'Debug', enablePrivate: true, ttl: 14 },
+          { subsystem: 'com.apple.PackageKit', persist: 'Debug', enablePrivate: true, ttl: 14 },
+          { subsystem: 'com.apple.TCC', persist: 'Info', enablePrivate: true, ttl: 14 }
+        ];
+      } else if (tpl === 'dns') {
+        document.getElementById('prof-name').value = 'DNS & Network Unredacted Diagnostics';
+        document.getElementById('prof-id').value = 'com.enterprise.logging.network-dns';
+        document.getElementById('prof-default-persist').value = 'Inherit';
+        document.getElementById('prof-private').value = 'false';
+        document.getElementById('prof-ttl').value = '7';
+        PROFILE_RULES = [
+          { subsystem: 'com.apple.mDNSResponder', persist: 'Debug', enablePrivate: true, ttl: 7 },
+          { subsystem: 'com.apple.networkextension', persist: 'Debug', enablePrivate: true, ttl: 7 }
+        ];
+      } else if (tpl === 'compliance') {
+        document.getElementById('prof-name').value = '30-Day Security & Compliance Log Retention';
+        document.getElementById('prof-id').value = 'com.enterprise.logging.compliance-30d';
+        document.getElementById('prof-default-persist').value = 'Info';
+        document.getElementById('prof-private').value = 'false';
+        document.getElementById('prof-ttl').value = '30';
+        PROFILE_RULES = [
+          { subsystem: 'com.apple.sudo', persist: 'Info', enablePrivate: true, ttl: 30 },
+          { subsystem: 'com.apple.Authorization', persist: 'Info', enablePrivate: false, ttl: 30 },
+          { subsystem: 'com.apple.TCC', persist: 'Info', enablePrivate: true, ttl: 30 },
+          { subsystem: 'com.apple.syspolicy', persist: 'Info', enablePrivate: true, ttl: 30 }
+        ];
+      }
+      renderSubsystemRules();
+      renderProfileXml();
+    }
+
+    function addSubsystemRule() {
+      PROFILE_RULES.push({ subsystem: 'com.apple.Safari', persist: 'Info', enablePrivate: false, ttl: 7 });
+      renderSubsystemRules();
+      renderProfileXml();
+    }
+
+    function removeSubsystemRule(idx) {
+      PROFILE_RULES.splice(idx, 1);
+      renderSubsystemRules();
+      renderProfileXml();
+    }
+
+    function updateRuleField(idx, field, val) {
+      if (!PROFILE_RULES[idx]) return;
+      PROFILE_RULES[idx][field] = val;
+      renderProfileXml();
+    }
+
+    function renderSubsystemRules() {
+      var wrap = document.getElementById('subsystem-rules-container');
+      if (!PROFILE_RULES.length) {
+        wrap.innerHTML = '<p class="subtext">No subsystem-specific overrides configured. Click "+ Add Subsystem Rule" to target a specific subsystem.</p>';
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < PROFILE_RULES.length; i++) {
+        var r = PROFILE_RULES[i];
+        html += '<div class="grid-4" style="background:var(--linen);border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:8px;align-items:end;">' +
+          '<div><label>Subsystem</label><input type="text" value="' + escapeAttr(r.subsystem) + '" oninput="updateRuleField(' + i + ',\'subsystem\',this.value)" /></div>' +
+          '<div><label>Persist Level</label><select onchange="updateRuleField(' + i + ',\'persist\',this.value)">' +
+          '<option value="Default"' + (r.persist === 'Default' ? ' selected' : '') + '>Default</option>' +
+          '<option value="Info"' + (r.persist === 'Info' ? ' selected' : '') + '>Info</option>' +
+          '<option value="Debug"' + (r.persist === 'Debug' ? ' selected' : '') + '>Debug</option>' +
+          '</select></div>' +
+          '<div><label>Private Data &amp; TTL</label><div style="display:flex;gap:6px;">' +
+          '<select onchange="updateRuleField(' + i + ',\'enablePrivate\',this.value===\'true\')">' +
+          '<option value="true"' + (r.enablePrivate ? ' selected' : '') + '>Unredact (&lt;private&gt; off)</option>' +
+          '<option value="false"' + (!r.enablePrivate ? ' selected' : '') + '>Redact (&lt;private&gt; on)</option>' +
+          '</select>' +
+          '<select onchange="updateRuleField(' + i + ',\'ttl\',parseInt(this.value,10))">' +
+          '<option value="0"' + (r.ttl === 0 ? ' selected' : '') + '>Default TTL</option>' +
+          '<option value="7"' + (r.ttl === 7 ? ' selected' : '') + '>7d</option>' +
+          '<option value="14"' + (r.ttl === 14 ? ' selected' : '') + '>14d</option>' +
+          '<option value="30"' + (r.ttl === 30 ? ' selected' : '') + '>30d</option>' +
+          '</select></div></div>' +
+          '<div><button type="button" class="btn-outline btn-sm" onclick="removeSubsystemRule(' + i + ')">Remove</button></div>' +
+          '</div>';
+      }
+      wrap.innerHTML = html;
+    }
+
+    function renderProfileXml() {
+      var name = escapeXml(document.getElementById('prof-name').value || 'macOS Unified Logging Profile');
+      var id = escapeXml(document.getElementById('prof-id').value || 'com.enterprise.logging');
+      var org = escapeXml(document.getElementById('prof-org').value || 'IT Engineering');
+      var defPersist = document.getElementById('prof-default-persist').value;
+      var defPriv = document.getElementById('prof-private').value === 'true';
+      var defTtl = parseInt(document.getElementById('prof-ttl').value, 10) || 0;
+
+      var sysDict = '\t\t\t<key>System</key>\n\t\t\t<dict>\n';
+      if (defPersist !== 'Inherit') {
+        sysDict += '\t\t\t\t<key>Enable-Oversize-Messages</key>\n\t\t\t\t<true/>\n';
+        sysDict += '\t\t\t\t<key>Persist</key>\n\t\t\t\t<string>' + defPersist + '</string>\n';
+      }
+      sysDict += '\t\t\t\t<key>Enable-Private-Data</key>\n\t\t\t\t<' + (defPriv ? 'true' : 'false') + '/>\n';
+      if (defTtl > 0) {
+        sysDict += '\t\t\t\t<key>TTL</key>\n\t\t\t\t<integer>' + defTtl + '</integer>\n';
+      }
+      sysDict += '\t\t\t</dict>\n';
+
+      var subDict = '';
+      if (PROFILE_RULES.length) {
+        subDict += '\t\t\t<key>Subsystems</key>\n\t\t\t<dict>\n';
+        for (var i = 0; i < PROFILE_RULES.length; i++) {
+          var r = PROFILE_RULES[i];
+          if (!r.subsystem.trim()) continue;
+          subDict += '\t\t\t\t<key>' + escapeXml(r.subsystem.trim()) + '</key>\n\t\t\t\t<dict>\n';
+          subDict += '\t\t\t\t\t<key>DEFAULT-OPTIONS</key>\n\t\t\t\t\t<dict>\n';
+          subDict += '\t\t\t\t\t\t<key>Enable-Oversize-Messages</key>\n\t\t\t\t\t\t<true/>\n';
+          subDict += '\t\t\t\t\t\t<key>Enable-Private-Data</key>\n\t\t\t\t\t\t<' + (r.enablePrivate ? 'true' : 'false') + '/>\n';
+          subDict += '\t\t\t\t\t\t<key>Persist</key>\n\t\t\t\t\t\t<string>' + escapeXml(r.persist) + '</string>\n';
+          if (r.ttl > 0) {
+            subDict += '\t\t\t\t\t\t<key>TTL</key>\n\t\t\t\t\t\t<integer>' + r.ttl + '</integer>\n';
+          }
+          subDict += '\t\t\t\t\t</dict>\n\t\t\t\t</dict>\n';
+        }
+        subDict += '\t\t\t</dict>\n';
+      }
+
+      var xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n' +
+        '<plist version="1.0">\n<dict>\n' +
+        '\t<key>PayloadContent</key>\n\t<array>\n\t\t<dict>\n' +
+        '\t\t\t<key>PayloadDescription</key>\n\t\t\t<string>Configures macOS Unified Logging retention and privacy behavior</string>\n' +
+        '\t\t\t<key>PayloadDisplayName</key>\n\t\t\t<string>' + name + '</string>\n' +
+        '\t\t\t<key>PayloadIdentifier</key>\n\t\t\t<string>' + id + '.logging</string>\n' +
+        '\t\t\t<key>PayloadOrganization</key>\n\t\t\t<string>' + org + '</string>\n' +
+        '\t\t\t<key>PayloadType</key>\n\t\t\t<string>com.apple.system.logging</string>\n' +
+        '\t\t\t<key>PayloadUUID</key>\n\t\t\t<string>' + PROF_PAYLOAD_UUID + '</string>\n' +
+        '\t\t\t<key>PayloadVersion</key>\n\t\t\t<integer>1</integer>\n' +
+        sysDict + subDict +
+        '\t\t</dict>\n\t</array>\n' +
+        '\t<key>PayloadDisplayName</key>\n\t<string>' + name + '</string>\n' +
+        '\t<key>PayloadIdentifier</key>\n\t<string>' + id + '</string>\n' +
+        '\t<key>PayloadOrganization</key>\n\t<string>' + org + '</string>\n' +
+        '\t<key>PayloadRemovalDisallowed</key>\n\t<false/>\n' +
+        '\t<key>PayloadScope</key>\n\t<string>System</string>\n' +
+        '\t<key>PayloadType</key>\n\t<string>Configuration</string>\n' +
+        '\t<key>PayloadUUID</key>\n\t<string>' + PROF_TOP_UUID + '</string>\n' +
+        '\t<key>PayloadVersion</key>\n\t<integer>1</integer>\n' +
+        '</dict>\n</plist>';
+
+      document.getElementById('prof-xml-output').textContent = xml;
+    }
+
+    function regenerateUuids() {
+      PROF_TOP_UUID = uuidv4();
+      PROF_PAYLOAD_UUID = uuidv4();
+      renderProfileXml();
+      showToast('Regenerated v4 UUIDs');
+    }
+
+    function downloadMobileconfig() {
+      var xml = document.getElementById('prof-xml-output').textContent;
+      downloadFile('macos_unified_logging.mobileconfig', xml, 'application/x-apple-aspen-config');
+    }
+
+    /* TAB 5: CHEAT SHEET & PREDICATE LAB */
+    var CHEAT_RECIPES = [
+      {
+        title: 'App & PKG Installation (installer / installd / Gatekeeper)',
+        tags: 'install pkg installd syspolicyd gatekeeper',
+        desc: 'Trace .pkg script errors (PKInstallErrorDomain), MDM app installs, and Gatekeeper notarization blocks.',
+        cmd: 'log show --last 1h --predicate \'process == "installer" OR process == "installd" OR process == "appinstalld" OR process == "syspolicyd"\' --info --style compact'
+      },
+      {
+        title: 'MDM Enrollment, Profiles & DDM (mdmclient)',
+        tags: 'mdm profile enrollment dep ade ddm scep',
+        desc: 'Inspect profile installs, SCEP certificate requests, and Declarative Device Management status.',
+        cmd: 'log show --last 1h --predicate \'subsystem == "com.apple.ManagedClient" OR process == "mdmclient"\' --info --debug --style compact'
+      },
+      {
+        title: 'TCC Privacy Permissions (Camera, Mic, Screen, FDA)',
+        tags: 'tcc privacy camera microphone screen recording full disk access pppc',
+        desc: 'Audit why an app was denied privacy permissions or check PPPC MDM profile enforcement.',
+        cmd: 'log stream --predicate \'subsystem == "com.apple.TCC" OR process == "tccd"\' --info'
+      },
+      {
+        title: 'Apple Push Notification Service (apsd)',
+        tags: 'apns push notification apsd 5223',
+        desc: 'Verify whether MDM push notifications are reaching the Mac over TCP 5223/443.',
+        cmd: 'log show --last 2h --predicate \'process == "apsd" OR subsystem == "com.apple.apsd"\' --info'
+      },
+      {
+        title: 'DNS & Split-Tunnel VPN Resolution (mDNSResponder)',
+        tags: 'dns network mdnsresponder vpn split tunnel',
+        desc: 'Correlate R-request handles and Q-query wire packets to see which DNS resolver handled a query.',
+        cmd: 'log show --last 30m --predicate \'process == "mDNSResponder"\' --info --style compact'
+      },
+      {
+        title: 'Sudo & Privilege Escalation Audit',
+        tags: 'sudo security audit authentication admin',
+        desc: 'Audit successful and rejected sudo elevation commands across local terminal sessions.',
+        cmd: 'log show --last 24h --predicate \'process == "sudo"\' --info --style syslog'
+      },
+      {
+        title: 'Archive Collection & Buffer Loss Validation',
+        tags: 'collect stats archive loss sysdiagnose',
+        desc: 'Capture a time-bounded .logarchive and verify start/end coverage and zero ring-buffer loss.',
+        cmd: 'sudo log collect --last 10m --output ~/Desktop/incident.logarchive && log stats --archive ~/Desktop/incident.logarchive --overview'
+      },
+      {
+        title: 'Legacy syslog Equivalent Stream',
+        tags: 'syslog legacy stream',
+        desc: 'Replace legacy syslog -w with live Unified Log streaming formatted in classic single-line BSD style.',
+        cmd: 'log stream --style syslog --predicate \'messageType == error OR messageType == fault\''
+      }
+    ];
+
+    function renderCheatSheet() {
+      var q = document.getElementById('cheat-search').value.toLowerCase().trim();
+      var grid = document.getElementById('cheat-grid');
+      var html = '';
+      for (var i = 0; i < CHEAT_RECIPES.length; i++) {
+        var r = CHEAT_RECIPES[i];
+        if (q && (r.title + ' ' + r.tags + ' ' + r.desc + ' ' + r.cmd).toLowerCase().indexOf(q) === -1) continue;
+        html += '<div class="stat-box" style="background:var(--linen);">' +
+          '<strong style="color:var(--navy);font-size:14px;">' + escapeHtml(r.title) + '</strong>' +
+          '<p style="margin:6px 0 10px;font-size:13px;color:var(--muted);">' + escapeHtml(r.desc) + '</p>' +
+          '<div class="code-well" style="padding:10px 12px;font-size:12px;">' + escapeHtml(r.cmd) + '</div>' +
+          '<div class="btn-row"><button type="button" class="btn-navy btn-sm" data-cmd="' + escapeAttr(r.cmd) + '" onclick="copyText(this.getAttribute(\'data-cmd\'))">Copy Recipe</button></div>' +
+          '</div>';
+      }
+      grid.innerHTML = html || '<p class="subtext">No recipes match your filter.</p>';
+    }
+
+    function validatePredicate() {
+      var val = document.getElementById('pred-input').value.trim();
+      var fb = document.getElementById('pred-feedback');
+      if (!val) {
+        fb.innerHTML = '<span class="pill pill-amber">Enter an NSPredicate expression above.</span>';
+        return;
+      }
+      var issues = [];
+      if (/[\u201C\u201D\u2018\u2019]/.test(val)) {
+        issues.push('Smart/curly quotes detected (will cause log CLI syntax error — click "Fix Smart Quotes").');
+      }
+      var quotes = (val.match(/"/g) || []).length;
+      if (quotes % 2 !== 0) {
+        issues.push('Unbalanced double quotes (").');
+      }
+      var opens = (val.match(/\(/g) || []).length;
+      var closes = (val.match(/\)/g) || []).length;
+      if (opens !== closes) {
+        issues.push('Unbalanced parentheses: ' + opens + ' "(" vs ' + closes + ' ")".');
+      }
+      if (issues.length) {
+        fb.innerHTML = '<div class="finding-card critical" style="margin:0;padding:10px;"><strong>Syntax Issue:</strong> ' + issues.join(' ') + '</div>';
+      } else {
+        fb.innerHTML = '<span class="pill pill-success">Valid NSPredicate syntax</span>';
+      }
+    }
+
+    function fixSmartQuotes() {
+      var ta = document.getElementById('pred-input');
+      ta.value = ta.value.replace(/[\u201C\u201D]/g, '"').replace(/[\u2018\u2019]/g, "'");
+      validatePredicate();
+      showToast('Normalized quotes');
+    }
+
+    function copyPredicateCmd() {
+      var pred = document.getElementById('pred-input').value.trim();
+      copyText("log show --last 1h --predicate '" + pred + "' --info --style compact");
+    }
+
+    function renderStylePreview() {
+      var style = document.getElementById('style-preview-select').value;
+      var previews = {
+        'default': '2026-12-09 13:05:36.599686+0530 0x1265    Info        0x0                  554    0    NotificationCenter: [com.apple.unc:dnd] Push DND enabled',
+        'compact': '2026-12-09 13:05:36.599 In NotificationCenter[554:1265]: [com.apple.unc:dnd] Push DND enabled',
+        'syslog':  '2026-12-09 13:05:36.599686+0530 MacBook-Pro NotificationCenter[554]: Push DND enabled',
+        'ndjson':  '{"timestamp":"2026-12-09 13:05:36.599686+0530","messageType":"Info","processID":554,"subsystem":"com.apple.unc","category":"dnd","eventMessage":"Push DND enabled"}'
+      };
+      document.getElementById('style-preview-well').textContent = previews[style] || previews['default'];
+    }
+
+    /* TAB 6: MDM REMOTE LOG COLLECTOR */
+    function buildCollectorScript() {
+      var platform = document.getElementById('gh-platform').value;
+      var owner = document.getElementById('gh-owner').value.trim() || 'username';
+      var repo = document.getElementById('gh-repo').value.trim() || 'logfolder';
+      var folder = document.getElementById('gh-folder').value.trim() || 'device-logs';
+      var token = document.getElementById('gh-token').value.trim() || 'github_pat_PASTE_YOUR_TOKEN_HERE';
+      var lastWin = document.getElementById('gh-last').value;
+      var paths = document.getElementById('gh-paths').value.trim();
+
+      document.getElementById('macos-collector-opts').style.display = (platform === 'macos') ? 'flex' : 'none';
+
+      if (platform === 'macos') {
+        var incTxt = document.getElementById('gh-inc-txt').checked;
+        var incArch = document.getElementById('gh-inc-archive').checked;
+        var incProf = document.getElementById('gh-inc-profiles').checked;
+
+        var script = [
+          '#!/bin/bash',
+          '# MDM-Agnostic macOS Log Collection & Private GitHub Upload Script',
+          '# Compatible with Hexnode UEM, Jamf Pro, Microsoft Intune, Kandji',
+          '',
+          'GH_OWNER="' + owner + '"',
+          'GH_REPO="' + repo + '"',
+          'GH_FOLDER="' + folder + '"',
+          'GH_TOKEN="' + token + '"',
+          'LOG_PATHS="' + paths + '"',
+          'UNIFIED_LAST="' + lastWin + '"',
+          '',
+          'if [[ -z "$GH_TOKEN" || "$GH_TOKEN" == "github_pat_PASTE_YOUR_TOKEN_HERE" ]]; then',
+          '  echo "Error: Valid GitHub Fine-Grained PAT not configured." >&2',
+          '  exit 1',
+          'fi',
+          '',
+          '# Gather macOS Device Identifiers',
+          'HOST_NAME=$(scutil --get ComputerName 2>/dev/null || hostname -s)',
+          'HOST_NAME=$(echo "$HOST_NAME" | tr -cd \'[:alnum:]-_\')',
+          'SERIAL_NUM=$(ioreg -l | awk -F\'"\' \'/IOPlatformSerialNumber/{print $4; exit}\')',
+          '[[ -z "$SERIAL_NUM" ]] && SERIAL_NUM="NOSERIAL"',
+          'CONSOLE_USER=$(stat -f "%Su" /dev/console 2>/dev/null)',
+          '[[ -z "$CONSOLE_USER" || "$CONSOLE_USER" == "root" ]] && CONSOLE_USER="SYSTEM"',
+          'TIMESTAMP=$(date +"%Y-%m-%d_%H-%M-%S")',
+          '',
+          'STAGING_DIR="/tmp/MacLogCollect_${TIMESTAMP}"',
+          'mkdir -p "$STAGING_DIR/Files"',
+          '',
+          '# Copy Configured Log Paths',
+          'IFS=\',\' read -ra PATH_ARR <<< "$LOG_PATHS"',
+          'for P in "${PATH_ARR[@]}"; do',
+          '  P_TRIM=$(echo "$P" | xargs)',
+          '  if [[ -e "$P_TRIM" ]]; then',
+          '    cp -R "$P_TRIM" "$STAGING_DIR/Files/" 2>/dev/null || true',
+          '  fi',
+          'done',
+          ''
+        ];
+
+        if (incTxt) {
+          script.push('# Export Unified Logs (.txt for Upload & Issue Analyzer)');
+          script.push('log show --last "$UNIFIED_LAST" --predicate \'messageType == error OR messageType == fault OR subsystem == "com.apple.ManagedClient" OR subsystem == "com.apple.PackageKit"\' --info --style default > "$STAGING_DIR/unified_logs_${UNIFIED_LAST}.txt" 2>/dev/null || true');
+          script.push('');
+        }
+        if (incArch) {
+          script.push('# Collect Portable .logarchive Bundle');
+          script.push('log collect --last "$UNIFIED_LAST" --output "$STAGING_DIR/system_logs.logarchive" >/dev/null 2>&1 || true');
+          script.push('');
+        }
+        if (incProf) {
+          script.push('# Export Installed Configuration Profiles Inventory');
+          script.push('profiles -P -v > "$STAGING_DIR/installed_profiles.txt" 2>/dev/null || true');
+          script.push('');
+        }
+
+        script = script.concat([
+          'ZIP_NAME="${HOST_NAME}_${SERIAL_NUM}_${CONSOLE_USER}_${TIMESTAMP}.zip"',
+          'ZIP_PATH="/tmp/${ZIP_NAME}"',
+          '(cd "$STAGING_DIR" && zip -rq "$ZIP_PATH" .)',
+          '',
+          'if [[ ! -f "$ZIP_PATH" ]]; then',
+          '  echo "Error: Failed to create zip archive." >&2',
+          '  rm -rf "$STAGING_DIR"',
+          '  exit 1',
+          'fi',
+          '',
+          'B64_CONTENT=$(base64 < "$ZIP_PATH" | tr -d \'\\n\')',
+          'JSON_PAYLOAD="/tmp/gh_payload_${TIMESTAMP}.json"',
+          'cat <<EOF > "$JSON_PAYLOAD"',
+          '{"message":"macOS log upload: ${HOST_NAME} (${SERIAL_NUM}) at ${TIMESTAMP}","content":"${B64_CONTENT}"}',
+          'EOF',
+          '',
+          'if [[ -z "$GH_FOLDER" ]]; then',
+          '  REPO_PATH="$ZIP_NAME"',
+          'else',
+          '  REPO_PATH="${GH_FOLDER}/${ZIP_NAME}"',
+          'fi',
+          '',
+          'API_URL="https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${REPO_PATH}"',
+          'HTTP_CODE=$(curl -sS -o /tmp/gh_resp.txt -w "%{http_code}" -X PUT "$API_URL" \\',
+          '  -H "Accept: application/vnd.github+json" \\',
+          '  -H "Authorization: Bearer ${GH_TOKEN}" \\',
+          '  -H "X-GitHub-Api-Version: 2022-11-28" \\',
+          '  -H "Content-Type: application/json" \\',
+          '  --data-binary @"$JSON_PAYLOAD")',
+          '',
+          'rm -rf "$STAGING_DIR" "$ZIP_PATH" "$JSON_PAYLOAD"',
+          '',
+          'if [[ "$HTTP_CODE" == "201" || "$HTTP_CODE" == "200" ]]; then',
+          '  echo "Success: Uploaded to ${GH_OWNER}/${GH_REPO}/${REPO_PATH}"',
+          '  rm -f /tmp/gh_resp.txt',
+          '  exit 0',
+          'else',
+          '  echo "Error: GitHub upload failed (HTTP ${HTTP_CODE})" >&2',
+          '  cat /tmp/gh_resp.txt >&2',
+          '  rm -f /tmp/gh_resp.txt',
+          '  exit 1',
+          'fi'
+        ]);
+
+        document.getElementById('gh-script-output').textContent = script.join('\n');
+      } else {
+        var winPaths = paths.indexOf('/var/') === 0
+          ? 'C:\\Hexnode\\Hexnode Agent\\Logs,C:\\hexnodeinstaller,C:\\Hexnode\\Hexnode Updater\\Logs'
+          : paths;
+        var ps = [
+          'param(',
+          '    [string]$GH_OWNER = "' + owner + '",',
+          '    [string]$GH_REPO = "' + repo + '",',
+          '    [string]$GH_FOLDER = "' + folder + '",',
+          '    [string]$GH_TOKEN = "' + token + '",',
+          '    [string]$LOG_PATHS = "' + winPaths + '"',
+          ')',
+          '',
+          '[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12',
+          '',
+          'if ([string]::IsNullOrWhiteSpace($GH_TOKEN) -or $GH_TOKEN -eq "github_pat_PASTE_YOUR_TOKEN_HERE") {',
+          '    Write-Error "Error: Valid GitHub token not configured."',
+          '    exit 1',
+          '}',
+          '',
+          '$hostName = $env:COMPUTERNAME',
+          '$timeStamp = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"',
+          '$serialNumber = (Get-CimInstance -ClassName Win32_BIOS -ErrorAction SilentlyContinue).SerialNumber',
+          'if ([string]::IsNullOrWhiteSpace($serialNumber)) { $serialNumber = "NOSERIAL" }',
+          '$serialNumber = ($serialNumber -replace \'[^a-zA-Z0-9\\-]\', \'\')',
+          '',
+          '$loggedInUser = (Get-CimInstance -ClassName Win32_ComputerSystem -ErrorAction SilentlyContinue).UserName',
+          '$currentUser = if ([string]::IsNullOrWhiteSpace($loggedInUser)) { "SYSTEM" } else { $loggedInUser.Split(\'\\\')[-1] }',
+          '',
+          '$stagingDir = Join-Path $env:TEMP "LogCollect_$timeStamp"',
+          'New-Item -Path $stagingDir -ItemType Directory -Force | Out-Null',
+          '',
+          '$pathsArray = $LOG_PATHS -split \',\' | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne "" }',
+          'foreach ($path in $pathsArray) {',
+          '    if (Test-Path -Path $path) {',
+          '        $folderName = Split-Path -Path $path -Leaf',
+          '        Copy-Item -Path $path -Destination (Join-Path $stagingDir $folderName) -Recurse -Force -ErrorAction SilentlyContinue',
+          '    }',
+          '}',
+          '',
+          '$mdmDiagDir = Join-Path $stagingDir "MDMDiagnostics"',
+          'New-Item -Path $mdmDiagDir -ItemType Directory -Force | Out-Null',
+          'Start-Process -FilePath "MdmDiagnosticsTool.exe" -ArgumentList "-area DeviceProvisioning -cab `"$mdmDiagDir\\MDMDiagReport.cab`"" -Wait -NoNewWindow -ErrorAction SilentlyContinue',
+          '',
+          '$eventLogDir = Join-Path $stagingDir "EventLogs"',
+          'New-Item -Path $eventLogDir -ItemType Directory -Force | Out-Null',
+          'Get-EventLog -LogName System -Newest 500 -ErrorAction SilentlyContinue | Export-Csv -Path (Join-Path $eventLogDir "SystemEvents.csv") -NoTypeInformation',
+          'Get-EventLog -LogName Application -Newest 500 -ErrorAction SilentlyContinue | Export-Csv -Path (Join-Path $eventLogDir "ApplicationEvents.csv") -NoTypeInformation',
+          '',
+          '$zipFileName = "${hostName}_${serialNumber}_${currentUser}_${timeStamp}.zip"',
+          '$zipFilePath = Join-Path $env:TEMP $zipFileName',
+          'Compress-Archive -Path "$stagingDir\\*" -DestinationPath $zipFilePath -Force',
+          '',
+          '$encodedContent = [System.Convert]::ToBase64String([System.IO.File]::ReadAllBytes($zipFilePath))',
+          '$jsonPayload = @{ message = "Windows log upload: $hostName ($serialNumber) at $timeStamp"; content = $encodedContent } | ConvertTo-Json -Compress',
+          '$repoPath = if ([string]::IsNullOrWhiteSpace($GH_FOLDER)) { $zipFileName } else { "$GH_FOLDER/$zipFileName" }',
+          '$apiUrl = "https://api.github.com/repos/$GH_OWNER/$GH_REPO/contents/$repoPath"',
+          '$headers = @{ "Accept" = "application/vnd.github+json"; "Authorization" = "Bearer $GH_TOKEN"; "X-GitHub-Api-Version" = "2022-11-28" }',
+          '',
+          'try {',
+          '    Invoke-RestMethod -Uri $apiUrl -Method Put -Headers $headers -Body $jsonPayload -ContentType "application/json; charset=utf-8" -ErrorAction Stop | Out-Null',
+          '    Write-Output "Success: Logs uploaded to $GH_OWNER/$GH_REPO/$repoPath"',
+          '    $exitCode = 0',
+          '} catch {',
+          '    Write-Error "Error: GitHub upload failed. $($_.Exception.Message)"',
+          '    $exitCode = 1',
+          '} finally {',
+          '    Remove-Item -Path $stagingDir -Recurse -Force -ErrorAction SilentlyContinue',
+          '    Remove-Item -Path $zipFilePath -Force -ErrorAction SilentlyContinue',
+          '}',
+          'exit $exitCode'
+        ].join('\n');
+        document.getElementById('gh-script-output').textContent = ps;
+      }
+    }
+
+    function downloadCollectorScript() {
+      var platform = document.getElementById('gh-platform').value;
+      var code = document.getElementById('gh-script-output').textContent;
+      if (platform === 'macos') {
+        downloadFile('collect_macos_logs.sh', code, 'application/x-sh');
+      } else {
+        downloadFile('Collect-WindowsLogs.ps1', code, 'text/plain;charset=utf-8');
+      }
+    }
+
+    /* Helpers */
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function escapeAttr(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function escapeXml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+    }
+
+    /* Drag & Drop Wiring + Initial Render */
+    (function init() {
+      try {
+        var dz = document.getElementById('dropzone');
+        if (dz) {
+          dz.addEventListener('dragover', function(e) { e.preventDefault(); dz.classList.add('dragover'); });
+          dz.addEventListener('dragleave', function() { dz.classList.remove('dragover'); });
+          dz.addEventListener('drop', function(e) {
+            e.preventDefault();
+            dz.classList.remove('dragover');
+            if (e.dataTransfer && e.dataTransfer.files) handleFiles(e.dataTransfer.files);
+          });
+        }
+        updateStep0Cmd();
+        buildCliCommand();
+        updateBundleCommands();
+        renderDirectory();
+        renderSubsystemRules();
+        renderProfileXml();
+        renderCheatSheet();
+        validatePredicate();
+        renderStylePreview();
+        buildCollectorScript();
+      } catch (err) {
+        console.error('Initialization warning:', err);
+      }
+    })();
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', function() {
+    try {
+      if (typeof updateStep0Cmd === 'function') updateStep0Cmd();
+      if (typeof buildCliCommand === 'function') buildCliCommand();
+      if (typeof updateBundleCommands === 'function') updateBundleCommands();
+      if (typeof renderDirectory === 'function') renderDirectory();
+      if (typeof renderSubsystemRules === 'function') renderSubsystemRules();
+      if (typeof renderProfileXml === 'function') renderProfileXml();
+      if (typeof renderCheatSheet === 'function') renderCheatSheet();
+      if (typeof validatePredicate === 'function') validatePredicate();
+      if (typeof renderStylePreview === 'function') renderStylePreview();
+      if (typeof buildCollectorScript === 'function') buildCollectorScript();
+    } catch (e) {}
+  });
+}
+
+  </script>
+</body>
+</html>
