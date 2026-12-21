@@ -4674,30 +4674,102 @@ fi
     }
 
     async function buildDdmMobileconfigXml() {
-      const bundle = await buildDeclarativeBundle();
-      const base64Declarations = bundle.Declarations.map(decl => ({
-        __plistData: utf8ToBase64(JSON.stringify(decl))
-      }));
-
-      const displayName = document.getElementById('metaDisplayName').value || 'RGM Declarative Profile';
+      const ddmItems = state.activeItems.filter(i => i.schema.protocol === 'ddm');
+      const displayName = document.getElementById('metaDisplayName').value || 'RGM DDM Profile (Classic MDM Compatible)';
       const identifier = document.getElementById('metaIdentifier').value || 'com.rgm.ddm.profile';
       const org = document.getElementById('metaOrg').value || 'RGM IT';
       const targetDeviceType = parseInt(document.getElementById('metaTargetDeviceType').value || '0', 10);
 
+      const classicPayloads = [];
+
+      ddmItems.forEach(item => {
+        const pt = item.schema.payloadType;
+        const vals = cleanObject(item.values);
+        const uid = uuidv4();
+
+        // 1. Safari Extensions -> Classic MDM com.apple.NSExtension
+        if (pt === 'com.apple.configuration.safari.extensions.settings') {
+          const managed = vals.ManagedExtensions || {};
+          const deniedExtPoints = [];
+          const allowedExts = [];
+
+          Object.entries(managed).forEach(([extKey, cfg]) => {
+            const st = cfg?.State || 'Allowed';
+            if (extKey === '*' && st === 'AlwaysOff') {
+              deniedExtPoints.push('com.apple.Safari.web-extension', 'com.apple.Safari.content-blocker');
+            } else if (extKey !== '*' && (st === 'Allowed' || st === 'AlwaysOn')) {
+              const bundleId = extKey.split(' ')[0];
+              allowedExts.push(bundleId);
+            }
+          });
+
+          const nsPayload = {
+            PayloadType: 'com.apple.NSExtension',
+            PayloadVersion: 1,
+            PayloadIdentifier: `${identifier}.safari-extensions.${uid}`,
+            PayloadUUID: uid,
+            PayloadDisplayName: 'Safari Extensions Policy'
+          };
+          if (deniedExtPoints.length) nsPayload.DeniedExtensionPoints = deniedExtPoints;
+          if (allowedExts.length) nsPayload.AllowedExtensions = allowedExts;
+          classicPayloads.push(nsPayload);
+        }
+
+        // 2. Passcode Settings -> Classic MDM com.apple.mobiledevice.passwordpolicy
+        else if (pt === 'com.apple.configuration.passcode.settings') {
+          const pwPayload = {
+            PayloadType: 'com.apple.mobiledevice.passwordpolicy',
+            PayloadVersion: 1,
+            PayloadIdentifier: `${identifier}.passcode.${uid}`,
+            PayloadUUID: uid,
+            PayloadDisplayName: 'Passcode Policy'
+          };
+          if (vals.RequirePasscode !== undefined) pwPayload.forcePIN = vals.RequirePasscode;
+          if (vals.MinimumLength !== undefined) pwPayload.minLength = vals.MinimumLength;
+          if (vals.RequireAlphanumericPasscode !== undefined) pwPayload.requireAlphanumeric = vals.RequireAlphanumericPasscode;
+          if (vals.MinimumComplexCharacters !== undefined) pwPayload.minComplexChars = vals.MinimumComplexCharacters;
+          if (vals.MaximumFailedAttempts !== undefined) pwPayload.maxFailedAttempts = vals.MaximumFailedAttempts;
+          if (vals.MaximumInactivityInMinutes !== undefined) pwPayload.maxInactivity = vals.MaximumInactivityInMinutes;
+          if (vals.MaximumPasscodeAgeInDays !== undefined) pwPayload.maxPINAgeInDays = vals.MaximumPasscodeAgeInDays;
+          if (vals.PasscodeReuseLimit !== undefined) pwPayload.pinHistory = vals.PasscodeReuseLimit;
+          classicPayloads.push(pwPayload);
+        }
+
+        // 3. Safari Settings -> Classic MDM com.apple.Safari
+        else if (pt === 'com.apple.configuration.safari.settings') {
+          const safariPayload = {
+            PayloadType: 'com.apple.Safari',
+            PayloadVersion: 1,
+            PayloadIdentifier: `${identifier}.safari.${uid}`,
+            PayloadUUID: uid,
+            PayloadDisplayName: 'Safari Settings'
+          };
+          if (vals.AllowDisablingFraudWarning === false) safariPayload.WarnAboutFraudulentWebsites = true;
+          if (vals.NewTabStartPage?.HomepageURL) safariPayload.HomePage = vals.NewTabStartPage.HomepageURL;
+          classicPayloads.push(safariPayload);
+        }
+
+        // 4. Fallback: For DDM declarations without a Classic MDM equivalent, wrap as raw declaration
+        else {
+          classicPayloads.push({
+            PayloadType: pt,
+            PayloadVersion: 1,
+            PayloadIdentifier: `${identifier}.${uid}`,
+            PayloadUUID: uid,
+            PayloadDisplayName: item.schema.title,
+            ...vals
+          });
+        }
+      });
+
       const root = {
-        PayloadContent: [{
-          PayloadType: 'com.apple.declarations',
-          PayloadVersion: 1,
-          PayloadIdentifier: `${identifier}.declarations`,
-          PayloadUUID: uuidv4(),
-          PayloadDisplayName: 'Declarative Management',
-          Declarations: base64Declarations
-        }],
-        PayloadDescription: 'Created with RGM Profile Editor',
+        PayloadContent: classicPayloads,
+        PayloadDescription: 'Created with RGM Profile Editor (Classic MDM Compatible)',
         PayloadDisplayName: displayName,
         PayloadIdentifier: identifier,
         PayloadOrganization: org,
         PayloadRemovalDisallowed: false,
+        PayloadScope: 'System',
         PayloadType: 'Configuration',
         PayloadUUID: uuidv4(),
         PayloadVersion: 1
