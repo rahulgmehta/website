@@ -3091,7 +3091,7 @@
         payloadType: 'com.apple.configuration.safari.extensions.settings',
         platforms: ['iOS', 'macOS', 'visionOS'],
         supervision: 'none',
-        description: 'Manages Safari web extensions (Allowed, AlwaysOn, AlwaysOff), Private Browsing extension state, and allowed/denied domains.',
+        description: 'Block all Safari extensions (* = AlwaysOff), allow only specific extensions (allowlist), or block specific extensions (blocklist). Controls State, PrivateBrowsing, and Allowed/DeniedDomains.',
         supportedOS: 'iOS 18.0+, macOS 15.0+, visionOS 2.0+',
         keys: [
           {
@@ -4424,6 +4424,39 @@ fi
       }).join('');
     }
 
+    function applySafariExtPreset(instanceId, presetMode) {
+      const item = state.activeItems.find(i => i.instanceId === instanceId);
+      if (!item) return;
+
+      if (presetMode === 'block_all') {
+        item.values = {
+          ManagedExtensions: {
+            '*': { State: 'AlwaysOff', PrivateBrowsing: 'AlwaysOff' }
+          }
+        };
+      } else if (presetMode === 'allowlist_default_block') {
+        const extId = prompt('Enter allowed extension ID in format "com.vendor.ext (TEAMID)":', 'com.1password.safari (2BUA8C4S2C)');
+        if (!extId || !extId.trim()) return;
+        item.values = {
+          ManagedExtensions: {
+            '*': { State: 'AlwaysOff', PrivateBrowsing: 'AlwaysOff' },
+            [extId.trim()]: { State: 'Allowed', PrivateBrowsing: 'AlwaysOff' }
+          }
+        };
+      } else if (presetMode === 'block_specific') {
+        const extId = prompt('Enter extension ID to block in format "com.vendor.ext (TEAMID)":', 'com.example.extension (ABCD123456)');
+        if (!extId || !extId.trim()) return;
+        item.values = {
+          ManagedExtensions: {
+            '*': { State: 'Allowed', PrivateBrowsing: 'Allowed' },
+            [extId.trim()]: { State: 'AlwaysOff', PrivateBrowsing: 'AlwaysOff' }
+          }
+        };
+      }
+      renderActiveItems();
+      refreshOutput();
+    }
+
     function renderActiveItems() {
       const items = state.activeItems.filter(i => i.schema.protocol === state.protocol);
       const emptyEl = document.getElementById('emptyStage3Notice');
@@ -4462,6 +4495,26 @@ fi
           ${item.schema.supervisionNote ? `
             <div class="px-5 py-2 bg-amber-500/10 border-b border-amber-300/40 flex items-center gap-2 text-[11px] text-amber-900 font-medium">
               <span>ℹ️ ${escapeHtml(item.schema.supervisionNote)}</span>
+            </div>
+          ` : ''}
+
+          ${item.schema.payloadType === 'com.apple.configuration.safari.extensions.settings' ? `
+            <div class="px-5 py-2.5 bg-sky-500/10 border-b border-sky-300/40 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <span class="font-bold text-sky-900">Quick Extension Presets:</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="applySafariExtPreset('${item.instanceId}', 'block_all')"
+                  class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-[10px] cursor-pointer transition">
+                  Block All Extensions (*)
+                </button>
+                <button type="button" onclick="applySafariExtPreset('${item.instanceId}', 'allowlist_default_block')"
+                  class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] cursor-pointer transition">
+                  Block All + Allow Specific
+                </button>
+                <button type="button" onclick="applySafariExtPreset('${item.instanceId}', 'block_specific')"
+                  class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[10px] cursor-pointer transition">
+                  Allow All + Block Specific
+                </button>
+              </div>
             </div>
           ` : ''}
 
