@@ -2801,6 +2801,336 @@
           ASSET_ACCESSIBLE_FIELD
         ]
       },
+    
+      // --- ADDITIONAL DDM DECLARATIONS (release/declarative) ---
+      {
+        protocol: 'ddm',
+        category: 'Accounts',
+        title: 'Account: LDAP',
+        payloadType: 'com.apple.configuration.account.ldap',
+        platforms: ['iOS', 'macOS', 'visionOS'],
+        supervision: 'none',
+        description: 'The declaration to configure a Lightweight Directory Access Protocol (LDAP) account.',
+        supportedOS: 'iOS 15.0+, macOS 13.0+, visionOS 1.1+',
+        keys: [
+          { key: 'VisibleName', title: 'Account name', type: 'string', default: 'Corporate LDAP Directory' },
+          { key: 'HostName', title: 'Server host name', type: 'string', required: true, default: 'ldap.example.com' },
+          { key: 'Port', title: 'Server port', type: 'integer', default: 636 },
+          { key: 'AuthenticationCredentialsAssetReference', title: 'Auth credentials asset reference', type: 'string' }
+        ]
+      },
+      {
+        protocol: 'ddm',
+        category: 'Accounts',
+        title: 'Account: Mail',
+        payloadType: 'com.apple.configuration.account.mail',
+        platforms: ['iOS', 'macOS', 'visionOS'],
+        supervision: 'none',
+        description: 'The declaration to configure a Mail (IMAP/POP) account.',
+        supportedOS: 'iOS 15.0+, macOS 13.0+, visionOS 1.1+',
+        keys: [
+          { key: 'VisibleName', title: 'Account name', type: 'string', default: 'Corporate Mail' },
+          { key: 'UserIdentityAssetReference', title: 'User identity asset reference', type: 'string', default: 'com.example.asset.useridentity' },
+          {
+            key: 'IncomingServer', title: 'Incoming Server (IMAP/POP)', type: 'dictionary', required: true,
+            subkeys: [
+              { key: 'ServerType', title: 'Protocol', type: 'string', required: true, rangelist: ['IMAP', 'POP'], default: 'IMAP' },
+              { key: 'HostName', title: 'Host name', type: 'string', required: true, default: 'imap.example.com' },
+              { key: 'Port', title: 'Port', type: 'integer', default: 993 },
+              { key: 'AuthenticationMethod', title: 'Authentication method', type: 'string', required: true, rangelist: ['None', 'Password', 'CRAMMD5', 'NTLM', 'HTTPMD5'], default: 'Password' }
+            ]
+          },
+          {
+            key: 'OutgoingServer', title: 'Outgoing Server (SMTP)', type: 'dictionary', required: true,
+            subkeys: [
+              { key: 'HostName', title: 'Host name', type: 'string', required: true, default: 'smtp.example.com' },
+              { key: 'Port', title: 'Port', type: 'integer', default: 587 },
+              { key: 'AuthenticationMethod', title: 'Authentication method', type: 'string', required: true, rangelist: ['None', 'Password', 'CRAMMD5', 'NTLM', 'HTTPMD5'], default: 'Password' }
+            ]
+          }
+        ]
+      },
+      {
+        protocol: 'ddm',
+        category: 'Accounts',
+        title: 'Account: Settings',
+        payloadType: 'com.apple.configuration.account.settings',
+        platforms: ['iOS', 'macOS', 'tvOS', 'visionOS', 'watchOS'],
+        supervision: 'partial',
+        supervisionNote: 'Account modification restrictions require a Supervised device.',
+        description: 'The declaration to configure account modification and Apple Account settings.',
+        supportedOS: 'iOS 26.4+, macOS 26.4+, tvOS 26.4+, visionOS 26.4+',
+        keys: [
+          { key: 'AllowAccountModification', title: 'Allow Account Modification', type: 'boolean', default: true },
+          { key: 'AllowFindMyDevice', title: 'Allow Find My Device', type: 'boolean', default: true }
+        ]
+      },
+      {
+        protocol: 'ddm',
+        category: 'Accounts',
+        title: 'Account: Subscribed Calendar',
+        payloadType: 'com.apple.configuration.account.subscribed-calendar',
+        platforms: ['iOS', 'macOS', 'visionOS'],
+        supervision: 'none',
+        description: 'The declaration to configure a subscribed .ics calendar.',
+        supportedOS: 'iOS 15.0+, macOS 13.0+, visionOS 1.1+',
+        keys: [
+          { key: 'VisibleName', title: 'Calendar name', type: 'string', default: 'Company Holidays' },
+          { key: 'CalendarURL', title: 'Calendar URL', type: 'string', required: true, default: 'https://calendar.example.com/holidays.ics' },
+          { key: 'AuthenticationCredentialsAssetReference', title: 'Auth credentials asset reference', type: 'string' }
+        ]
+      },
+      {
+        protocol: 'ddm',
+        category: 'System & Accessibility',
+        title: 'Audio Accessory Settings',
+        payloadType: 'com.apple.configuration.audio-accessory.settings',
+        platforms: ['iOS', 'macOS', 'visionOS'],
+        supervision: 'none',
+        description: 'The declaration to configure audio accessory settings.',
+        supportedOS: 'iOS 26.0+, macOS 26.0+, visionOS 26.0+',
+        keys: [
+          {
+            key: 'TemporaryPairing', title: 'Temporary Pairing', type: 'dictionary',
+            subkeys: [
+              { key: 'Disabled', title: 'Disable temporary audio pairing', type: 'boolean', default: false }
+            ]
+          }
+        ]
+      },
+      {
+        protocol: 'ddm',
+        category: 'System & Accessibility',
+        title: 'Battery Settings',
+        payloadType: 'com.apple.configuration.battery.settings',
+        platforms: ['iOS', 'macOS'],
+        supervision: 'partial',
+        supervisionNote: 'Managed battery optimization controls may require supervision.',
+        description: 'The declaration to configure battery settings.',
+        supportedOS: 'iOS 26.0+, macOS 26.0+',
+        keys: [
+          { key: 'ChargeLimit', title: 'Maximum Charge Limit (%)', type: 'integer', default: 100 }
+        ]
+      },
+      {
+        protocol: 'ddm',
+        category: 'System & Accessibility',
+        title: 'Content Caching (DDM)',
+        payloadType: 'com.apple.configuration.content-caching',
+        platforms: ['macOS'],
+        supervision: 'none',
+        description: 'The declaration to configure the Content Caching service on macOS.',
+        supportedOS: 'macOS 15.0+',
+        keys: [
+          { key: 'CacheLimit', title: 'Cache Limit (bytes, 0 = unlimited)', type: 'integer', default: 0 },
+          { key: 'DataPath', title: 'Cache Data Path', type: 'string', default: '/Library/Application Support/Apple/AssetCache/Data' },
+          { key: 'AllowPersonalCaching', title: 'Allow Personal iCloud Caching', type: 'boolean', default: true },
+          { key: 'AllowSharedCaching', title: 'Allow Shared Content Caching', type: 'boolean', default: true }
+        ]
+      },
+      {
+        protocol: 'ddm',
+        category: 'System & Accessibility',
+        title: 'Disk Management Settings',
+        payloadType: 'com.apple.configuration.diskmanagement.settings',
+        platforms: ['macOS'],
+        supervision: 'required',
+        supervisionNote: 'Disk management restrictions require a Supervised Mac.',
+        description: 'The declaration to configure disk management settings on the device.',
+        supportedOS: 'macOS 15.0+ (Supervised)',
+        keys: [
+          {
+            key: 'Restrictions', title: 'Disk Restrictions', type: 'dictionary',
+            subkeys: [
+              { key: 'ExternalStorage', title: 'External Storage', type: 'string', rangelist: ['Allowed', 'Disallowed', 'ReadOnly'], default: 'Allowed' },
+              { key: 'NetworkStorage', title: 'Network Storage', type: 'string', rangelist: ['Allowed', 'Disallowed', 'ReadOnly'], default: 'Allowed' }
+            ]
+          }
+        ]
+      },
+      {
+        protocol: 'ddm',
+        category: 'System & Accessibility',
+        title: 'Migration Assistant Settings',
+        payloadType: 'com.apple.configuration.migration-assistant.settings',
+        platforms: ['macOS'],
+        supervision: 'none',
+        description: 'The declaration to configure Migration Assistant settings during Setup Assistant on macOS.',
+        supportedOS: 'macOS 26.4+',
+        keys: [
+          { key: 'ShouldDoManagedMigration', title: 'Enable Managed Migration Assistant', type: 'boolean', required: true, default: true },
+          { key: 'ShouldMigrateSecurityPrivacySettings', title: 'Migrate Security & Privacy Settings', type: 'boolean', required: true, default: false },
+          { key: 'ExcludedAccounts', title: 'Excluded User Account Short Names', type: 'array', itemType: 'string' },
+          { key: 'ExcludedPaths', title: 'Excluded Home-Relative Paths (trailing / for dirs)', type: 'array', itemType: 'string' },
+          { key: 'RequiredPaths', title: 'Required Home-Relative Paths (trailing / for dirs)', type: 'array', itemType: 'string' }
+        ]
+      },
+      {
+        protocol: 'ddm',
+        category: 'Management & Assets',
+        title: 'Legacy Profile',
+        payloadType: 'com.apple.configuration.legacy',
+        platforms: ['iOS', 'macOS', 'tvOS', 'visionOS', 'watchOS'],
+        supervision: 'none',
+        description: 'Installs a classic .mobileconfig configuration profile via Declarative Device Management.',
+        supportedOS: 'iOS 15.0+, macOS 13.0+, tvOS 16.0+, visionOS 1.1+, watchOS 10.0+',
+        keys: [
+          { key: 'ProfileURL', title: 'HTTPS URL to .mobileconfig Profile', type: 'string', required: true, default: 'https://mdm.example.com/profiles/legacy.mobileconfig' }
+        ]
+      },
+      {
+        protocol: 'ddm',
+        category: 'Management & Assets',
+        title: 'Legacy Interactive Profile',
+        payloadType: 'com.apple.configuration.legacy.interactive',
+        platforms: ['iOS', 'macOS', 'tvOS', 'visionOS', 'watchOS'],
+        supervision: 'none',
+        description: 'Installs an interactive legacy configuration profile requiring user input via DDM.',
+        supportedOS: 'iOS 15.0+, macOS 13.0+, tvOS 16.0+, visionOS 1.1+, watchOS 10.0+',
+        keys: [
+          { key: 'ProfileURL', title: 'HTTPS URL to .mobileconfig Profile', type: 'string', required: true, default: 'https://mdm.example.com/profiles/interactive.mobileconfig' },
+          { key: 'VisibleName', title: 'Visible Profile Name', type: 'string', required: true, default: 'Interactive Legacy Profile' }
+        ]
+      },
+      {
+        protocol: 'ddm',
+        category: 'System & Accessibility',
+        title: 'Math Settings',
+        payloadType: 'com.apple.configuration.math.settings',
+        platforms: ['iOS', 'macOS', 'visionOS'],
+        supervision: 'partial',
+        supervisionNote: 'Calculator math restrictions require a Supervised device.',
+        description: 'Configures Calculator Math Notes, basic/scientific modes, and system behavior.',
+        supportedOS: 'iOS 18.0+, macOS 15.0+, visionOS 2.0+',
+        keys: [
+          {
+            key: 'Calculator', title: 'Calculator Settings', type: 'dictionary',
+            subkeys: [
+              { key: 'InputModes', title: 'Input Modes', type: 'kv_map' },
+              { key: 'SystemBehavior', title: 'System Behavior', type: 'kv_map' }
+            ]
+          }
+        ]
+      },
+      {
+        protocol: 'ddm',
+        category: 'Security & Passcode',
+        title: 'Security: Certificate',
+        payloadType: 'com.apple.configuration.security.certificate',
+        platforms: ['iOS', 'macOS', 'tvOS', 'visionOS', 'watchOS'],
+        supervision: 'none',
+        description: 'Installs a root or intermediate certificate referenced by a DDM credential asset.',
+        supportedOS: 'iOS 17.0+, macOS 14.0+, tvOS 17.0+, visionOS 1.1+, watchOS 10.0+',
+        keys: [
+          { key: 'CredentialAssetReference', title: 'Credential Certificate Asset Reference', type: 'string', required: true, default: 'com.example.asset.cert.root' }
+        ]
+      },
+      {
+        protocol: 'ddm',
+        category: 'Security & Passcode',
+        title: 'Security: Identity',
+        payloadType: 'com.apple.configuration.security.identity',
+        platforms: ['iOS', 'macOS', 'tvOS', 'visionOS', 'watchOS'],
+        supervision: 'none',
+        description: 'Installs a client identity (PKCS #12, SCEP, or ACME) referenced by a DDM credential asset.',
+        supportedOS: 'iOS 17.0+, macOS 14.0+, tvOS 17.0+, visionOS 1.1+, watchOS 10.0+',
+        keys: [
+          { key: 'CredentialAssetReference', title: 'Credential Identity Asset Reference', type: 'string', required: true, default: 'com.example.asset.identity.client' },
+          { key: 'AllowAllAppsAccess', title: 'Allow All Apps Access to Private Key (macOS)', type: 'boolean', default: false },
+          { key: 'KeyIsExtractable', title: 'Private Key Extractable in Keychain (macOS)', type: 'boolean', default: true }
+        ]
+      },
+      {
+        protocol: 'ddm',
+        category: 'Management & Assets',
+        title: 'Service Configuration Files',
+        payloadType: 'com.apple.configuration.services.configuration-files',
+        platforms: ['macOS'],
+        supervision: 'none',
+        description: 'Deploys system service configuration files (e.g., sshd, sudoers, pam.d) via a DDM data asset on macOS.',
+        supportedOS: 'macOS 14.0+',
+        keys: [
+          { key: 'ServiceType', title: 'Target Service Type', type: 'string', required: true, default: 'com.apple.sshd' },
+          { key: 'DataAssetReference', title: 'Data Asset Reference (zip archive)', type: 'string', required: true, default: 'com.example.asset.data.sshd-config' }
+        ]
+      },
+      // --- ALL SAFARI DECLARATIVE DEVICE MANAGEMENT (DDM) DECLARATIONS ---
+      {
+        protocol: 'ddm',
+        category: 'Apps & Web',
+        title: 'Safari: Settings',
+        payloadType: 'com.apple.configuration.safari.settings',
+        platforms: ['iOS', 'macOS', 'visionOS'],
+        supervision: 'partial',
+        supervisionNote: 'AllowHistoryClearing, AllowPrivateBrowsing, AllowSummary, AllowJavaScript, and AllowPopups require a Supervised device.',
+        description: 'Configures Safari browsing policies, cookie handling, start page, fraud warnings, JavaScript, pop-ups, and per-domain website privacy permissions.',
+        supportedOS: 'iOS 26.0+, iPadOS 26.0+, macOS 26.0+, visionOS 26.0+',
+        keys: [
+          { key: 'AcceptCookies', title: 'Cookie Management Policy', type: 'string', rangelist: ['Never', 'CurrentWebsite', 'VisitedWebsites', 'Always'], default: 'CurrentWebsite' },
+          { key: 'AllowDisablingFraudWarning', title: 'Allow Disabling Fraud Warnings (false forces warnings on)', type: 'boolean', default: true },
+          { key: 'AllowHistoryClearing', title: 'Allow Clearing Browsing History (Supervised)', type: 'boolean', default: true },
+          { key: 'AllowJavaScript', title: 'Allow JavaScript Execution (iOS/iPadOS Supervised)', type: 'boolean', default: true },
+          { key: 'AllowPopups', title: 'Allow Pop-Ups (iOS/iPadOS Supervised)', type: 'boolean', default: true },
+          { key: 'AllowPrivateBrowsing', title: 'Allow Private Browsing (Supervised)', type: 'boolean', default: true },
+          { key: 'AllowSummary', title: 'Allow Content Summarisation (Supervised)', type: 'boolean', default: true },
+          {
+            key: 'NewTabStartPage', title: 'New Tab / Start Page Configuration', type: 'dictionary',
+            subkeys: [
+              { key: 'PageType', title: 'Start Page Type', type: 'string', rangelist: ['Start', 'Home', 'Extension'], default: 'Start' },
+              { key: 'HomepageURL', title: 'Homepage URL (when PageType = Home)', type: 'string', default: 'https://www.example.com' },
+              { key: 'ExtensionIdentifier', title: 'Extension Bundle ID (when PageType = Extension)', type: 'string' }
+            ]
+          },
+          { key: 'Privacy', title: 'Per-Domain Website Privacy Defaults (key = domain)', type: 'kv_map' }
+        ]
+      },
+      {
+        protocol: 'ddm',
+        category: 'Apps & Web',
+        title: 'Safari: Extension Settings',
+        payloadType: 'com.apple.configuration.safari.extensions.settings',
+        platforms: ['iOS', 'macOS', 'visionOS'],
+        supervision: 'none',
+        description: 'Manages Safari web extensions (Allowed, AlwaysOn, AlwaysOff), Private Browsing extension state, and allowed/denied domains.',
+        supportedOS: 'iOS 18.0+, macOS 15.0+, visionOS 2.0+',
+        keys: [
+          {
+            key: 'ManagedExtensions', title: 'Managed Extensions (key = "com.example.ext (TEAMID)" or "*")', type: 'dynamic_dict',
+            subkeys: [
+              { key: 'State', title: 'Extension State', type: 'string', rangelist: ['Allowed', 'AlwaysOn', 'AlwaysOff'], default: 'Allowed' },
+              { key: 'PrivateBrowsing', title: 'Private Browsing State', type: 'string', rangelist: ['Allowed', 'AlwaysOn', 'AlwaysOff'], default: 'Allowed' },
+              { key: 'AllowedDomains', title: 'Allowed Domains', type: 'array', itemType: 'string' },
+              { key: 'DeniedDomains', title: 'Denied Domains', type: 'array', itemType: 'string' }
+            ]
+          }
+        ]
+      },
+      {
+        protocol: 'ddm',
+        category: 'Apps & Web',
+        title: 'Safari: Bookmarks',
+        payloadType: 'com.apple.configuration.safari.bookmarks',
+        platforms: ['iOS', 'macOS', 'visionOS'],
+        supervision: 'none',
+        description: 'Configures managed Safari bookmarks and nested folders.',
+        supportedOS: 'iOS 26.0+, iPadOS 26.0+, macOS 26.0+, visionOS 26.0+',
+        keys: [
+          {
+            key: 'ManagedBookmarks', title: 'Managed Bookmark Groups', type: 'array', itemType: 'dictionary', required: true,
+            subkeys: [
+              { key: 'GroupIdentifier', title: 'Group Identifier', type: 'string', required: true, default: 'com.rgm.safari.bookmarks' },
+              { key: 'Title', title: 'Folder / Group Title', type: 'string', required: true, default: 'Corporate Bookmarks' },
+              {
+                key: 'Bookmarks', title: 'Bookmarks', type: 'array', itemType: 'dictionary', required: true,
+                subkeys: [
+                  { key: 'Title', title: 'Bookmark Title', type: 'string', required: true, default: 'Employee Portal' },
+                  { key: 'URL', title: 'Bookmark URL', type: 'string', required: true, default: 'https://portal.example.com' }
+                ]
+              }
+            ]
+          }
+        ]
+      },
     ];
 
     // =========================================================================
@@ -3512,24 +3842,28 @@ fi
     function buildDefaultValues(keys) {
       const obj = {};
       (keys || []).forEach(k => {
+        if (!k.required) return; // Opt-in only: do NOT auto-add optional keys
+
         if (k.type === 'dictionary' && k.subkeys) {
-          if (k.required) obj[k.key] = buildDefaultValues(k.subkeys);
+          obj[k.key] = buildDefaultValues(k.subkeys);
         } else if (k.type === 'array') {
           if (k.default !== undefined) obj[k.key] = JSON.parse(JSON.stringify(k.default));
-          else if (k.required) {
-            if (k.itemType === 'dictionary') obj[k.key] = [buildDefaultValues(k.subkeys)];
-            else if (k.itemType === 'array') obj[k.key] = [[buildDefaultValues(k.subkeys)]];
-            else if (k.itemType === 'data') obj[k.key] = [{ __plistData: '' }];
-            else obj[k.key] = [''];
-          }
+          else if (k.itemType === 'dictionary') obj[k.key] = [buildDefaultValues(k.subkeys)];
+          else if (k.itemType === 'array') obj[k.key] = [[buildDefaultValues(k.subkeys)]];
+          else if (k.itemType === 'data') obj[k.key] = [{ __plistData: '' }];
+          else obj[k.key] = [''];
         } else if (k.default !== undefined && k.default !== '') {
           obj[k.key] = k.default;
-        } else if (k.required) {
-          if (k.type === 'boolean') obj[k.key] = false;
-          else if (k.type === 'integer' || k.type === 'real') obj[k.key] = 0;
-          else if (k.type === 'data') obj[k.key] = { __plistData: '' };
-          else if (k.type === 'date') obj[k.key] = { __plistDate: '' };
-          else obj[k.key] = k.rangelist ? k.rangelist[0] : '';
+        } else if (k.type === 'boolean') {
+          obj[k.key] = false;
+        } else if (k.type === 'integer' || k.type === 'real') {
+          obj[k.key] = 0;
+        } else if (k.type === 'data') {
+          obj[k.key] = { __plistData: '' };
+        } else if (k.type === 'date') {
+          obj[k.key] = { __plistDate: '' };
+        } else {
+          obj[k.key] = k.rangelist ? k.rangelist[0] : '';
         }
       });
       return obj;
@@ -3616,6 +3950,57 @@ fi
       else if (fieldType === 'string') parsed = rawVal === '' ? undefined : String(rawVal);
 
       setNestedValue(item.values, path, parsed);
+      refreshOutput();
+    }
+
+    function toggleKeyIncluded(instanceId, pathJson, keyDefJson, isIncluded) {
+      const item = state.activeItems.find(i => i.instanceId === instanceId);
+      if (!item) return;
+      const path = JSON.parse(pathJson);
+      const k = JSON.parse(keyDefJson);
+
+      if (!isIncluded) {
+        setNestedValue(item.values, path, undefined);
+      } else {
+        if (k.type === 'boolean') {
+          setNestedValue(item.values, path, k.default !== undefined ? Boolean(k.default) : false);
+        } else if (k.type === 'integer' || k.type === 'real') {
+          setNestedValue(item.values, path, k.default !== undefined ? k.default : (k.rangelist ? k.rangelist[0] : 0));
+        } else if (k.type === 'array') {
+          setNestedValue(item.values, path, k.default !== undefined ? JSON.parse(JSON.stringify(k.default)) : ['']);
+        } else if (k.type === 'data') {
+          setNestedValue(item.values, path, { __plistData: '' });
+        } else if (k.type === 'date') {
+          setNestedValue(item.values, path, { __plistDate: '' });
+        } else {
+          setNestedValue(item.values, path, k.default !== undefined ? k.default : (k.rangelist ? k.rangelist[0] : ''));
+        }
+      }
+      renderActiveItems();
+      refreshOutput();
+    }
+
+    function setAllKeysIncluded(instanceId, includeAll) {
+      const item = state.activeItems.find(i => i.instanceId === instanceId);
+      if (!item) return;
+      if (!includeAll) {
+        item.values = buildDefaultValues(item.schema.keys);
+      } else {
+        (item.schema.keys || []).forEach(k => {
+          if (k.type === 'dictionary' && k.subkeys) {
+            if (item.values[k.key] === undefined) item.values[k.key] = buildDefaultValues(k.subkeys);
+          } else if (k.type === 'array') {
+            item.values[k.key] = k.default !== undefined ? JSON.parse(JSON.stringify(k.default)) : [''];
+          } else if (k.type === 'boolean') {
+            item.values[k.key] = k.default !== undefined ? Boolean(k.default) : false;
+          } else if (k.type === 'integer' || k.type === 'real') {
+            item.values[k.key] = k.default !== undefined ? k.default : (k.rangelist ? k.rangelist[0] : 0);
+          } else if (k.type === 'string') {
+            item.values[k.key] = k.default !== undefined ? k.default : (k.rangelist ? k.rangelist[0] : '');
+          }
+        });
+      }
+      renderActiveItems();
       refreshOutput();
     }
 
@@ -3957,17 +4342,25 @@ fi
         }
 
         if (k.type === 'boolean') {
-          const checked = val !== undefined ? Boolean(val) : (k.default !== undefined ? Boolean(k.default) : false);
+          const isIncluded = val !== undefined;
+          const checked = isIncluded ? Boolean(val) : (k.default !== undefined ? Boolean(k.default) : false);
+          const keyDefStr = escapeHtml(JSON.stringify({ type: k.type, default: k.default }));
           return `
-            <div class="flex items-start justify-between gap-4 py-1.5 border-b border-white/60 last:border-0">
-              <div>
-                <div class="text-xs font-bold text-[#0F1E36]">
-                  ${escapeHtml(k.title || k.key)}
-                  <span class="text-[10px] text-[#0F1E36]/65 font-normal ml-1">${escapeHtml(k.key)}</span>
+            <div class="flex items-start justify-between gap-4 py-2 px-2.5 rounded-xl border ${isIncluded ? 'bg-white/80 border-amber-400/60' : 'bg-white/30 border-white/50 opacity-70'}">
+              <div class="flex items-start gap-2.5">
+                <input type="checkbox" ${isIncluded || k.required ? 'checked' : ''} ${k.required ? 'disabled' : ''}
+                  onchange="toggleKeyIncluded('${item.instanceId}', '${pathStr}', '${keyDefStr}', this.checked)"
+                  class="mt-0.5 rounded border-[#0F1E36]/30 text-amber-600 cursor-pointer" title="Include this key in the profile" />
+                <div>
+                  <div class="text-xs font-bold text-[#0F1E36]">
+                    ${escapeHtml(k.title || k.key)}
+                    <span class="text-[10px] text-[#0F1E36]/65 font-normal ml-1">${escapeHtml(k.key)}</span>
+                  </div>
+                  ${!isIncluded && !k.required ? `<div class="text-[10px] text-[#0F1E36]/55">Not included in export — check box to apply</div>` : ''}
                 </div>
               </div>
-              <label class="relative inline-flex items-center cursor-pointer shrink-0 mt-0.5">
-                <input type="checkbox" ${checked ? 'checked' : ''}
+              <label class="relative inline-flex items-center ${isIncluded || k.required ? 'cursor-pointer' : 'pointer-events-none opacity-40'} shrink-0 mt-0.5">
+                <input type="checkbox" ${checked ? 'checked' : ''} ${isIncluded || k.required ? '' : 'disabled'}
                   onchange="updateField('${item.instanceId}', '${pathStr}', this.checked, 'boolean')" class="sr-only peer">
                 <div class="w-9 h-5 bg-slate-300/80 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:shadow-xs after:transition-all peer-checked:bg-amber-600"></div>
               </label>
@@ -3976,39 +4369,56 @@ fi
         }
 
         if (k.rangelist && k.rangelist.length) {
-          const current = val !== undefined ? val : (k.default !== undefined ? k.default : '');
+          const isIncluded = val !== undefined;
+          const current = isIncluded ? val : (k.default !== undefined ? k.default : k.rangelist[0]);
+          const keyDefStr = escapeHtml(JSON.stringify({ type: k.type || 'string', default: k.default, rangelist: k.rangelist }));
           return `
-            <div class="space-y-1">
-              <label class="block text-xs font-bold text-[#0F1E36]">
-                ${escapeHtml(k.title || k.key)}
-                <span class="text-[10px] text-[#0F1E36]/65 font-normal ml-1">${escapeHtml(k.key)}</span>
-                ${k.required ? '<span class="text-rose-500 ml-0.5">*</span>' : ''}
-              </label>
-              <select onchange="updateField('${item.instanceId}', '${pathStr}', this.value, '${k.type || 'string'}')"
-                class="liquid-input w-full px-3 py-1.5 text-xs rounded-xl">
-                ${!k.required ? `<option value="">-- Default / Unset --</option>` : ''}
-                ${k.rangelist.map(opt => `<option value="${escapeHtml(opt)}" ${String(current) === String(opt) ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('')}
-              </select>
+            <div class="space-y-1.5 p-2.5 rounded-xl border ${isIncluded || k.required ? 'bg-white/80 border-amber-400/60' : 'bg-white/30 border-white/50 opacity-70'}">
+              <div class="flex items-center gap-2">
+                <input type="checkbox" ${isIncluded || k.required ? 'checked' : ''} ${k.required ? 'disabled' : ''}
+                  onchange="toggleKeyIncluded('${item.instanceId}', '${pathStr}', '${keyDefStr}', this.checked)"
+                  class="rounded border-[#0F1E36]/30 text-amber-600 cursor-pointer" title="Include this key in the profile" />
+                <label class="block text-xs font-bold text-[#0F1E36]">
+                  ${escapeHtml(k.title || k.key)}
+                  <span class="text-[10px] text-[#0F1E36]/65 font-normal ml-1">${escapeHtml(k.key)}</span>
+                  ${k.required ? '<span class="text-rose-500 ml-0.5">*</span>' : ''}
+                </label>
+              </div>
+              ${isIncluded || k.required ? `
+                <select onchange="updateField('${item.instanceId}', '${pathStr}', this.value, '${k.type || 'string'}')"
+                  class="liquid-input w-full px-3 py-1.5 text-xs rounded-xl">
+                  ${k.rangelist.map(opt => `<option value="${escapeHtml(opt)}" ${String(current) === String(opt) ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('')}
+                </select>
+              ` : `<div class="text-[10px] text-[#0F1E36]/55 pl-6">Not included in export — check box to apply</div>`}
             </div>
           `;
         }
 
+        const isIncluded = val !== undefined;
         const inputType = (k.type === 'integer' || k.type === 'real') ? 'number' : 'text';
         const displayVal = (val && typeof val === 'object' && val.__plistData !== undefined) ? val.__plistData :
                            (val && typeof val === 'object' && val.__plistDate !== undefined) ? val.__plistDate :
                            (val !== undefined ? val : '');
         const tagHint = k.type === 'data' ? ' (<data> Base64)' : (k.type === 'date' ? ' (<date> ISO 8601)' : '');
+        const keyDefStr = escapeHtml(JSON.stringify({ type: k.type || 'string', default: k.default }));
         return `
-          <div class="space-y-1">
-            <label class="block text-xs font-bold text-[#0F1E36]">
-              ${escapeHtml(k.title || k.key)}
-              <span class="text-[10px] text-[#0F1E36]/65 font-normal ml-1">${escapeHtml(k.key)}${tagHint}</span>
-              ${k.required ? '<span class="text-rose-500 ml-0.5">*</span>' : ''}
-            </label>
-            <input type="${inputType}" step="${k.type === 'real' ? 'any' : '1'}" value="${escapeHtml(displayVal)}"
-              placeholder="${k.default !== undefined && k.default !== '' ? 'Default: ' + escapeHtml(k.default) : 'Enter ' + escapeHtml(k.key)}"
-              oninput="updateField('${item.instanceId}', '${pathStr}', this.value, '${k.type || 'string'}')"
-              class="liquid-input w-full px-3 py-1.5 text-xs rounded-xl" />
+          <div class="space-y-1.5 p-2.5 rounded-xl border ${isIncluded || k.required ? 'bg-white/80 border-amber-400/60' : 'bg-white/30 border-white/50 opacity-70'}">
+            <div class="flex items-center gap-2">
+              <input type="checkbox" ${isIncluded || k.required ? 'checked' : ''} ${k.required ? 'disabled' : ''}
+                onchange="toggleKeyIncluded('${item.instanceId}', '${pathStr}', '${keyDefStr}', this.checked)"
+                class="rounded border-[#0F1E36]/30 text-amber-600 cursor-pointer" title="Include this key in the profile" />
+              <label class="block text-xs font-bold text-[#0F1E36]">
+                ${escapeHtml(k.title || k.key)}
+                <span class="text-[10px] text-[#0F1E36]/65 font-normal ml-1">${escapeHtml(k.key)}${tagHint}</span>
+                ${k.required ? '<span class="text-rose-500 ml-0.5">*</span>' : ''}
+              </label>
+            </div>
+            ${isIncluded || k.required ? `
+              <input type="${inputType}" step="${k.type === 'real' ? 'any' : '1'}" value="${escapeHtml(displayVal)}"
+                placeholder="${k.default !== undefined && k.default !== '' ? 'Default: ' + escapeHtml(k.default) : 'Enter ' + escapeHtml(k.key)}"
+                oninput="updateField('${item.instanceId}', '${pathStr}', this.value, '${k.type || 'string'}')"
+                class="liquid-input w-full px-3 py-1.5 text-xs rounded-xl" />
+            ` : `<div class="text-[10px] text-[#0F1E36]/55 pl-6">Not included in export — check box to apply</div>`}
           </div>
         `;
       }).join('');
@@ -4038,6 +4448,8 @@ fi
               <div class="text-[11px] text-[#0F1E36]/75 mt-0.5">${escapeHtml(item.schema.supportedOS || '')}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="setAllKeysIncluded('${item.instanceId}', true)" class="px-2 py-1 rounded-xl text-[10px] font-bold text-amber-700 bg-white/70 hover:bg-white border border-white cursor-pointer">Select All</button>
+              <button type="button" onclick="setAllKeysIncluded('${item.instanceId}', false)" class="px-2 py-1 rounded-xl text-[10px] font-bold text-[#0F1E36]/70 bg-white/70 hover:bg-white border border-white cursor-pointer">Clear All</button>
               <button type="button" onclick="toggleItemTechMeta('${item.instanceId}')" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold text-[#0F1E36]/75 hover:text-[#0F1E36] bg-white/60 hover:bg-white border border-white transition cursor-pointer">
                 ${item.showTechMeta ? 'Hide IDs' : 'IDs'}
               </button>
