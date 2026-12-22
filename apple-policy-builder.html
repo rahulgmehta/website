@@ -502,23 +502,55 @@
         </div>
       </div>
 
-      <!-- Quick Start Shortcuts & Next Action -->
-      <div class="liquid-well rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs font-medium text-[#0F1E36]/75">Quick-start presets:</span>
-          <button type="button" onclick="loadStarterEssentials()" class="px-3.5 py-1.5 rounded-xl bg-white/80 hover:bg-white border border-white text-xs font-semibold text-[#0F1E36] shadow-2xs flex items-center gap-1.5 transition cursor-pointer">
-            <span>📶 Wi-Fi + Passcode Starter</span>
-          </button>
-          <button type="button" onclick="loadEnterpriseAppsPreset()" class="px-3.5 py-1.5 rounded-xl bg-white/80 hover:bg-white border border-white text-xs font-semibold text-[#0F1E36] shadow-2xs flex items-center gap-1.5 transition cursor-pointer">
-            <span>🖥️ macOS Enterprise Apps Suite</span>
-          </button>
-          <button type="button" onclick="loadMergedMacOSBundle()" class="px-3.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-300/70 text-xs font-bold text-sky-950 shadow-2xs flex items-center gap-1.5 transition cursor-pointer">
-            <span>📦 Merged macOS Bundle (6 Policies)</span>
+      <!-- Larger Quick-Start Preset Cards -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#0F1E36]/65">Or Start Immediately with a Ready-to-Deploy Bundle</h3>
+          <button type="button" onclick="goToStep(2)" class="liquid-btn-primary px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+            <span id="stage1NextBtnText">Next: Choose Policies →</span>
           </button>
         </div>
-        <button type="button" onclick="goToStep(2)" class="liquid-btn-primary px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
-          <span id="stage1NextBtnText">Next: Choose Policies →</span>
-        </button>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <button type="button" onclick="loadOneDriveCleanPreset()" class="liquid-card p-4 rounded-2xl text-left flex items-start gap-3 cursor-pointer border-sky-300/70">
+            <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-800 flex items-center justify-center shrink-0 text-lg border border-sky-200">☁️</div>
+            <div>
+              <div class="text-xs font-bold text-[#0F1E36]">macOS OneDrive Bundle</div>
+              <div class="text-[11px] text-[#0F1E36]/70 mt-0.5 leading-snug">4 payloads: TCC, OneDrive KFM, Login Items &amp; Updater with live Tenant ID &amp; Org examples.</div>
+            </div>
+          </button>
+
+          <button type="button" onclick="loadSudoDdmPreset()" class="liquid-card p-4 rounded-2xl text-left flex items-start gap-3 cursor-pointer border-indigo-300/70">
+            <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-800 flex items-center justify-center shrink-0 text-lg border border-indigo-200">🔐</div>
+            <div>
+              <div class="text-xs font-bold text-[#0F1E36]">DDM sudo Bundle</div>
+              <div class="text-[11px] text-[#0F1E36]/70 mt-0.5 leading-snug">com.rgm.asset.sudo + com.rgm.config.sudo with nested Authentication ready for JSON export.</div>
+            </div>
+          </button>
+
+          <button type="button" onclick="loadMergedMacOSBundle()" class="liquid-card p-4 rounded-2xl text-left flex items-start gap-3 cursor-pointer">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-800 flex items-center justify-center shrink-0 text-lg border border-emerald-200">📦</div>
+            <div>
+              <div class="text-xs font-bold text-[#0F1E36]">Merged macOS Bundle (6 Policies)</div>
+              <div class="text-[11px] text-[#0F1E36]/70 mt-0.5 leading-snug">802.1X, FileVault, Gatekeeper, Screensaver, Xsan &amp; Login Window combined.</div>
+            </div>
+          </button>
+
+          <button type="button" onclick="loadStarterEssentials()" class="liquid-card p-4 rounded-2xl text-left flex items-start gap-3 cursor-pointer">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-800 flex items-center justify-center shrink-0 text-lg border border-amber-200">📶</div>
+            <div>
+              <div class="text-xs font-bold text-[#0F1E36]">Wi-Fi + Passcode Starter</div>
+              <div class="text-[11px] text-[#0F1E36]/70 mt-0.5 leading-snug">Essential corporate Wi-Fi and device passcode baseline for all Apple platforms.</div>
+            </div>
+          </button>
+
+          <button type="button" onclick="loadEnterpriseAppsPreset()" class="liquid-card p-4 rounded-2xl text-left flex items-start gap-3 cursor-pointer sm:col-span-2">
+            <div class="w-10 h-10 rounded-xl bg-slate-500/15 text-[#0F1E36] flex items-center justify-center shrink-0 text-lg border border-slate-300">🖥️</div>
+            <div>
+              <div class="text-xs font-bold text-[#0F1E36]">macOS Enterprise Apps Suite</div>
+              <div class="text-[11px] text-[#0F1E36]/70 mt-0.5 leading-snug">Pre-loads Chrome, Edge, Firefox, Outlook, Google Drive &amp; Claude for Desktop managed preference policies.</div>
+            </div>
+          </button>
+        </div>
       </div>
     </div>
   </section>
@@ -623,6 +655,87 @@
               <label class="block text-[11px] font-bold text-[#0F1E36]/90 mb-1" id="metaExtraLabel">Install Scope (System / User)</label>
               <input id="metaScopeOrActivation" type="text" value="System" oninput="refreshOutput()"
                 class="liquid-input w-full px-3 py-1.5 text-xs rounded-xl" />
+            </div>
+          </div>
+
+          <!-- Plain-English Simple Mode Form for OneDrive (auto-shown when OneDrive Bundle is active) -->
+          <div id="oneDriveSimplePanel" class="hidden mt-3 pt-3 border-t border-sky-300/60 space-y-3">
+            <div class="bg-sky-50/90 border border-sky-200 rounded-2xl p-4 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold text-[#0F1E36]">Microsoft OneDrive — Simple Setup</h3>
+                  <p class="text-[11px] text-[#0F1E36]/75">Fill in the plain-English options below. Security permissions and login items are configured automatically in the background.</p>
+                </div>
+                <button type="button" id="toggleOdTechBtn" onclick="toggleOneDriveTechPayloads()"
+                  class="px-3 py-1.5 rounded-xl bg-white hover:bg-sky-100 border border-sky-300 text-[11px] font-bold text-sky-900 cursor-pointer transition">
+                  Show Advanced Technical Payloads
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-[#0F1E36] mb-1">Company Name</label>
+                  <input id="odSimpleOrg" type="text" value="Example Ltd" oninput="syncOneDriveSimpleForm()"
+                    placeholder="e.g. Example Ltd" class="liquid-input w-full px-3 py-1.5 text-xs rounded-xl" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-[#0F1E36] mb-1">Microsoft 365 Tenant ID</label>
+                  <input id="odSimpleTenant" type="text" value="YOUR-TENANT-ID-HERE" oninput="syncOneDriveSimpleForm()"
+                    placeholder="e.g. 2844424a-a292-425a-96b4-1cd2746d59e8"
+                    class="liquid-input w-full px-3 py-1.5 text-xs font-mono rounded-xl border-sky-400/70" />
+                  <p class="text-[10px] text-[#0F1E36]/65 mt-1">Where to find it: Microsoft Entra admin center → Overview → Tenant ID</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-sky-200/80 cursor-pointer">
+                  <input id="odSimpleBlockPersonal" type="checkbox" checked onchange="syncOneDriveSimpleForm()" class="mt-0.5 rounded text-amber-600" />
+                  <div>
+                    <div class="text-xs font-bold text-[#0F1E36]">Block personal accounts</div>
+                    <div class="text-[10px] text-[#0F1E36]/65">Only allow work/school sign-in</div>
+                  </div>
+                </label>
+
+                <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-sky-200/80 cursor-pointer">
+                  <input id="odSimpleKfm" type="checkbox" checked onchange="syncOneDriveSimpleForm()" class="mt-0.5 rounded text-amber-600" />
+                  <div>
+                    <div class="text-xs font-bold text-[#0F1E36]">Auto-backup Desktop &amp; Docs</div>
+                    <div class="text-[10px] text-[#0F1E36]/65">Silently move known folders to OneDrive</div>
+                  </div>
+                </label>
+
+                <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-sky-200/80 cursor-pointer">
+                  <input id="odSimpleFilesOnDemand" type="checkbox" onchange="syncOneDriveSimpleForm()" class="mt-0.5 rounded text-amber-600" />
+                  <div>
+                    <div class="text-xs font-bold text-[#0F1E36]">Files On-Demand</div>
+                    <div class="text-[10px] text-[#0F1E36]/65">Save Mac disk space (cloud-only until opened)</div>
+                  </div>
+                </label>
+
+                <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-sky-200/80 cursor-pointer">
+                  <input id="odSimpleHideDock" type="checkbox" checked onchange="syncOneDriveSimpleForm()" class="mt-0.5 rounded text-amber-600" />
+                  <div>
+                    <div class="text-xs font-bold text-[#0F1E36]">Hide Dock icon</div>
+                    <div class="text-[10px] text-[#0F1E36]/65">Keep OneDrive in the top menu bar only</div>
+                  </div>
+                </label>
+
+                <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-sky-200/80 cursor-pointer">
+                  <input id="odSimpleOpenAtLogin" type="checkbox" checked onchange="syncOneDriveSimpleForm()" class="mt-0.5 rounded text-amber-600" />
+                  <div>
+                    <div class="text-xs font-bold text-[#0F1E36]">Start automatically at login</div>
+                    <div class="text-[10px] text-[#0F1E36]/65">Launch OneDrive when users sign in</div>
+                  </div>
+                </label>
+
+                <div class="p-2.5 rounded-xl bg-white border border-sky-200/80">
+                  <label class="block text-xs font-bold text-[#0F1E36] mb-1">Update Channel</label>
+                  <select id="odSimpleTier" onchange="syncOneDriveSimpleForm()" class="liquid-input w-full px-2 py-1 text-xs rounded-lg">
+                    <option value="Production">Production (Standard — recommended)</option>
+                    <option value="Insiders" selected>Insiders (Early / Beta)</option>
+                  </select>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1587,6 +1700,19 @@
         description: 'Configures managed preferences for Microsoft OneDrive on macOS.',
         supportedOS: 'macOS Application Policy (com.microsoft.OneDrive)',
         rootKvMap: true,
+        keys: []
+      },
+      {
+        protocol: 'mdm',
+        category: 'Enterprise Apps',
+        title: 'Microsoft OneDrive Bundle (TCC + KFM + Login Items)',
+        payloadType: 'com.microsoft.OneDrive.bundle',
+        platforms: ['macOS'],
+        supervision: 'none',
+        isPresetBundle: 'onedrive',
+        description: 'Complete 4-payload OneDrive deployment: TCC Full Disk Access, Known Folder Move (KFM) with Tenant ID, Service Management Login Items, and Updater ring.',
+        supportedOS: 'macOS 13.0+ (4 Payloads)',
+        rootKvMap: false,
         keys: []
       },
       {
@@ -3050,8 +3176,35 @@
         description: 'Deploys system service configuration files (e.g., sshd, sudoers, pam.d) via a DDM data asset on macOS.',
         supportedOS: 'macOS 14.0+',
         keys: [
-          { key: 'ServiceType', title: 'Target Service Type', type: 'string', required: true, default: 'com.apple.sshd' },
-          { key: 'DataAssetReference', title: 'Data Asset Reference (zip archive)', type: 'string', required: true, default: 'com.example.asset.data.sshd-config' }
+          { key: 'ServiceType', title: 'Target Service Type', type: 'string', required: true, rangelist: ['com.apple.sudo', 'com.apple.sshd', 'com.apple.pam', 'com.apple.cups', 'com.apple.zsh', 'com.apple.bash'], default: 'com.apple.sudo' },
+          { key: 'DataAssetReference', title: 'Data Asset Reference (zip archive)', type: 'string', required: true, default: 'com.rgm.asset.sudo' }
+        ]
+      },
+      {
+        protocol: 'ddm',
+        category: 'Management & Assets',
+        title: 'Asset: Data (Custom ZIP / sudo Config)',
+        payloadType: 'com.apple.asset.data',
+        platforms: ['iOS', 'macOS', 'tvOS', 'visionOS', 'watchOS'],
+        supervision: 'none',
+        description: 'Defines a DDM data asset (such as com.rgm.asset.sudo) pointing to a custom ZIP archive URL with SHA-256 hash verification and nested Payload.Authentication.',
+        supportedOS: 'iOS 17.0+, macOS 14.0+, tvOS 17.0+, visionOS 1.1+, watchOS 10.0+',
+        keys: [
+          {
+            key: 'Reference', title: 'External Reference (ZIP / Data Archive)', type: 'dictionary', required: true,
+            subkeys: [
+              { key: 'DataURL', title: 'Data URL (enter your hosted https:// ZIP URL)', type: 'string', required: true, default: 'https://name.github.io/sudo.zip' },
+              { key: 'ContentType', title: 'Content type', type: 'string', required: true, rangelist: ['application/zip', 'application/plist', 'application/x-plist', 'application/xml', 'application/octet-stream'], default: 'application/zip' },
+              { key: 'Hash-SHA-256', title: 'SHA-256 Hash (hex — verify archive integrity)', type: 'string', default: '' },
+              { key: 'Size', title: 'Byte Size (optional)', type: 'integer' }
+            ]
+          },
+          {
+            key: 'Authentication', title: 'Server Authentication (nested inside Payload)', type: 'dictionary', required: true,
+            subkeys: [
+              { key: 'Type', title: 'Authentication Type', type: 'string', required: true, rangelist: ['None', 'MDM'], default: 'None' }
+            ]
+          }
         ]
       },
       // --- ALL SAFARI DECLARATIVE DEVICE MANAGEMENT (DDM) DECLARATIONS ---
@@ -3707,6 +3860,202 @@ fi
       goToStep(3);
     }
 
+
+    function loadSudoDdmPreset() {
+      selectWizardProtocol('ddm');
+      state.selectedOS = 'macOS';
+      state.activeItems = [];
+      document.getElementById('metaDisplayName').value = 'macOS DDM sudo Configuration';
+      document.getElementById('metaIdentifier').value = 'com.rgm.ddm.sudo';
+      document.getElementById('metaScopeOrActivation').value = 'com.rgm.activation.sudo';
+      document.getElementById('metaTargetDeviceType').value = '5';
+
+      const assetIdx = state.schemas.findIndex(s => s.protocol === 'ddm' && s.payloadType === 'com.apple.asset.data');
+      const configIdx = state.schemas.findIndex(s => s.protocol === 'ddm' && s.payloadType === 'com.apple.configuration.services.configuration-files');
+
+      if (assetIdx !== -1) {
+        addSchemaToBuilder(assetIdx, true);
+        const assetItem = state.activeItems[state.activeItems.length - 1];
+        assetItem.identifier = 'com.rgm.asset.sudo';
+        assetItem.values = {
+          Reference: {
+            ContentType: 'application/zip',
+            DataURL: 'https://name.github.io/sudo.zip',
+            'Hash-SHA-256': '967c8b4a9db1bf5c63576c006064fd02b7884a84a4ce6b0bf7af6527ebc65f1d'
+          },
+          Authentication: {
+            Type: 'None'
+          }
+        };
+      }
+
+      if (configIdx !== -1) {
+        addSchemaToBuilder(configIdx, true);
+        const configItem = state.activeItems[state.activeItems.length - 1];
+        configItem.identifier = 'com.rgm.config.sudo';
+        configItem.values = {
+          ServiceType: 'com.apple.sudo',
+          DataAssetReference: 'com.rgm.asset.sudo'
+        };
+      }
+
+      goToStep(3);
+    }
+
+
+
+    function loadOneDriveCleanPreset() {
+      showOdTechnicalPayloads = false;
+      const tenantInputEl = document.getElementById('odSimpleTenant');
+      const finalTenant = (tenantInputEl && tenantInputEl.value.trim()) ? tenantInputEl.value.trim() : 'YOUR-TENANT-ID-HERE';
+
+      selectWizardProtocol('mdm');
+      state.selectedOS = 'macOS';
+      state.activeItems = [];
+      document.getElementById('metaDisplayName').value = 'Microsoft OneDrive';
+      document.getElementById('metaIdentifier').value = 'com.rgm.mdm.onedrive';
+      document.getElementById('metaOrg').value = 'Example Ltd';
+      document.getElementById('metaDescription').value = 'Independent Microsoft OneDrive configuration for macOS (TCC, KFM, Login Items, Updater).';
+      document.getElementById('metaTargetDeviceType').value = '5';
+      document.getElementById('metaRemovalDisallowed').checked = false;
+
+      const msCodeReq = '(anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = UBF8T346G9) and identifier "com.microsoft.OneDrive"';
+
+      addCustomConfiguredPayload('com.apple.TCC.configuration-profile-policy', 'Privacy Preferences Policy Control', {
+        Services: {
+          SystemPolicyDocumentsFolder: [{ Identifier: 'com.microsoft.OneDrive', IdentifierType: 'bundleID', CodeRequirement: msCodeReq, StaticCode: false, Allowed: true }],
+          SystemPolicyAllFiles: [{ Identifier: 'com.microsoft.OneDrive', IdentifierType: 'bundleID', CodeRequirement: msCodeReq, StaticCode: false, Allowed: true }],
+          SystemPolicyDesktopFolder: [{ Identifier: 'com.microsoft.OneDrive', IdentifierType: 'bundleID', CodeRequirement: msCodeReq, StaticCode: false, Allowed: true }]
+        }
+      });
+
+      addCustomConfiguredPayload('com.apple.ManagedClient.preferences', 'Microsoft OneDrive Settings', {
+        PayloadContent: {
+          'com.microsoft.OneDrive': {
+            Forced: [{
+              mcx_preference_settings: {
+                AutomaticUploadBandwidthPercentage: 0,
+                BlockExternalSync: true,
+                DefaultToBusinessFRE: false,
+                DisableHydrationToast: false,
+                DisablePersonalSync: true,
+                DisableTutorial: false,
+                DownloadBandwidthLimited: 100,
+                EnableAddAccounts: false,
+                EnableAllOcsiClients: false,
+                FilesOnDemandEnabled: false,
+                HideDockIcon: true,
+                HydrationDisallowedApps: '',
+                IsHydrationToastAllowed: false,
+                KFMBlockOptIn: 0,
+                KFMBlockOptOut: false,
+                KFMOptInWithWizard: finalTenant,
+                KFMSilentOptIn: finalTenant,
+                KFMSilentOptInDesktop: true,
+                KFMSilentOptInDocuments: true,
+                KFMSilentOptInWithNotification: true,
+                OpenAtLogin: true,
+                SharePointOnPremFrontDoorUrl: '',
+                SharePointOnPremPrioritzationPolicy: 0,
+                SharePointOnPremTenantName: '',
+                UploadBandwidthLimited: 100,
+                DefaultFolderLocation: [{ DefaultFolderPath: '~/Desktop', TenantID: finalTenant }],
+                EnableODIgnore: [],
+                AllowTenantList: { [finalTenant]: true }
+              }
+            }]
+          }
+        }
+      });
+
+      addCustomConfiguredPayload('com.apple.servicemanagement', 'Managed Login Items', {
+        Rules: [{ RuleType: 'TeamIdentifier', RuleValue: 'UBF8T346G9' }]
+      });
+
+      addCustomConfiguredPayload('com.apple.ManagedClient.preferences', 'OneDrive Updater Settings', {
+        PayloadContent: {
+          'com.microsoft.OneDriveUpdater': {
+            Forced: [{
+              mcx_preference_settings: {
+                Tier: 'Insiders'
+              }
+            }]
+          }
+        }
+      });
+
+      goToStep(3);
+    }
+
+    let showOdTechnicalPayloads = false;
+
+    function toggleOneDriveTechPayloads() {
+      showOdTechnicalPayloads = !showOdTechnicalPayloads;
+      const btn = document.getElementById('toggleOdTechBtn');
+      const stack = document.getElementById('activeItemsStack');
+      if (btn) btn.textContent = showOdTechnicalPayloads ? 'Hide Advanced Technical Payloads' : 'Show Advanced Technical Payloads';
+      if (stack) {
+        if (showOdTechnicalPayloads) stack.classList.remove('hidden');
+        else stack.classList.add('hidden');
+      }
+    }
+
+    function syncOneDriveSimpleForm() {
+      const orgVal = (document.getElementById('odSimpleOrg')?.value || 'Example Ltd').trim();
+      const tenantVal = (document.getElementById('odSimpleTenant')?.value || 'YOUR-TENANT-ID-HERE').trim() || 'YOUR-TENANT-ID-HERE';
+      const blockPersonal = Boolean(document.getElementById('odSimpleBlockPersonal')?.checked);
+      const enableKfm = Boolean(document.getElementById('odSimpleKfm')?.checked);
+      const filesOnDemand = Boolean(document.getElementById('odSimpleFilesOnDemand')?.checked);
+      const hideDock = Boolean(document.getElementById('odSimpleHideDock')?.checked);
+      const openAtLogin = Boolean(document.getElementById('odSimpleOpenAtLogin')?.checked);
+      const tier = document.getElementById('odSimpleTier')?.value || 'Production';
+
+      const metaOrgEl = document.getElementById('metaOrg');
+      if (metaOrgEl) metaOrgEl.value = orgVal;
+
+      state.activeItems.forEach(item => {
+        const odMcx = item.values?.PayloadContent?.['com.microsoft.OneDrive']?.Forced?.[0]?.mcx_preference_settings;
+        if (odMcx) {
+          odMcx.AllowTenantList = { [tenantVal]: true };
+          if (Array.isArray(odMcx.DefaultFolderLocation) && odMcx.DefaultFolderLocation[0]) {
+            odMcx.DefaultFolderLocation[0].TenantID = tenantVal;
+          }
+          odMcx.DisablePersonalSync = blockPersonal;
+          odMcx.FilesOnDemandEnabled = filesOnDemand;
+          odMcx.HideDockIcon = hideDock;
+          odMcx.OpenAtLogin = openAtLogin;
+          odMcx.KFMOptInWithWizard = tenantVal;
+          odMcx.KFMSilentOptIn = enableKfm ? tenantVal : '';
+          odMcx.KFMSilentOptInDesktop = enableKfm;
+          odMcx.KFMSilentOptInDocuments = enableKfm;
+          odMcx.KFMSilentOptInWithNotification = enableKfm;
+        }
+        const updMcx = item.values?.PayloadContent?.['com.microsoft.OneDriveUpdater']?.Forced?.[0]?.mcx_preference_settings;
+        if (updMcx) {
+          updMcx.Tier = tier;
+        }
+      });
+      refreshOutput();
+    }
+
+    function updateOneDriveTenantId(newTenant) {
+      const val = (newTenant && newTenant.trim()) ? newTenant.trim() : 'YOUR-TENANT-ID-HERE';
+      state.activeItems.forEach(item => {
+        if (item.values && item.values.PayloadContent && item.values.PayloadContent['com.microsoft.OneDrive']) {
+          const mcx = item.values.PayloadContent['com.microsoft.OneDrive'].Forced?.[0]?.mcx_preference_settings;
+          if (mcx) {
+            mcx.AllowTenantList = { [val]: true };
+            if (Array.isArray(mcx.DefaultFolderLocation) && mcx.DefaultFolderLocation[0]) {
+              mcx.DefaultFolderLocation[0].TenantID = val;
+            }
+            mcx.KFMOptInWithWizard = val;
+            mcx.KFMSilentOptIn = val;
+          }
+        }
+      });
+      refreshOutput();
+    }
+
     // =========================================================================
     // 4. STAGE 2 POLICY SELECTION PANE
     // =========================================================================
@@ -3872,6 +4221,10 @@ fi
     function addSchemaToBuilder(schemaIdx, skipRender = false) {
       const schema = state.schemas[schemaIdx];
       if (!schema) return;
+      if (schema.isPresetBundle === 'onedrive') {
+        loadOneDriveCleanPreset();
+        return;
+      }
 
       const instanceId = 'inst_' + Math.random().toString(36).slice(2, 9);
       const uuid = uuidv4();
@@ -3879,7 +4232,7 @@ fi
       state.activeItems.push({
         instanceId,
         uuid,
-        identifier: `${schema.payloadType}.${uuid}`,
+        identifier: schema.payloadType === 'com.apple.asset.data' ? 'com.rgm.asset.sudo' : (schema.payloadType === 'com.apple.configuration.services.configuration-files' ? 'com.rgm.config.sudo' : `${schema.payloadType}.${uuid}`),
         displayName: schema.title,
         showTechMeta: false,
         schema,
@@ -4459,6 +4812,24 @@ fi
 
     function renderActiveItems() {
       const items = state.activeItems.filter(i => i.schema.protocol === state.protocol);
+      const odPanel = document.getElementById('oneDriveSimplePanel');
+      const hasOdBundle = items.some(i => i.values && i.values.PayloadContent && i.values.PayloadContent['com.microsoft.OneDrive']);
+      if (odPanel) {
+        if (hasOdBundle) {
+          odPanel.classList.remove('hidden');
+          const stackEl2 = document.getElementById('activeItemsStack');
+          if (stackEl2) {
+            if (showOdTechnicalPayloads) stackEl2.classList.remove('hidden');
+            else stackEl2.classList.add('hidden');
+          }
+          const btn2 = document.getElementById('toggleOdTechBtn');
+          if (btn2) btn2.textContent = showOdTechnicalPayloads ? 'Hide Advanced Technical Payloads' : 'Show Advanced Technical Payloads';
+        } else {
+          odPanel.classList.add('hidden');
+          const stackEl2 = document.getElementById('activeItemsStack');
+          if (stackEl2) stackEl2.classList.remove('hidden');
+        }
+      }
       const emptyEl = document.getElementById('emptyStage3Notice');
       const stackEl = document.getElementById('activeItemsStack');
 
